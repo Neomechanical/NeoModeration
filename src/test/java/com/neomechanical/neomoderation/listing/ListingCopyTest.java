@@ -40,10 +40,14 @@ class ListingCopyTest {
     private static final Map<Path, String> PAGES = Map.of(
             DIR.resolve("modrinth.md"), "neomoderation_modrinth",
             DIR.resolve("hangar.md"), "neomoderation_hangar",
-            DIR.resolve("spigotmc.bbcode"), "neomoderation_spigot");
+            DIR.resolve("spigotmc.bbcode"), "neomoderation_spigot",
+            DIR.resolve("curseforge.md"), "neomoderation_curseforge");
 
-    /** The hosting partner's link (RealisticNode, growth-os #644), marked on the page as a partner link. */
+    /** The hosting link we earn from, and the line that says so beside it on every page that carries it. */
     private static final String PARTNER_LINK = "https://realisticnode.com/clients/aff.php?aff=130";
+    private static final String PARTNER_DISCLOSURE = "We earn a share if you buy through this link.";
+    private static final String SPIGOT_PARTNER_SECTION = "\n\n[B]Hosting[/B]\nNeed a server host? [URL='" + PARTNER_LINK
+            + "']RealisticNode[/URL] hosts Minecraft servers. " + PARTNER_DISCLOSURE + "\n";
 
     /** SpigotMC's tag line field, the shortest of the three sites' summary fields. */
     private static final int SUMMARY_LIMIT = 100;
@@ -131,23 +135,26 @@ class ListingCopyTest {
         assertEquals(modrinth, markdownText(Files.readString(DIR.resolve("hangar.md"))),
                 "hangar.md must say what modrinth.md says");
         assertEquals(modrinth, bbcodeText(withoutPartnerSection(Files.readString(DIR.resolve("spigotmc.bbcode")))),
-                "spigotmc.bbcode must say what modrinth.md says, its hosting partner section aside");
+                "spigotmc.bbcode must say what modrinth.md says, its hosting section aside");
     }
 
     @Test
-    void thePartnerLinkIsOnlyWhereTheSiteAllowsIt() throws IOException {
-        for (Path page : PAGES.keySet()) {
-            boolean allowed = page.equals(DIR.resolve("spigotmc.bbcode"));
-            assertEquals(allowed, Files.readString(page).contains(PARTNER_LINK), page + (allowed
-                    ? " must carry the hosting partner link"
-                    : " must not carry the hosting partner link: Hangar bans revenue links, Modrinth's rules are unclear"));
+    void theHostingLinkIsOnlyWhereTheSiteAllowsItAndSaysWeEarnFromIt() throws IOException {
+        for (Path page : List.of(Path.of("README.md"), DIR.resolve("curseforge.md"), DIR.resolve("spigotmc.bbcode"))) {
+            String text = Files.readString(page);
+            assertEquals(1, count(text, PARTNER_LINK), page + " must carry the hosting link once");
+            assertTrue(text.contains(PARTNER_DISCLOSURE), page + " must say we earn from the hosting link");
+        }
+        for (String page : List.of("hangar.md", "modrinth.md")) {
+            assertFalse(Files.readString(DIR.resolve(page)).toLowerCase(Locale.ROOT).contains("realisticnode"),
+                    page + " must not name the host: Hangar bars advertisements, and Modrinth's rules say nothing on it");
         }
     }
 
-    /** SpigotMC's page without its closing hosting partner section, the one part only that site carries. */
+    /** SpigotMC's page without its closing hosting section, the one part only that site carries: exactly this, once, last. */
     private static String withoutPartnerSection(String bbcode) {
-        return bbcode.replaceFirst("(?s)\\[B\\]Hosting\\[/B\\]\\s*Need a server host\\?.*?" + Pattern.quote(PARTNER_LINK)
-                + ".*?through it\\.\\s*$", "");
+        assertTrue(bbcode.endsWith(SPIGOT_PARTNER_SECTION), "spigotmc.bbcode must end with its hosting section, the line that we earn from it included");
+        return bbcode.substring(0, bbcode.length() - SPIGOT_PARTNER_SECTION.length());
     }
 
     @Test

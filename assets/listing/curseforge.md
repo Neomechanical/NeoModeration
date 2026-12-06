@@ -60,4 +60,4 @@ NeoModeration runs on Spigot, Paper and Purpur, Minecraft 1.18.2 to 26.3, and on
 
 ## Hosting
 
-Need a server host? [RealisticNode](https://realisticnode.com/clients/aff.php?aff=130) is our hosting partner. This is a partner link: we earn a share if you buy through it.
+Need a server host? [RealisticNode](https://realisticnode.com/clients/aff.php?aff=130) hosts Minecraft servers. We earn a share if you buy through this link.
