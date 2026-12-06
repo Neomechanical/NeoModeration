@@ -57,3 +57,7 @@ NeoModeration runs on Spigot, Paper and Purpur, Minecraft 1.18.2 to 26.3, and on
 - [Minecraft guide](https://neomechanical.com/docs/use-cases/minecraft?src=neomoderation_curseforge)
 - [Source code](https://github.com/Neomechanical/NeoModeration)
 - [Report a problem](https://github.com/Neomechanical/NeoModeration/issues)
+
+## Hosting
+
+Need a server host? [RealisticNode](https://realisticnode.com/clients/aff.php?aff=130) hosts Minecraft servers. We earn a share if you buy through this link.
