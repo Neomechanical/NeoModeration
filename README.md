@@ -166,6 +166,10 @@ moderation:
 - Keys and webhook URLs typed into `/nmod setup`, `/nmod key set` and `/nmod discord` are kept out of the server log.
 - Edit `plugins/NeoModeration/config.yml` for advanced options.
 
+## Hosting
+
+Need a server host? [RealisticNode](https://realisticnode.com/clients/aff.php?aff=130) is our hosting partner. This is a partner link: we earn a share if you buy through it.
+
 ## Maintainers
 
 There is no CI. GitHub Actions is off for this repository, so do not add a workflow or rely on
