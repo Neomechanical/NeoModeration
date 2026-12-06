@@ -42,6 +42,9 @@ class ListingCopyTest {
             DIR.resolve("hangar.md"), "neomoderation_hangar",
             DIR.resolve("spigotmc.bbcode"), "neomoderation_spigot");
 
+    /** The hosting partner's link (RealisticNode, growth-os #644), marked on the page as a partner link. */
+    private static final String PARTNER_LINK = "https://realisticnode.com/clients/aff.php?aff=130";
+
     /** SpigotMC's tag line field, the shortest of the three sites' summary fields. */
     private static final int SUMMARY_LIMIT = 100;
 
@@ -127,8 +130,24 @@ class ListingCopyTest {
         String modrinth = markdownText(Files.readString(DIR.resolve("modrinth.md")));
         assertEquals(modrinth, markdownText(Files.readString(DIR.resolve("hangar.md"))),
                 "hangar.md must say what modrinth.md says");
-        assertEquals(modrinth, bbcodeText(Files.readString(DIR.resolve("spigotmc.bbcode"))),
-                "spigotmc.bbcode must say what modrinth.md says");
+        assertEquals(modrinth, bbcodeText(withoutPartnerSection(Files.readString(DIR.resolve("spigotmc.bbcode")))),
+                "spigotmc.bbcode must say what modrinth.md says, its hosting partner section aside");
+    }
+
+    @Test
+    void thePartnerLinkIsOnlyWhereTheSiteAllowsIt() throws IOException {
+        for (Path page : PAGES.keySet()) {
+            boolean allowed = page.equals(DIR.resolve("spigotmc.bbcode"));
+            assertEquals(allowed, Files.readString(page).contains(PARTNER_LINK), page + (allowed
+                    ? " must carry the hosting partner link"
+                    : " must not carry the hosting partner link: Hangar bans revenue links, Modrinth's rules are unclear"));
+        }
+    }
+
+    /** SpigotMC's page without its closing hosting partner section, the one part only that site carries. */
+    private static String withoutPartnerSection(String bbcode) {
+        return bbcode.replaceFirst("(?s)\\[B\\]Hosting\\[/B\\]\\s*Need a server host\\?.*?" + Pattern.quote(PARTNER_LINK)
+                + ".*?through it\\.\\s*$", "");
     }
 
     @Test
