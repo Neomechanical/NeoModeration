@@ -1,6 +1,5 @@
 package com.neomechanical.neomoderation.moderation;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -115,24 +114,20 @@ final class RuleMatcher {
      * Marks the characters of every allowed phrase so no banned word can match
      * inside one. Phrases match whole tokens in sequence.
      */
-    static boolean[] maskAllowedPhrases(TextNormalizer.Normalized text, List<String[]> phrases) {
-        boolean[] masked = new boolean[text.length()];
-        if (phrases.isEmpty()) {
-            return masked;
-        }
-        List<int[]> tokens = tokensOf(text);
+    static boolean[] maskAllowedPhrases(MessageTokens tokens, List<String[]> phrases) {
+        boolean[] masked = new boolean[tokens.text().length()];
         for (String[] phrase : phrases) {
             for (int t = 0; t + phrase.length <= tokens.size(); t++) {
                 boolean allMatch = true;
                 for (int p = 0; p < phrase.length; p++) {
-                    if (!tokenEquals(text, tokens.get(t + p), phrase[p])) {
+                    if (!tokens.get(t + p).letters().equals(phrase[p])) {
                         allMatch = false;
                         break;
                     }
                 }
                 if (allMatch) {
-                    int begin = tokens.get(t)[0];
-                    int end = tokens.get(t + phrase.length - 1)[1];
+                    int begin = tokens.get(t).start();
+                    int end = tokens.get(t + phrase.length - 1).end();
                     for (int i = begin; i < end; i++) {
                         masked[i] = true;
                     }
@@ -150,36 +145,5 @@ final class RuleMatcher {
             }
         }
         return false;
-    }
-
-    /** Each token's start and end in the normalised text. */
-    static List<int[]> tokensOf(TextNormalizer.Normalized text) {
-        List<int[]> tokens = new ArrayList<>();
-        boolean[] tokenStart = text.tokenStart();
-        boolean[] tokenEnd = text.tokenEnd();
-        int begin = -1;
-        for (int i = 0; i < text.length(); i++) {
-            if (tokenStart[i]) {
-                begin = i;
-            }
-            if (tokenEnd[i] && begin >= 0) {
-                tokens.add(new int[]{begin, i + 1});
-                begin = -1;
-            }
-        }
-        return tokens;
-    }
-
-    private static boolean tokenEquals(TextNormalizer.Normalized text, int[] token, String expected) {
-        if (token[1] - token[0] != expected.length()) {
-            return false;
-        }
-        char[] chars = text.chars();
-        for (int i = 0; i < expected.length(); i++) {
-            if (chars[token[0] + i] != expected.charAt(i)) {
-                return false;
-            }
-        }
-        return true;
     }
 }
