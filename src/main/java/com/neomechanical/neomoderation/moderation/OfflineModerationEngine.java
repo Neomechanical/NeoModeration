@@ -101,8 +101,9 @@ public final class OfflineModerationEngine {
                 return null;
             }
             String language = settings.wordLanguage(speaker);
-            return new WordScan(text, RuleMatcher.maskAllowedPhrases(text, allowedFor(rules, text, language)),
-                    new EverydayWords(text, rules.everydayScope(language), speakerWords(language)));
+            MessageTokens tokens = MessageTokens.of(text);
+            return new WordScan(text, RuleMatcher.maskAllowedPhrases(tokens, allowedFor(rules, tokens, language)),
+                    new EverydayWords(tokens, rules.everydayScope(language), speakerWords(language)));
         }
 
         /** False when the word cannot be in the text at all: the cheap test before the search. */
@@ -126,9 +127,9 @@ public final class OfflineModerationEngine {
      * when the message reads as that language: "quel retard ce train" for a French
      * speaker, but not "shut up retard", whatever the speaker's game language.
      */
-    private static List<String[]> allowedFor(CompiledRules rules, TextNormalizer.Normalized text, String language) {
+    private static List<String[]> allowedFor(CompiledRules rules, MessageTokens tokens, String language) {
         List<String[]> spoken = rules.speakerPhrases(language);
-        if (spoken.isEmpty() || !EverydayWords.writtenIn(text, BundledWordPacks.everydayWords(language),
+        if (spoken.isEmpty() || !EverydayWords.writtenIn(tokens, BundledWordPacks.everydayWords(language),
                 rules.speakerWords(language))) {
             return rules.allowedPhrases();
         }
