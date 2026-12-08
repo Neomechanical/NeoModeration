@@ -706,6 +706,15 @@ welcome:
   ads-btn: "  {#brand}[Dejar que los jugadores compartan la dirección de tu servidor]"
   ads-hover: "{#muted}Pone /nmod allow url add en tu chat. Escribe después la dirección de tu servidor."
 
+feedback:
+  title: "{prefix} {#muted}¿Te gusta NeoModeration? Un seguimiento, una estrella o una reseña ayuda a otros servidores a encontrarlo. Solo lo verás una vez."
+  modrinth-btn: "  {#brand}[Seguir en Modrinth]"
+  hangar-btn: "  {#brand}[Dar estrella en Hangar]"
+  spigot-btn: "  {#brand}[Reseñar en SpigotMC]"
+
+join-notice:
+  text: "{prefix} {#muted}Este servidor revisa el chat con NeoModeration."
+
 update:
   available: "{prefix} {#muted}Ya salió NeoModeration {#text}{latest}{#muted}; este servidor usa {current}."
   button: "{#brand}[Descargar]"
