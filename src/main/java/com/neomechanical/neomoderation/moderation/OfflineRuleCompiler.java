@@ -221,8 +221,8 @@ final class OfflineRuleCompiler {
 
     private static String[] tokenizeRule(String rule, boolean normalizeLeetspeak) {
         TextNormalizer.Normalized normalized = TextNormalizer.normalize(rule, normalizeLeetspeak);
-        return RuleMatcher.tokensOf(normalized).stream()
-                .map(token -> new String(normalized.chars(), token[0], token[1] - token[0]))
+        return MessageTokens.of(normalized).all().stream()
+                .map(MessageTokens.Token::letters)
                 .toArray(String[]::new);
     }
 

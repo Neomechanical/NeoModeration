@@ -27,18 +27,10 @@ import java.util.Set;
  */
 final class EverydayWords {
 
-    /** {@link #languagesOf} for a token that only stretches the letter before it. */
-    private static final int STRETCH = -1;
-    /** The bit of English, which {@link OfflineRuleCompiler.Scope} always lists first. */
-    private static final int ENGLISH = 1;
-    /** French elided words, which an apostrophe joins to the next word: l', d', j', t', s', m', n', c', qu'. */
-    private static final Set<String> ELISIONS = Set.of("l", "d", "j", "t", "s", "m", "n", "c", "qu");
+    private static final int STRETCH = MessageTokens.STRETCH;
+    private static final int ENGLISH = MessageTokens.ENGLISH;
     /** Fewer letters than this are no evidence of a language ("e", "y"). */
     private static final int EVIDENCE_LETTERS = 2;
-    /** Chat noises, which follow "re-" in nothing anyone writes as two words. */
-    private static final Set<String> INTERJECTIONS = Set.of(
-            "lol", "lmao", "lmfao", "rofl", "omg", "xd", "xdd", "haha", "idk", "brb", "afk", "irl", "ngl", "tbh",
-            "wtf", "bruh", "kek");
 
     /** English words that frame an insult at someone ("you", "dirty", "get out"). */
     private static final Set<String> INSULT_FRAME_WORDS = Set.of(
@@ -61,22 +53,21 @@ final class EverydayWords {
             "armor", "netherite", "elytra", "elytras", "totem", "sharpness");
 
     private final TextNormalizer.Normalized text;
+    private final MessageTokens tokens;
     private final OfflineRuleCompiler.Scope scope;
     /** The everyday words of the speaker's language when the server trusts it, else {@code null}. */
     private final Set<String> speakerWords;
-    private int[] tokenAt;
     private int[] languagesOf;
-    /** Per token, whether it follows an apostrophe inside a word that is no English contraction. */
-    private boolean[] apostropheBefore;
-    /** Per token, whether it is a French elision before an apostrophe ("t" in "t'es"). */
+    /** Per token, whether it is a French elision before an apostrophe ("t" in "t'es") in a scope that elides. */
     private boolean[] elision;
     /** Per token, whether it is an English insult frame the speaker's language shares ("ure", "he"). */
     private boolean[] sharedFrame;
     /** Whether the text holds an English insult frame the speaker's language does not use ("dirty"). */
     private boolean foreignFrame;
 
-    EverydayWords(TextNormalizer.Normalized text, OfflineRuleCompiler.Scope scope, Set<String> speakerWords) {
-        this.text = text;
+    EverydayWords(MessageTokens tokens, OfflineRuleCompiler.Scope scope, Set<String> speakerWords) {
+        this.tokens = tokens;
+        this.text = tokens.text();
         this.scope = scope;
         this.speakerWords = speakerWords;
     }
@@ -93,8 +84,8 @@ final class EverydayWords {
         index();
         int shared = speakerCounts ? -1 : ~scope.speakerOnly();
         boolean anyWord = false;
-        for (int token = tokenAt[start]; token <= tokenAt[end - 1]; token++) {
-            if (token > tokenAt[start] && apostropheBefore[token]) {
+        for (int token = tokens.tokenAt(start); token <= tokens.tokenAt(end - 1); token++) {
+            if (token > tokens.tokenAt(start) && tokens.get(token).afterApostrophe()) {
                 return false;
             }
             shared &= languagesOf[token];
@@ -123,14 +114,14 @@ final class EverydayWords {
             return false;
         }
         index();
-        int first = tokenAt[start];
-        int digit = tokenAt[end - 1];
+        int first = tokens.tokenAt(start);
+        int digit = tokens.tokenAt(end - 1);
         boolean speaker = speakerWords != null && !foreignFrame
                 && !(first >= 1 && sharedFrame[first - 1]) && !(first >= 2 && sharedFrame[first - 2]);
         int shared = speaker ? -1 : ~scope.speakerOnly();
         boolean anyWord = false;
         for (int token = first; token < digit; token++) {
-            if (token > first && apostropheBefore[token]) {
+            if (token > first && tokens.get(token).afterApostrophe()) {
                 return false;
             }
             shared &= languagesOf[token];
@@ -154,10 +145,10 @@ final class EverydayWords {
             if (!text.tokenStart()[i]) {
                 continue;
             }
-            int token = tokenAt[i];
+            int token = tokens.tokenAt(i);
             if (text.noStart()[i]) {
                 digit = true;
-            } else if ((languagesOf[token] & ENGLISH) == 0 || (i > start && apostropheBefore[token])) {
+            } else if ((languagesOf[token] & ENGLISH) == 0 || (i > start && tokens.get(token).afterApostrophe())) {
                 return false;
             }
         }
@@ -178,16 +169,16 @@ final class EverydayWords {
      * "Kike, ven al spawn" read as Swedish and Spanish; "dirty kike de" and "big
      * slut på" do not.
      */
-    static boolean writtenIn(TextNormalizer.Normalized text, Set<String> words, Set<String> judged) {
-        if (words.isEmpty() || framedInEnglish(text, words)) {
+    static boolean writtenIn(MessageTokens tokens, Set<String> words, Set<String> judged) {
+        if (words.isEmpty() || framedInEnglish(tokens, words)) {
             return false;
         }
         Set<String> english = BundledWordPacks.everydayWords(BundledWordPacks.ENGLISH);
         Set<String> theirs = new HashSet<>();
         boolean theirsOnly = false;
         Set<String> englishOnly = new HashSet<>();
-        for (int[] token : RuleMatcher.tokensOf(text)) {
-            String letters = letters(text, token);
+        for (MessageTokens.Token token : tokens.all()) {
+            String letters = token.letters();
             if (judged.contains(letters)) {
                 continue;
             }
@@ -195,7 +186,7 @@ final class EverydayWords {
             if (ours && INSULT_FRAME_WORDS.contains(letters)) {
                 continue;  // their word is the English frame too ("ure", clocks): it shows neither language
             }
-            String plain = plain(text, token);
+            String plain = token.plain();
             if (plain == null || plain.length() < EVIDENCE_LETTERS) {
                 continue;
             }
@@ -214,9 +205,9 @@ final class EverydayWords {
      * English word an insult is framed with that the language whose everyday
      * words are {@code words} does not use itself: "y0u", "dirty", "get out".
      */
-    static boolean framedInEnglish(TextNormalizer.Normalized text, Set<String> words) {
-        for (int[] token : RuleMatcher.tokensOf(text)) {
-            String letters = letters(text, token);
+    static boolean framedInEnglish(MessageTokens tokens, Set<String> words) {
+        for (MessageTokens.Token token : tokens.all()) {
+            String letters = token.letters();
             if (!words.contains(letters) && INSULT_FRAMES.contains(collapse(letters))) {
                 return true;
             }
@@ -235,92 +226,31 @@ final class EverydayWords {
         return collapsed.toString();
     }
 
-    /** Numbers the tokens and marks, per token, a bit for each language it is an everyday word of. */
+    /** Reads the message's tokens in this scope, once: the languages each is an everyday word of. */
     private void index() {
-        if (tokenAt != null) {
+        if (languagesOf != null) {
             return;
         }
-        List<int[]> tokens = RuleMatcher.tokensOf(text);
-        List<Set<String>> languages = scope.languages();
-        tokenAt = new int[text.length()];
-        languagesOf = new int[tokens.size()];
-        apostropheBefore = new boolean[tokens.size()];
+        languagesOf = tokens.languages(scope);
         elision = new boolean[tokens.size()];
         sharedFrame = new boolean[tokens.size()];
-        foreignFrame = speakerWords != null && framedInEnglish(text, speakerWords);
+        foreignFrame = speakerWords != null && framedInEnglish(tokens, speakerWords);
         for (int t = 0; t < tokens.size(); t++) {
-            int[] token = tokens.get(t);
-            for (int i = token[0]; i < token[1]; i++) {
-                tokenAt[i] = t;
-            }
-            String letters = letters(text, token);
-            sharedFrame[t] = speakerWords != null && speakerWords.contains(letters)
-                    && INSULT_FRAME_WORDS.contains(letters);
-            String before = t > 0 ? plain(text, tokens.get(t - 1)) : null;
-            apostropheBefore[t] = text.apostrophe()[token[0]] && !text.joinBlocked()[token[0]]
-                    && !(before != null && ELISIONS.contains(before));
-            if (text.joinBlocked()[token[0]] || (text.prefix()[token[0]] && prefixesAWord(tokens, t))) {
-                languagesOf[t] = ENGLISH;  // the end of an English contraction ("who're"), or "re-did"
-                continue;
-            }
-            String plain = plain(text, token);
-            if (plain != null && ELISIONS.contains(plain) && t + 1 < tokens.size()
-                    && text.apostrophe()[tokens.get(t + 1)[0]]) {
-                elision[t] = scope.elides() != 0;
-                languagesOf[t] = scope.elides();  // "t'" in "pu, t'es": a French word
-                continue;
-            }
-            if (plain == null) {
-                if (stretches(token)) {
-                    languagesOf[t] = STRETCH;
-                }
-                continue;
-            }
-            for (int language = 0; language < languages.size(); language++) {
-                if (languages.get(language).contains(plain)) {
-                    languagesOf[t] |= 1 << language;
-                }
-            }
+            MessageTokens.Token token = tokens.get(t);
+            sharedFrame[t] = speakerWords != null && speakerWords.contains(token.letters())
+                    && INSULT_FRAME_WORDS.contains(token.letters());
+            elision[t] = token.role() == MessageTokens.Role.ELISION && scope.elides() != 0;
         }
     }
 
     /** Whether the match from {@code start} to {@code end} runs through a French elision ("t'es"). */
     boolean throughElision(int start, int end) {
         index();
-        for (int token = tokenAt[start]; token < tokenAt[end - 1]; token++) {
+        for (int token = tokens.tokenAt(start); token < tokens.tokenAt(end - 1); token++) {
             if (elision[token]) {
                 return true;
             }
         }
         return false;
-    }
-
-    /** Whether the token after a "re-" is a word of its own ("re-did", "re-joined"), not "re-x" or "re-lol". */
-    private boolean prefixesAWord(List<int[]> tokens, int t) {
-        if (t + 1 >= tokens.size()) {
-            return false;
-        }
-        String next = plain(text, tokens.get(t + 1));
-        return next != null && next.length() >= 3 && !INTERJECTIONS.contains(next);
-    }
-
-    /** Whether the token is one character typed as a digit or symbol that repeats the letter before it. */
-    private boolean stretches(int[] token) {
-        return token[1] - token[0] == 1 && token[0] > 0 && text.chars()[token[0]] == text.chars()[token[0] - 1];
-    }
-
-    /** The token's letters, or {@code null} when any was typed as a digit or symbol. */
-    private static String plain(TextNormalizer.Normalized text, int[] token) {
-        for (int i = token[0]; i < token[1]; i++) {
-            if (text.leet()[i]) {
-                return null;
-            }
-        }
-        return letters(text, token);
-    }
-
-    /** The token as the normalised text holds it: its letters (a digit or symbol typed for one read as it) or a number's digits. */
-    private static String letters(TextNormalizer.Normalized text, int[] token) {
-        return new String(text.chars(), token[0], token[1] - token[0]);
     }
 }
