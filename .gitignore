@@ -14,6 +14,13 @@ __pycache__/
 .opencode/
 .vscode/
 CLAUDE.md
+AGENTS.md
+GEMINI.md
+.codex/
+.gemini/
+.windsurf/
+.aider*
+.github/copilot-instructions.md
 HANDOFF.md
 
 # Deploy / release tooling - keep locally, never push (per owner request)
