@@ -1,0 +1,10 @@
+settings:
+  enabled: true
+  banned-words:
+    - Darn
+    - "frickin"
+    - 'shoot'
+    - ba+d
+whitelist:
+  - assist
+  - class
