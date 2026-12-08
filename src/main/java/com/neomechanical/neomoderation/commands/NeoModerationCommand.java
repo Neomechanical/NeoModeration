@@ -39,6 +39,7 @@ public final class NeoModerationCommand implements CommandExecutor, TabCompleter
         registerCommand(new ModeCmd(plugin));
         registerCommand(new CloudModeCmd(plugin));
         registerCommand(new AllowCmd(plugin));
+        registerCommand(new ImportCmd(plugin));
         registerCommand(new TestCmd(plugin));
         registerCommand(new DoctorCmd(plugin));
         registerCommand(new PresetCmd(plugin));

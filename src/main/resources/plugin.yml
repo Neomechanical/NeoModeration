@@ -21,6 +21,7 @@ permissions:
     default: op
     children:
       neomoderation.moderate: true
+      neomoderation.import: true
   neomoderation.moderate:
     description: Day-to-day moderation with /nmod help, status, test, privacy, cases, mute and unmute.
     default: op
@@ -29,4 +30,7 @@ permissions:
     default: false
   neomoderation.notify:
     description: Receives in-game alerts when content is flagged.
+    default: op
+  neomoderation.import:
+    description: Runs /nmod import, which copies another chat filter's word lists in once.
     default: op

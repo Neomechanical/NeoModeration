@@ -11,6 +11,9 @@ public final class Permissions {
     /** Nothing this player writes or holds is checked. */
     public static final String BYPASS = "neomoderation.bypass";
 
+    /** The one-time import of another chat filter's word lists. Granted by {@link #ADMIN}. */
+    public static final String IMPORT = "neomoderation.import";
+
     private Permissions() {
     }
 }

@@ -61,6 +61,7 @@ help:
     word: "/nmod word"
     url: "/nmod url"
     allow: "/nmod allow"
+    import: "/nmod import <plugin>"
     action: "/nmod action"
     surface: "/nmod surface"
     discord: "/nmod discord"
@@ -85,6 +86,7 @@ help:
     word: "mots interdits"
     url: "liens bloqués"
     allow: "exceptions toujours prioritaires"
+    import: "reprendre les listes de mots d'un autre filtre"
     action: "ce qui se passe après un blocage"
     surface: "panneaux, livres, noms d'objets et commandes"
     discord: "envoyer les alertes dans un salon Discord"
@@ -436,6 +438,15 @@ surface:
 allow:
   usage: "{prefix} {#muted}Utilisez {#brand}/{label} allow <word|url> <add|remove|list> [valeur]{#muted}."
 
+import:
+  usage: "{prefix} {#muted}Utilisez {#brand}/{label} import <plugin> [confirm]{#muted}. Sans confirm, il ne fait que compter."
+  no-folder: "{prefix} {#risk}Aucun dossier nommé {#text}{plugin}{#risk} dans plugins."
+  unreadable: "{prefix} {#risk}Impossible de lire {#text}{plugin}{#risk} : {reason}"
+  none-found: "{prefix} {#muted}Aucune liste de mots trouvée dans {#text}{plugin}{#muted}."
+  preview: "{prefix} {#muted}Depuis {#text}{plugin}{#muted} : {#text}{banned}{#muted} nouveaux mots interdits, {#text}{allowed}{#muted} nouvelles exceptions. Déjà présents : {kept}. Ignorés (motifs, trop longs) : {skipped}. Rien n'est encore modifié. Lancez {#brand}/{label} import {plugin} confirm{#muted} pour les ajouter. Rien n'est écrasé ni activé."
+  done: "{prefix} {#safe}{#text}{banned}{#safe} mots interdits et {#text}{allowed}{#safe} exceptions ajoutés depuis {#text}{plugin}{#safe}. Laissés tels quels : {kept}. Ignorés : {skipped}."
+  nothing-new: "{prefix} {#muted}Tout ce qui vient de {#text}{plugin}{#muted} est déjà là."
+
 mode:
   usage: "{prefix} {#muted}Utilisez {#brand}/{label} mode <monitor|enforce>{#muted}."
   current: "{prefix} {#muted}Règles locales : {#text}{value}"
@@ -644,6 +655,7 @@ cases:
     resolve: "{#faint}[{#safe}Résoudre{#faint}] "
     dismiss: "{#faint}[{#muted}Écarter{#faint}] "
     allow: "{#faint}[{#brand}Autoriser « {word} »{#faint}] "
+    import: "reprendre les listes de mots d'un autre filtre"
     history: "{#faint}[{#brand}Plus de {player}{#faint}] "
     mute: "{#faint}[{#review}Rendre muet 10 min{#faint}]"
     resolve-hover: "{#muted}Marquer le cas #{id} comme traité"

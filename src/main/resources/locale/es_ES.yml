@@ -61,6 +61,7 @@ help:
     word: "/nmod word"
     url: "/nmod url"
     allow: "/nmod allow"
+    import: "/nmod import <plugin>"
     action: "/nmod action"
     surface: "/nmod surface"
     discord: "/nmod discord"
@@ -85,6 +86,7 @@ help:
     word: "palabras prohibidas"
     url: "enlaces bloqueados"
     allow: "excepciones que siempre ganan"
+    import: "traer las listas de palabras de otro filtro"
     action: "qué pasa después de un bloqueo"
     surface: "carteles, libros, nombres de objetos y comandos"
     discord: "enviar alertas a un canal de Discord"
@@ -435,6 +437,15 @@ surface:
 allow:
   usage: "{prefix} {#muted}Usa {#brand}/{label} allow <word|url> <add|remove|list> [valor]{#muted}."
 
+import:
+  usage: "{prefix} {#muted}Usa {#brand}/{label} import <plugin> [confirm]{#muted}. Sin confirm solo cuenta."
+  no-folder: "{prefix} {#risk}No hay una carpeta llamada {#text}{plugin}{#risk} en plugins."
+  unreadable: "{prefix} {#risk}No se pudo leer {#text}{plugin}{#risk}: {reason}"
+  none-found: "{prefix} {#muted}No se encontraron listas de palabras en {#text}{plugin}{#muted}."
+  preview: "{prefix} {#muted}De {#text}{plugin}{#muted}: {#text}{banned}{#muted} palabras prohibidas nuevas, {#text}{allowed}{#muted} excepciones nuevas. Ya estaban: {kept}. Omitidas (patrones, demasiado largas): {skipped}. Aún no se cambió nada. Ejecuta {#brand}/{label} import {plugin} confirm{#muted} para añadirlas. No se sobrescribe ni se activa nada."
+  done: "{prefix} {#safe}Se añadieron {#text}{banned}{#safe} palabras prohibidas y {#text}{allowed}{#safe} excepciones de {#text}{plugin}{#safe}. Se dejaron como estaban: {kept}. Omitidas: {skipped}."
+  nothing-new: "{prefix} {#muted}Todo lo de {#text}{plugin}{#muted} ya estaba aquí."
+
 mode:
   usage: "{prefix} {#muted}Usa {#brand}/{label} mode <monitor|enforce>{#muted}."
   current: "{prefix} {#muted}Reglas locales: {#text}{value}"
@@ -643,6 +654,7 @@ cases:
     resolve: "{#faint}[{#safe}Resolver{#faint}] "
     dismiss: "{#faint}[{#muted}Descartar{#faint}] "
     allow: "{#faint}[{#brand}Permitir «{word}»{#faint}] "
+    import: "traer las listas de palabras de otro filtro"
     history: "{#faint}[{#brand}Más de {player}{#faint}] "
     mute: "{#faint}[{#review}Silenciar 10m{#faint}]"
     resolve-hover: "{#muted}Marcar el caso #{id} como atendido"

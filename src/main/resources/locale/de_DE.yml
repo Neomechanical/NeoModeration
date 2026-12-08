@@ -61,6 +61,7 @@ help:
     word: "/nmod word"
     url: "/nmod url"
     allow: "/nmod allow"
+    import: "/nmod import <plugin>"
     action: "/nmod action"
     surface: "/nmod surface"
     discord: "/nmod discord"
@@ -85,6 +86,7 @@ help:
     word: "verbotene Wörter"
     url: "gesperrte Links"
     allow: "Ausnahmen, die immer gelten"
+    import: "Wortlisten eines anderen Filters übernehmen"
     action: "was nach einer Blockierung passiert"
     surface: "Schilder, Bücher, Item-Namen und Befehle"
     discord: "Hinweise in einen Discord-Kanal senden"
@@ -436,6 +438,15 @@ surface:
 allow:
   usage: "{prefix} {#muted}Nutze {#brand}/{label} allow <word|url> <add|remove|list> [Wert]{#muted}."
 
+import:
+  usage: "{prefix} {#muted}Nutze {#brand}/{label} import <Plugin> [confirm]{#muted}. Ohne confirm wird nur gezählt."
+  no-folder: "{prefix} {#risk}Kein Ordner namens {#text}{plugin}{#risk} in plugins."
+  unreadable: "{prefix} {#risk}{#text}{plugin}{#risk} konnte nicht gelesen werden: {reason}"
+  none-found: "{prefix} {#muted}In {#text}{plugin}{#muted} wurden keine Wortlisten gefunden."
+  preview: "{prefix} {#muted}Aus {#text}{plugin}{#muted}: {#text}{banned}{#muted} neue verbotene Wörter, {#text}{allowed}{#muted} neue Ausnahmen. Schon vorhanden: {kept}. Übersprungen (Muster, zu lang): {skipped}. Noch nichts geändert. Mit {#brand}/{label} import {plugin} confirm{#muted} werden sie hinzugefügt. Nichts wird überschrieben oder eingeschaltet."
+  done: "{prefix} {#safe}{#text}{banned}{#safe} verbotene Wörter und {#text}{allowed}{#safe} Ausnahmen aus {#text}{plugin}{#safe} hinzugefügt. Unverändert geblieben: {kept}. Übersprungen: {skipped}."
+  nothing-new: "{prefix} {#muted}Alles aus {#text}{plugin}{#muted} ist schon vorhanden."
+
 mode:
   usage: "{prefix} {#muted}Nutze {#brand}/{label} mode <monitor|enforce>{#muted}."
   current: "{prefix} {#muted}Lokale Regeln: {#text}{value}"
@@ -644,6 +655,7 @@ cases:
     resolve: "{#faint}[{#safe}Erledigt{#faint}] "
     dismiss: "{#faint}[{#muted}Verwerfen{#faint}] "
     allow: "{#faint}[{#brand}„{word}“ erlauben{#faint}] "
+    import: "Wortlisten eines anderen Filters übernehmen"
     history: "{#faint}[{#brand}Mehr von {player}{#faint}] "
     mute: "{#faint}[{#review}10m stummschalten{#faint}]"
     resolve-hover: "{#muted}Fall #{id} als erledigt markieren"
