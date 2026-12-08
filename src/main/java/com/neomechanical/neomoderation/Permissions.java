@@ -4,7 +4,7 @@ package com.neomechanical.neomoderation;
 public final class Permissions {
     /** Every command, settings and the cloud key included. Grants {@link #MODERATE}. */
     public static final String ADMIN = "neomoderation.admin";
-    /** Day-to-day moderation: help, status, test, privacy, cases, mute and unmute. */
+    /** Day-to-day moderation: help, status, test, privacy, cases, mute, unmute, lock and slow. */
     public static final String MODERATE = "neomoderation.moderate";
     /** In-game alerts when something is caught. */
     public static final String NOTIFY = "neomoderation.notify";

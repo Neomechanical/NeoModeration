@@ -22,8 +22,20 @@ public record ModerationSettings(
         SurfaceSettings surfaces,
         CaseSettings cases,
         boolean chatCensorLocal,
-        boolean tellPlayers
+        boolean tellPlayers,
+        RaidSettings raid
 ) {
+    /** The settings as they were before the raid tools: those stay off. */
+    public ModerationSettings(boolean enabled, ModerationMode mode, ModerationMode cloudMode, ModerationApiSettings api,
+                              OfflineModerationSettings offline, ModerationCategorySettings categories, MapArtSettings mapArt,
+                              List<ModerationAction> actions, boolean scanAsyncChat, boolean failOpen, AlertSettings alerts,
+                              SpamSettings spam, StrikeSettings strikes, SurfaceSettings surfaces, CaseSettings cases,
+                              boolean chatCensorLocal, boolean tellPlayers) {
+        this(enabled, mode, cloudMode, api, offline, categories, mapArt, actions, scanAsyncChat, failOpen, alerts, spam,
+                strikes, surfaces, cases, chatCensorLocal, tellPlayers, RaidSettings.OFF);
+    }
+
+
     public record AlertSettings(boolean enabled, boolean includeMessage, String discordWebhookUrl) {
         public AlertSettings(boolean enabled, boolean includeMessage) {
             this(enabled, includeMessage, "");
@@ -61,7 +73,8 @@ public record ModerationSettings(
                 SurfaceSettings.from(config),
                 CaseSettings.from(config),
                 config.getBoolean("moderation.chat.censorLocalDetections", false),
-                config.getBoolean("moderation.tellPlayers", true)
+                config.getBoolean("moderation.tellPlayers", true),
+                RaidSettings.from(config)
         );
     }
 

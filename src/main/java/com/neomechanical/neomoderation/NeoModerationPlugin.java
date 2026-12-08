@@ -27,6 +27,7 @@ import com.neomechanical.neomoderation.moderation.DiscordAlerts;
 import com.neomechanical.neomoderation.moderation.ModerationApiClient;
 import com.neomechanical.neomoderation.moderation.MonitorStats;
 import com.neomechanical.neomoderation.moderation.PlayerMuteService;
+import com.neomechanical.neomoderation.moderation.RaidControls;
 import com.neomechanical.neomoderation.moderation.SpamDetector;
 import com.neomechanical.neomoderation.moderation.StartupSummary;
 import com.neomechanical.neomoderation.moderation.StrikeService;
@@ -63,6 +64,7 @@ public final class NeoModerationPlugin extends JavaPlugin {
     private volatile ModerationSettings settings;
     private volatile MessageService messages;
     private PlayerMuteService muteService;
+    private final RaidControls raidControls = new RaidControls();
     private MonitorStats monitorStats;
     private SpamDetector spamDetector;
     private CaseLog caseLog;
@@ -117,7 +119,8 @@ public final class NeoModerationPlugin extends JavaPlugin {
                 coordinator,
                 muteService,
                 spamDetector,
-                detectionHandler
+                detectionHandler,
+                raidControls
         );
         // Paper fires the legacy AsyncPlayerChatEvent whenever a legacy listener is
         // registered, so registering both would moderate every message twice
@@ -368,6 +371,10 @@ public final class NeoModerationPlugin extends JavaPlugin {
 
     public MessageService messages() {
         return messages;
+    }
+
+    public RaidControls raid() {
+        return raidControls;
     }
 
     public PlayerMuteService muteService() {
