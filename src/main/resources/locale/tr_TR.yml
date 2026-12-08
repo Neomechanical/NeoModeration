@@ -69,6 +69,8 @@ help:
     cases: "/nmod cases"
     mute: "/nmod mute <oyuncu>"
     unmute: "/nmod unmute <oyuncu>"
+    lock: "/nmod lock"
+    slow: "/nmod slow <saniye>"
     usage: "/nmod usage"
     privacy: "/nmod privacy"
     key: "/nmod key"
@@ -93,6 +95,8 @@ help:
     cases: "neyin, kimde yakalandığı"
     mute: "bir oyuncuyu bir süre sustur"
     unmute: "susturulan bir oyuncunun yeniden yazmasına izin ver"
+    lock: "sohbeti ekip dışında herkese kapat"
+    slow: "oyuncu başına birkaç saniyede bir mesaj"
     usage: "bulut kredileri ve sınırları"
     privacy: "hangi veri nereye gidiyor"
     key: "bulut anahtarını değiştir ya da kaldır"
@@ -330,6 +334,26 @@ mute:
   unmuted: "{prefix} {#safe}{#text}{player}{#safe} yeniden yazabilir."
   not-muted: "{prefix} {#muted}{#text}{player}{#muted} susturulmuş değil."
   told-unmuted: "{prefix} {#safe}Yeniden yazabilirsiniz."
+
+raid:
+  disabled: "{prefix} {#muted}Baskın araçları kapalı. config.yml içinde {#brand}moderation.raid.enabled{#muted} değerini true yap, sonra {#brand}/{label} reload{#muted} çalıştır."
+  lock:
+    usage: "{prefix} {#muted}{#brand}/{label} lock{#muted}, {#brand}/{label} lock on{#muted} veya {#brand}/{label} lock off{#muted} kullan."
+    "on": "{prefix} {#risk}Sohbet kilitli. {#muted}Yalnızca ekip konuşabilir. {#brand}/{label} lock off{#muted} açar."
+    "off": "{prefix} {#safe}Sohbet yeniden açık."
+  slow:
+    usage: "{prefix} {#muted}{#brand}/{label} slow <saniye>{#muted} (1 ile {max} arası) veya {#brand}/{label} slow off{#muted} kullan."
+    "on": "{prefix} {#review}Yavaş mod: mesajlar arası {#text}{seconds}{#review} saniye."
+    "off": "{prefix} {#safe}Yavaş mod kapalı."
+  mute:
+    usage: "{prefix} {#muted}{#brand}/{label} cases mute <id> <id> [süre]{#muted} kullan, en fazla {max} vaka, örneğin 10m."
+    none: "{prefix} {#muted}Bu vakalarda susturulacak oyuncu yok."
+    done: "{prefix} {#safe}{#text}{count}{#safe} oyuncu {#text}{duration}{#safe} susturuldu: {#text}{players}{#safe}."
+  blocked:
+    locked: "{prefix} {#muted}Sohbet şu an kilitli. Yalnızca ekip."
+    slow: "{prefix} {#muted}Yavaş mod açık. {#text}{seconds}{#muted} saniye bekle."
+    newcomer_chat: "{prefix} {#muted}Yeni oyuncular {#text}{seconds}{#muted} saniye sonra konuşabilir."
+    newcomer_link: "{prefix} {#muted}Yeni oyuncular {#text}{seconds}{#muted} saniye sonra bağlantı gönderebilir."
 
 notice:
   chat: "{prefix} {#muted}Mesajınız gönderilmedi. {why}"

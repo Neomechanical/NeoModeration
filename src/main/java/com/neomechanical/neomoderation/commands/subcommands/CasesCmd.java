@@ -6,9 +6,15 @@ import com.neomechanical.neomoderation.commands.SubCommand;
 import com.neomechanical.neomoderation.messages.MenuRenderer;
 import com.neomechanical.neomoderation.messages.MessageService;
 import com.neomechanical.neomoderation.moderation.CaseLog;
+import com.neomechanical.neomoderation.commands.DurationParser;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Set;
+import java.util.UUID;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -20,6 +26,8 @@ import java.util.Optional;
  */
 public class CasesCmd implements SubCommand {
     private static final int PAGE_SIZE = 10;
+    private static final int MUTE_SECONDS = 600;
+    private static final int MAX_MUTE_CASES = 50;
 
     private final NeoModerationPlugin plugin;
 
@@ -47,7 +55,7 @@ public class CasesCmd implements SubCommand {
         if (args.length != 2) {
             return List.of();
         }
-        List<String> options = new ArrayList<>(List.of("resolve", "dismiss"));
+        List<String> options = new ArrayList<>(List.of("resolve", "dismiss", "mute"));
         plugin.getServer().getOnlinePlayers().forEach(player -> options.add(player.getName()));
         return SubCommand.filterPrefix(args[1], options.toArray(String[]::new));
     }
@@ -67,6 +75,10 @@ public class CasesCmd implements SubCommand {
         String action = first.toLowerCase(Locale.ROOT);
         // "resolve page 1" lists the cases of a player named Resolve, as the [More from] button writes it.
         boolean listingAPlayer = args.length >= 3 && "page".equalsIgnoreCase(args[2]);
+        if (action.equals("mute") && !listingAPlayer) {
+            muteFromCases(sender, label, args);
+            return;
+        }
         if ((action.equals("resolve") || action.equals("dismiss")) && !listingAPlayer) {
             Long id = args.length >= 3 ? parseLong(args[2]) : null;
             if (id == null) {
@@ -93,6 +105,76 @@ public class CasesCmd implements SubCommand {
             }
         }
         list(sender, label, player, page);
+    }
+
+    /**
+     * {@code /nmod cases mute <id>[,<id>...] [duration]}: mutes the player behind each case, once each.
+     * A last word like 10m or 1h is the duration; a bare number is a case. Part of the raid tools.
+     */
+    private void muteFromCases(CommandSender sender, String label, String[] args) {
+        MessageService messages = plugin.messages();
+        if (!plugin.settings().raid().enabled()) {
+            messages.send(sender, "raid.disabled", Map.of("label", label));
+            return;
+        }
+        int seconds = MUTE_SECONDS;
+        int end = args.length;
+        if (end > 3 && args[end - 1].matches("(?i)\\d+[smhd]")) {
+            try {
+                seconds = DurationParser.parseSeconds(args[end - 1], MUTE_SECONDS);
+            } catch (IllegalArgumentException e) {
+                messages.send(sender, "action.bad-duration", Map.of("value", args[end - 1]));
+                return;
+            }
+            end--;
+        }
+        Set<Long> ids = new LinkedHashSet<>();
+        for (int i = 2; i < end; i++) {
+            for (String part : args[i].split(",")) {
+                if (part.isBlank()) {
+                    continue;
+                }
+                Long id = parseLong(part);
+                if (id == null) {
+                    messages.send(sender, "cases.not-found", Map.of("id", part));
+                    return;
+                }
+                ids.add(id);
+            }
+        }
+        if (ids.isEmpty() || ids.size() > MAX_MUTE_CASES) {
+            messages.send(sender, "raid.mute.usage", Map.of("label", label, "max", String.valueOf(MAX_MUTE_CASES)));
+            return;
+        }
+        int duration = seconds;
+        plugin.runAsync(() -> {
+            Map<UUID, String> targets = new LinkedHashMap<>();
+            for (Long id : ids) {
+                plugin.caseLog().byId(id).ifPresent(row -> {
+                    try {
+                        targets.putIfAbsent(UUID.fromString(row.uuid()), row.player());
+                    } catch (IllegalArgumentException | NullPointerException noPlayer) {
+                        // A case with no player behind it mutes nobody.
+                    }
+                });
+            }
+            plugin.runSync(() -> {
+                if (targets.isEmpty()) {
+                    messages.send(sender, "raid.mute.none");
+                    return;
+                }
+                String length = DurationParser.format(duration);
+                targets.forEach((uuid, name) -> {
+                    plugin.muteService().mute(uuid, duration);
+                    Player online = plugin.getServer().getPlayer(uuid);
+                    if (online != null && online.isOnline()) {
+                        plugin.runForEntity(online, () -> messages.send(online, "mute.told", Map.of("duration", length)));
+                    }
+                });
+                messages.send(sender, "raid.mute.done", Map.of("count", String.valueOf(targets.size()),
+                        "players", String.join(", ", targets.values()), "duration", length));
+            });
+        });
     }
 
     private void list(CommandSender sender, String label, String player, int page) {

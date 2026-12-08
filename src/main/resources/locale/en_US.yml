@@ -68,6 +68,8 @@ help:
     cases: "/nmod cases"
     mute: "/nmod mute <player>"
     unmute: "/nmod unmute <player>"
+    lock: "/nmod lock"
+    slow: "/nmod slow <seconds>"
     usage: "/nmod usage"
     privacy: "/nmod privacy"
     key: "/nmod key"
@@ -92,6 +94,8 @@ help:
     cases: "what was caught, and by whom"
     mute: "stop a player chatting for a while"
     unmute: "let a muted player chat again"
+    lock: "stop chat for everyone but staff"
+    slow: "one message per player every few seconds"
     usage: "cloud credits and limits"
     privacy: "what data goes where"
     key: "replace or remove the cloud key"
@@ -329,6 +333,26 @@ mute:
   unmuted: "{prefix} {#safe}{#text}{player}{#safe} can chat again."
   not-muted: "{prefix} {#muted}{#text}{player}{#muted} is not muted."
   told-unmuted: "{prefix} {#safe}You can chat again."
+
+raid:
+  disabled: "{prefix} {#muted}Raid tools are off. Set {#brand}moderation.raid.enabled{#muted} to true in config.yml, then run {#brand}/{label} reload{#muted}."
+  lock:
+    usage: "{prefix} {#muted}Use {#brand}/{label} lock{#muted}, {#brand}/{label} lock on{#muted} or {#brand}/{label} lock off{#muted}."
+    "on": "{prefix} {#risk}Chat is locked. {#muted}Only staff can speak. Run {#brand}/{label} lock off{#muted} to open it."
+    "off": "{prefix} {#safe}Chat is open again."
+  slow:
+    usage: "{prefix} {#muted}Use {#brand}/{label} slow <seconds>{#muted} (1 to {max}) or {#brand}/{label} slow off{#muted}."
+    "on": "{prefix} {#review}Slow mode: {#text}{seconds}{#review} seconds between messages."
+    "off": "{prefix} {#safe}Slow mode is off."
+  mute:
+    usage: "{prefix} {#muted}Use {#brand}/{label} cases mute <id> <id> [duration]{#muted}, up to {max} cases, for example 10m."
+    none: "{prefix} {#muted}Those cases name no player to mute."
+    done: "{prefix} {#safe}Muted {#text}{count}{#safe} for {#text}{duration}{#safe}: {#text}{players}{#safe}."
+  blocked:
+    locked: "{prefix} {#muted}Chat is locked right now. Staff only."
+    slow: "{prefix} {#muted}Slow mode is on. Wait {#text}{seconds}{#muted} seconds."
+    newcomer_chat: "{prefix} {#muted}New players can chat in {#text}{seconds}{#muted} seconds."
+    newcomer_link: "{prefix} {#muted}New players can post links in {#text}{seconds}{#muted} seconds."
 
 notice:
   chat: "{prefix} {#muted}Your message wasn't sent. {why}"

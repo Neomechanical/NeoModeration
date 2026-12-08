@@ -21,6 +21,7 @@ public final class ChatModerationProcessor {
     private final SpamDetector spamDetector;
     private final DetectionHandler handler;
     private final SplitMessageWindow splitMessageWindow;
+    private final RaidControls raid;
 
     public ChatModerationProcessor(
             NeoModerationPlugin plugin,
@@ -38,8 +39,32 @@ public final class ChatModerationProcessor {
             PlayerMuteService muteService,
             SpamDetector spamDetector,
             DetectionHandler handler,
+            RaidControls raid
+    ) {
+        this(plugin, coordinator, muteService, spamDetector, handler, new SplitMessageWindow(), raid);
+    }
+
+    public ChatModerationProcessor(
+            NeoModerationPlugin plugin,
+            ChatModerationCoordinator coordinator,
+            PlayerMuteService muteService,
+            SpamDetector spamDetector,
+            DetectionHandler handler,
             SplitMessageWindow splitMessageWindow
     ) {
+        this(plugin, coordinator, muteService, spamDetector, handler, splitMessageWindow, new RaidControls());
+    }
+
+    public ChatModerationProcessor(
+            NeoModerationPlugin plugin,
+            ChatModerationCoordinator coordinator,
+            PlayerMuteService muteService,
+            SpamDetector spamDetector,
+            DetectionHandler handler,
+            SplitMessageWindow splitMessageWindow,
+            RaidControls raid
+    ) {
+        this.raid = raid;
         this.plugin = plugin;
         this.coordinator = coordinator;
         this.muteService = muteService;
@@ -67,6 +92,13 @@ public final class ChatModerationProcessor {
         }
 
         ModerationSettings settings = plugin.settings();
+        RaidControls.Verdict raidVerdict = raid.check(player.getUniqueId(), message, settings.raid(),
+                player.getFirstPlayed(), System.currentTimeMillis());
+        if (raidVerdict.blocked()) {
+            plugin.messages().send(player, "raid.blocked." + raidVerdict.kind().name().toLowerCase(Locale.ROOT),
+                    Map.of("seconds", String.valueOf(raidVerdict.seconds())));
+            return ChatDecision.block();
+        }
         if (!settings.enabled() || !settings.scanAsyncChat()) {
             return ChatDecision.allow();
         }
@@ -167,6 +199,7 @@ public final class ChatModerationProcessor {
     /** Drops what is held for a player who left, such as the fragments of a split message. */
     public void forget(UUID player) {
         splitMessageWindow.clear(player);
+        raid.forget(player);
     }
 
     private static ChatDecision toDecision(DetectionHandler.Disposition effective, String censored) {

@@ -69,6 +69,8 @@ help:
     cases: "/nmod cases"
     mute: "/nmod mute <Spieler>"
     unmute: "/nmod unmute <Spieler>"
+    lock: "/nmod lock"
+    slow: "/nmod slow <Sekunden>"
     usage: "/nmod usage"
     privacy: "/nmod privacy"
     key: "/nmod key"
@@ -93,6 +95,8 @@ help:
     cases: "was erkannt wurde und bei wem"
     mute: "einen Spieler eine Weile stummschalten"
     unmute: "einen Spieler wieder schreiben lassen"
+    lock: "Chat für alle außer dem Team sperren"
+    slow: "eine Nachricht pro Spieler alle paar Sekunden"
     usage: "Cloud-Guthaben und Limits"
     privacy: "welche Daten wohin gehen"
     key: "den Cloud-Schlüssel ersetzen oder entfernen"
@@ -330,6 +334,26 @@ mute:
   unmuted: "{prefix} {#safe}{#text}{player}{#safe} kann wieder schreiben."
   not-muted: "{prefix} {#muted}{#text}{player}{#muted} ist nicht stummgeschaltet."
   told-unmuted: "{prefix} {#safe}Du kannst wieder schreiben."
+
+raid:
+  disabled: "{prefix} {#muted}Die Raid-Werkzeuge sind aus. Setze {#brand}moderation.raid.enabled{#muted} in der config.yml auf true und führe {#brand}/{label} reload{#muted} aus."
+  lock:
+    usage: "{prefix} {#muted}Nutze {#brand}/{label} lock{#muted}, {#brand}/{label} lock on{#muted} oder {#brand}/{label} lock off{#muted}."
+    "on": "{prefix} {#risk}Der Chat ist gesperrt. {#muted}Nur das Team kann schreiben. {#brand}/{label} lock off{#muted} öffnet ihn."
+    "off": "{prefix} {#safe}Der Chat ist wieder offen."
+  slow:
+    usage: "{prefix} {#muted}Nutze {#brand}/{label} slow <Sekunden>{#muted} (1 bis {max}) oder {#brand}/{label} slow off{#muted}."
+    "on": "{prefix} {#review}Langsamer Chat: {#text}{seconds}{#review} Sekunden zwischen Nachrichten."
+    "off": "{prefix} {#safe}Der langsame Chat ist aus."
+  mute:
+    usage: "{prefix} {#muted}Nutze {#brand}/{label} cases mute <ID> <ID> [Dauer]{#muted}, bis zu {max} Fälle, zum Beispiel 10m."
+    none: "{prefix} {#muted}Diese Fälle nennen keinen Spieler zum Stummschalten."
+    done: "{prefix} {#safe}{#text}{count}{#safe} stummgeschaltet für {#text}{duration}{#safe}: {#text}{players}{#safe}."
+  blocked:
+    locked: "{prefix} {#muted}Der Chat ist gerade gesperrt. Nur für das Team."
+    slow: "{prefix} {#muted}Langsamer Chat ist an. Warte {#text}{seconds}{#muted} Sekunden."
+    newcomer_chat: "{prefix} {#muted}Neue Spieler können in {#text}{seconds}{#muted} Sekunden schreiben."
+    newcomer_link: "{prefix} {#muted}Neue Spieler können in {#text}{seconds}{#muted} Sekunden Links senden."
 
 notice:
   chat: "{prefix} {#muted}Deine Nachricht wurde nicht gesendet. {why}"

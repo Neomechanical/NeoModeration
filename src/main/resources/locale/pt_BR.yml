@@ -69,6 +69,8 @@ help:
     cases: "/nmod cases"
     mute: "/nmod mute <jogador>"
     unmute: "/nmod unmute <jogador>"
+    lock: "/nmod lock"
+    slow: "/nmod slow <segundos>"
     usage: "/nmod usage"
     privacy: "/nmod privacy"
     key: "/nmod key"
@@ -93,6 +95,8 @@ help:
     cases: "o que foi pego, e de quem"
     mute: "silenciar um jogador por um tempo"
     unmute: "deixar um jogador silenciado falar de novo"
+    lock: "fechar o chat para todos menos a equipe"
+    slow: "uma mensagem por jogador a cada poucos segundos"
     usage: "créditos e limites da nuvem"
     privacy: "que dados vão para onde"
     key: "trocar ou tirar a chave da nuvem"
@@ -330,6 +334,26 @@ mute:
   unmuted: "{prefix} {#safe}{#text}{player}{#safe} pode falar de novo."
   not-muted: "{prefix} {#muted}{#text}{player}{#muted} não está silenciado."
   told-unmuted: "{prefix} {#safe}Você pode falar de novo."
+
+raid:
+  disabled: "{prefix} {#muted}As ferramentas anti-raid estão desligadas. Coloque {#brand}moderation.raid.enabled{#muted} como true no config.yml e rode {#brand}/{label} reload{#muted}."
+  lock:
+    usage: "{prefix} {#muted}Use {#brand}/{label} lock{#muted}, {#brand}/{label} lock on{#muted} ou {#brand}/{label} lock off{#muted}."
+    "on": "{prefix} {#risk}O chat está trancado. {#muted}Só a equipe pode falar. {#brand}/{label} lock off{#muted} abre de novo."
+    "off": "{prefix} {#safe}O chat está aberto de novo."
+  slow:
+    usage: "{prefix} {#muted}Use {#brand}/{label} slow <segundos>{#muted} (de 1 a {max}) ou {#brand}/{label} slow off{#muted}."
+    "on": "{prefix} {#review}Modo lento: {#text}{seconds}{#review} segundos entre mensagens."
+    "off": "{prefix} {#safe}O modo lento está desligado."
+  mute:
+    usage: "{prefix} {#muted}Use {#brand}/{label} cases mute <id> <id> [duração]{#muted}, até {max} casos, por exemplo 10m."
+    none: "{prefix} {#muted}Esses casos não citam nenhum jogador para silenciar."
+    done: "{prefix} {#safe}{#text}{count}{#safe} silenciados por {#text}{duration}{#safe}: {#text}{players}{#safe}."
+  blocked:
+    locked: "{prefix} {#muted}O chat está trancado agora. Só para a equipe."
+    slow: "{prefix} {#muted}O modo lento está ligado. Espere {#text}{seconds}{#muted} segundos."
+    newcomer_chat: "{prefix} {#muted}Jogadores novos podem falar em {#text}{seconds}{#muted} segundos."
+    newcomer_link: "{prefix} {#muted}Jogadores novos podem enviar links em {#text}{seconds}{#muted} segundos."
 
 notice:
   chat: "{prefix} {#muted}Sua mensagem não foi enviada. {why}"
