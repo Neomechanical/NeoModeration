@@ -60,6 +60,7 @@ help:
     word: "/nmod word"
     url: "/nmod url"
     allow: "/nmod allow"
+    import: "/nmod import <plugin>"
     action: "/nmod action"
     surface: "/nmod surface"
     discord: "/nmod discord"
@@ -84,6 +85,7 @@ help:
     word: "banned words"
     url: "blocked links"
     allow: "exceptions that always win"
+    import: "bring in another filter's word lists"
     action: "what happens after a block"
     surface: "signs, books, item names and commands"
     discord: "send alerts to a Discord channel"
@@ -434,6 +436,15 @@ surface:
 allow:
   usage: "{prefix} {#muted}Use {#brand}/{label} allow <word|url> <add|remove|list> [value]{#muted}."
 
+import:
+  usage: "{prefix} {#muted}Use {#brand}/{label} import <plugin> [confirm]{#muted}. Without confirm it only counts."
+  no-folder: "{prefix} {#risk}No folder named {#text}{plugin}{#risk} in plugins."
+  unreadable: "{prefix} {#risk}Could not read {#text}{plugin}{#risk}: {reason}"
+  none-found: "{prefix} {#muted}No word lists found in {#text}{plugin}{#muted}."
+  preview: "{prefix} {#muted}From {#text}{plugin}{#muted}: {#text}{banned}{#muted} new banned words, {#text}{allowed}{#muted} new exceptions. Already here: {kept}. Skipped (patterns, too long): {skipped}. Nothing changed yet. Run {#brand}/{label} import {plugin} confirm{#muted} to add them. Nothing is overwritten or switched on."
+  done: "{prefix} {#safe}Added {#text}{banned}{#safe} banned words and {#text}{allowed}{#safe} exceptions from {#text}{plugin}{#safe}. Kept as they were: {kept}. Skipped: {skipped}."
+  nothing-new: "{prefix} {#muted}Everything in {#text}{plugin}{#muted} is already here."
+
 mode:
   usage: "{prefix} {#muted}Use {#brand}/{label} mode <monitor|enforce>{#muted}."
   current: "{prefix} {#muted}Local rules: {#text}{value}"
@@ -642,6 +653,7 @@ cases:
     resolve: "{#faint}[{#safe}Resolve{#faint}] "
     dismiss: "{#faint}[{#muted}Dismiss{#faint}] "
     allow: "{#faint}[{#brand}Allow \"{word}\"{#faint}] "
+    import: "bring in another filter's word lists"
     history: "{#faint}[{#brand}More from {player}{#faint}] "
     mute: "{#faint}[{#review}Mute 10m{#faint}]"
     resolve-hover: "{#muted}Mark case #{id} as handled"

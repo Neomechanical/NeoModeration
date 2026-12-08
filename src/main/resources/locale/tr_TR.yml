@@ -61,6 +61,7 @@ help:
     word: "/nmod word"
     url: "/nmod url"
     allow: "/nmod allow"
+    import: "/nmod import <plugin>"
     action: "/nmod action"
     surface: "/nmod surface"
     discord: "/nmod discord"
@@ -85,6 +86,7 @@ help:
     word: "yasaklı kelimeler"
     url: "engellenen bağlantılar"
     allow: "her zaman geçerli istisnalar"
+    import: "başka bir filtrenin kelime listelerini getir"
     action: "bir engellemeden sonra ne olur"
     surface: "tabelalar, kitaplar, eşya adları ve komutlar"
     discord: "uyarıları bir Discord kanalına gönder"
@@ -436,6 +438,15 @@ surface:
 allow:
   usage: "{prefix} {#muted}{#brand}/{label} allow <word|url> <add|remove|list> [değer]{#muted} kullanın."
 
+import:
+  usage: "{prefix} {#muted}Şunu kullan: {#brand}/{label} import <eklenti> [confirm]{#muted}. confirm olmadan yalnızca sayar."
+  no-folder: "{prefix} {#risk}plugins içinde {#text}{plugin}{#risk} adlı klasör yok."
+  unreadable: "{prefix} {#risk}{#text}{plugin}{#risk} okunamadı: {reason}"
+  none-found: "{prefix} {#muted}{#text}{plugin}{#muted} içinde kelime listesi bulunamadı."
+  preview: "{prefix} {#muted}{#text}{plugin}{#muted} kaynağından: {#text}{banned}{#muted} yeni yasaklı kelime, {#text}{allowed}{#muted} yeni istisna. Zaten var: {kept}. Atlanan (kalıp, çok uzun): {skipped}. Henüz hiçbir şey değişmedi. Eklemek için {#brand}/{label} import {plugin} confirm{#muted} komutunu çalıştır. Hiçbir şey üzerine yazılmaz veya açılmaz."
+  done: "{prefix} {#safe}{#text}{plugin}{#safe} kaynağından {#text}{banned}{#safe} yasaklı kelime ve {#text}{allowed}{#safe} istisna eklendi. Olduğu gibi kalan: {kept}. Atlanan: {skipped}."
+  nothing-new: "{prefix} {#muted}{#text}{plugin}{#muted} içindeki her şey zaten burada."
+
 mode:
   usage: "{prefix} {#muted}{#brand}/{label} mode <monitor|enforce>{#muted} kullanın."
   current: "{prefix} {#muted}Yerel kurallar: {#text}{value}"
@@ -644,6 +655,7 @@ cases:
     resolve: "{#faint}[{#safe}Çöz{#faint}] "
     dismiss: "{#faint}[{#muted}Yok say{#faint}] "
     allow: "{#faint}[{#brand}\"{word}\" serbest{#faint}] "
+    import: "başka bir filtrenin kelime listelerini getir"
     history: "{#faint}[{#brand}{player}: diğerleri{#faint}] "
     mute: "{#faint}[{#review}10m sustur{#faint}]"
     resolve-hover: "{#muted}#{id} numaralı vakayı ilgilenildi olarak işaretle"

@@ -36,7 +36,7 @@ public class HelpCmd implements SubCommand {
         PAGE_ONE.put("rules", List.of("word", "url", "allow", "action", "surface"));
         PAGE_ONE.put("tools", List.of("test", "cases", "mute", "unmute", "doctor"));
         PAGE_TWO.put("tools", List.of("discord", "usage", "privacy"));
-        PAGE_TWO.put("admin", List.of("key", "cloudmode", "reload", "on", "off"));
+        PAGE_TWO.put("admin", List.of("import", "key", "cloudmode", "reload", "on", "off"));
     }
 
     private final NeoModerationPlugin plugin;
