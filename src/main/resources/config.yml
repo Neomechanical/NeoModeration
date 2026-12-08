@@ -273,6 +273,17 @@ moderation:
     # Max scanned commands per player per 10 seconds (see surfaces.command).
     commandsPer10s: 8
 
+  # ---- Raid tools (off until you turn them on) -----------------------------
+  # /nmod lock stops chat for everyone without neomoderation.bypass. /nmod slow
+  # <seconds> lets each player chat once per that many seconds. New players
+  # (by their first join) wait before they can chat, and longer before they can
+  # post a link. /nmod cases mute <id> <id> ... mutes the players behind cases.
+  # Set a delay to 0 to turn that one off. A lock and a slow mode end at restart.
+  raid:
+    enabled: false
+    newcomerChatDelaySeconds: 30
+    newcomerLinkDelaySeconds: 300
+
   # ---- Progressive enforcement (strikes) -----------------------------------
   # Off on a new install. Turn on only after reviewing the word list and
   # testing your policy: every enforced detection adds a strike, and a rung

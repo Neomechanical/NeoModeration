@@ -46,6 +46,8 @@ public final class NeoModerationCommand implements CommandExecutor, TabCompleter
         registerCommand(new CasesCmd(plugin));
         registerCommand(new MuteCmd(plugin, false));
         registerCommand(new MuteCmd(plugin, true));
+        registerCommand(new LockCmd(plugin));
+        registerCommand(new SlowCmd(plugin));
         registerCommand(new DiscordCmd(plugin));
 
         // Help command needs reference to other commands

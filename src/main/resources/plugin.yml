@@ -22,7 +22,7 @@ permissions:
     children:
       neomoderation.moderate: true
   neomoderation.moderate:
-    description: Day-to-day moderation with /nmod help, status, test, privacy, cases, mute and unmute.
+    description: Day-to-day moderation with /nmod help, status, test, privacy, cases, mute, unmute, lock and slow.
     default: op
   neomoderation.bypass:
     description: Skips moderation checks.

@@ -38,7 +38,7 @@ class NeoModerationCommandTest {
     void aModeratorIsOfferedOnlyTheCommandsTheyMayRun() {
         CommandSender moderator = sender(Permissions.MODERATE);
 
-        assertEquals(List.of("case", "cases", "help", "info", "mute", "privacy", "status", "test", "unmute"),
+        assertEquals(List.of("case", "cases", "help", "info", "lock", "mute", "privacy", "slow", "status", "test", "unmute"),
                 command.onTabComplete(moderator, bukkitCommand, "nmod", new String[]{""}));
     }
 
