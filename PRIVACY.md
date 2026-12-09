@@ -21,6 +21,8 @@ leaves your server**:
   the map's number and position.
 - Mutes are saved in `plugins/NeoModeration/mutes.yml` as the player's UUID and
   when the mute ends. Strikes live in memory and reset on a restart.
+- With `joinNotice` on, `plugins/NeoModeration/join-notices.yml` keeps each
+  player's UUID and when they last saw the notice.
 
 ## What the cloud receives (only when you add an API key)
 

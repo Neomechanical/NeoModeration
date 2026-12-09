@@ -7,6 +7,7 @@ import com.neomechanical.neomoderation.config.ModerationApiSettings;
 import com.neomechanical.neomoderation.config.ModerationMode;
 import com.neomechanical.neomoderation.config.ModerationSettings;
 import com.neomechanical.neomoderation.listener.AdminJoinListener;
+import com.neomechanical.neomoderation.listener.JoinNoticeListener;
 import com.neomechanical.neomoderation.listener.ChatModerationListener;
 import com.neomechanical.neomoderation.listener.MapArtListener;
 import com.neomechanical.neomoderation.listener.PaperAsyncChatBridge;
@@ -133,6 +134,7 @@ public final class NeoModerationPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new MapArtListener(this), this);
         getServer().getPluginManager().registerEvents(new SurfaceModerationListener(this, detectionHandler), this);
         getServer().getPluginManager().registerEvents(new AdminJoinListener(this), this);
+        getServer().getPluginManager().registerEvents(new JoinNoticeListener(this), this);
         PluginCommand command = getCommand("neomod");
         if (command != null) {
             NeoModerationCommand executor = new NeoModerationCommand(this);

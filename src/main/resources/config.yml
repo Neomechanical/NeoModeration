@@ -23,6 +23,24 @@ perPlayerLanguage: true
 # plugin version and server software, and nothing is ever downloaded.
 updateCheck: true
 
+# Once per install, an admin joining sees one line with three links: follow
+# NeoModeration on Modrinth, star it on Hangar, review it on SpigotMC. Nothing
+# is offered in return. Set to false to never show it.
+opsFeedbackAsk: true
+
+# A notice in chat for every player who joins. Off by default; nothing changes
+# until you set enabled to true. It shows again after intervalDays days, or on
+# every join when everyJoin is true. The server keeps only the time each player
+# last saw it (plugins/NeoModeration/join-notices.yml), never a name.
+joinNotice:
+  enabled: false
+  # What players read; "&" colour codes work. Leave it blank for the short
+  # "join-notice.text" line in the locale files. For example:
+  # text: "&7Be kind, and read the rules at /rules."
+  text: ""
+  everyJoin: false
+  intervalDays: 30
+
 moderation:
   # Master switch. When false, NeoModeration does nothing.
   enabled: true

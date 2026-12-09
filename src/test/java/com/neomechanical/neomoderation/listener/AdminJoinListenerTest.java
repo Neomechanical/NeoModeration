@@ -41,6 +41,7 @@ class AdminJoinListenerTest {
         YamlConfiguration config = new YamlConfiguration();
         config.set("moderation.enabled", enabled);
         config.set("moderation.api.apiKey", apiKey);
+        config.set("opsFeedbackAsk", false);
         NeoModerationPlugin plugin = TestPlugin.with(config);
         when(plugin.getDataFolder()).thenReturn(tempDir.toFile());
         return plugin;
@@ -296,5 +297,76 @@ class AdminJoinListenerTest {
 
         assertEquals(List.of(), TestPlugin.lines(admin));
         assertEquals(List.of(), TestPlugin.lines(regular));
+    }
+
+    private NeoModerationPlugin feedbackPlugin(boolean ask) {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("moderation.enabled", true);
+        config.set("moderation.api.apiKey", "key");
+        config.set("opsFeedbackAsk", ask);
+        NeoModerationPlugin plugin = TestPlugin.with(config);
+        when(plugin.getDataFolder()).thenReturn(tempDir.toFile());
+        return plugin;
+    }
+
+    @Test
+    void theFollowStarReviewLineReachesAnAdminOnceAndNeverARegularPlayer() {
+        NeoModerationPlugin plugin = feedbackPlugin(true);
+        Player admin = player(true);
+        Player other = player(false);
+
+        join(new AdminJoinListener(plugin), other);
+        join(new AdminJoinListener(plugin), admin);
+        Player later = player(true);
+        join(new AdminJoinListener(feedbackPlugin(true)), later);
+
+        assertEquals(List.of(), TestPlugin.lines(other));
+        assertEquals(List.of(
+                "[NeoMod] Like NeoModeration? A follow, star or review helps other servers find it. You see this once.",
+                "  [Follow on Modrinth]", "  [Star on Hangar]", "  [Review on SpigotMC]"), TestPlugin.lines(admin));
+        assertEquals(List.of(), TestPlugin.lines(later), "a second admin, even after a restart, is not asked again");
+        assertTrue(new File(tempDir.toFile(), AdminJoinListener.FEEDBACK_MARKER_FILE).exists());
+    }
+
+    @Test
+    void theFollowStarReviewLineStaysOffWhenTheSwitchIsOff() {
+        Player admin = player(true);
+
+        join(new AdminJoinListener(feedbackPlugin(false)), admin);
+
+        assertEquals(List.of(), TestPlugin.lines(admin));
+        assertFalse(new File(tempDir.toFile(), AdminJoinListener.FEEDBACK_MARKER_FILE).exists());
+    }
+
+    @Test
+    void aFreshInstallsFirstJoinGetsTheWelcomeCardAndNoAskThenALaterJoinOnceOldGetsTheAskOnce() throws Exception {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("moderation.enabled", true);
+        config.set("moderation.api.apiKey", "");
+        NeoModerationPlugin plugin = TestPlugin.with(config);
+        when(plugin.getDataFolder()).thenReturn(tempDir.toFile());
+        File first = new File(tempDir.toFile(), ".first-start");
+        java.nio.file.Files.writeString(first.toPath(), java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString());
+        Player admin = player(true);
+
+        join(new AdminJoinListener(plugin), admin);
+
+        assertEquals(WELCOME, TestPlugin.lines(admin), "the welcome card alone, no review ask");
+        assertFalse(new File(tempDir.toFile(), AdminJoinListener.FEEDBACK_MARKER_FILE).exists());
+
+        Player young = player(true);
+        join(new AdminJoinListener(plugin), young);
+        assertEquals(List.of(), TestPlugin.lines(young), "a young install is not asked");
+
+        java.nio.file.Files.writeString(first.toPath(),
+                java.time.LocalDate.now(java.time.ZoneOffset.UTC).minusDays(8).toString());
+        Player old = player(true);
+        join(new AdminJoinListener(plugin), old);
+        Player again = player(true);
+        join(new AdminJoinListener(plugin), again);
+
+        assertEquals(4, TestPlugin.lines(old).size());
+        assertTrue(TestPlugin.lines(old).get(0).contains("Like NeoModeration?"));
+        assertEquals(List.of(), TestPlugin.lines(again));
     }
 }

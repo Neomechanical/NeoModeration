@@ -707,6 +707,15 @@ welcome:
   ads-btn: "  {#brand}[Oyuncuların sunucunun adresini paylaşmasına izin ver]"
   ads-hover: "{#muted}Sohbetinize /nmod allow url add yazar. Ardından sunucunuzun adresini yazın."
 
+feedback:
+  title: "{prefix} {#muted}NeoModeration'ı beğendiniz mi? Bir takip, yıldız ya da yorum, başka sunucuların onu bulmasına yardımcı olur. Bunu yalnızca bir kez görürsünüz."
+  modrinth-btn: "  {#brand}[Modrinth'te takip et]"
+  hangar-btn: "  {#brand}[Hangar'da yıldızla]"
+  spigot-btn: "  {#brand}[SpigotMC'de yorum yap]"
+
+join-notice:
+  text: "{prefix} {#muted}Bu sunucu sohbeti NeoModeration ile denetler."
+
 update:
   available: "{prefix} {#muted}NeoModeration {#text}{latest}{#muted} çıktı; bu sunucuda {current} çalışıyor."
   button: "{#brand}[İndir]"

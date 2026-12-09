@@ -705,6 +705,15 @@ welcome:
   ads-btn: "  {#brand}[Let players share your server's address]"
   ads-hover: "{#muted}Puts /nmod allow url add in your chat. Type your server's address after it."
 
+feedback:
+  title: "{prefix} {#muted}Like NeoModeration? A follow, star or review helps other servers find it. You see this once."
+  modrinth-btn: "  {#brand}[Follow on Modrinth]"
+  hangar-btn: "  {#brand}[Star on Hangar]"
+  spigot-btn: "  {#brand}[Review on SpigotMC]"
+
+join-notice:
+  text: "{prefix} {#muted}This server checks chat with NeoModeration."
+
 update:
   available: "{prefix} {#muted}NeoModeration {#text}{latest}{#muted} is out; this server runs {current}."
   button: "{#brand}[Download]"

@@ -10,6 +10,7 @@ import com.neomechanical.neomoderation.messages.MessageService;
 import com.neomechanical.neomoderation.moderation.CloudPlanNotices;
 import com.neomechanical.neomoderation.moderation.CloudPlanWatch;
 import com.neomechanical.neomoderation.moderation.UpdateChecker;
+import com.neomechanical.neomoderation.platform.InstallAge;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -34,12 +35,22 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *   running and offers the two next steps (a marker file keeps it to once);</li>
  *   <li>once per admin per server start, a line when a newer release exists;</li>
  *   <li>once each, a line when the cloud trial is about to end, has ended or has
- *   used its credits ({@link CloudPlanNotices}).</li>
+ *   used its credits ({@link CloudPlanNotices});</li>
+ *   <li>once per install, a line with three links to follow, star or review the plugin, unless
+ *   {@code opsFeedbackAsk} is false; never on a join that shows the welcome card, and only once the install
+ *   is {@link #FEEDBACK_MIN_INSTALL_DAYS} days old (an install of unknown age counts as old).</li>
  * </ul>
  */
 public final class AdminJoinListener implements Listener {
 
     public static final String MARKER_FILE = ".admin-welcomed";
+    /** Kept once the one-time follow, star and review line was shown on this install. */
+    public static final String FEEDBACK_MARKER_FILE = ".ops-feedback-asked";
+    /** The review ask waits until the plugin has run this many days, so it never meets the welcome card. */
+    static final int FEEDBACK_MIN_INSTALL_DAYS = 7;
+    static final String MODRINTH_URL = "https://modrinth.com/plugin/neomoderation";
+    static final String HANGAR_URL = "https://hangar.papermc.io/KyTDK/NeoModeration";
+    static final String SPIGOT_URL = "https://www.spigotmc.org/resources/neomoderation.136721/";
 
     private final NeoModerationPlugin plugin;
     /** Set once the card was claimed or the marker was found; cleared only when it is given back. */
@@ -61,6 +72,17 @@ public final class AdminJoinListener implements Listener {
             plugin.runForEntity(player, () -> tellAboutUpdate(player, newer));
         }
         File dataFolder = plugin.getDataFolder();
+        boolean cardDue = !welcomed.get() && plugin.settings().enabled() && plugin.settings().api().apiKey().isBlank()
+                && !new File(dataFolder, MARKER_FILE).exists();
+        if (!cardDue && (plugin.getConfig() == null || plugin.getConfig().getBoolean("opsFeedbackAsk", true))) {
+            plugin.runAsync(() -> {
+                if (InstallAge.atLeastDaysOld(dataFolder, InstallAge.todayUtc(), FEEDBACK_MIN_INSTALL_DAYS)
+                        && claimMarker(dataFolder, FEEDBACK_MARKER_FILE)) {
+                    showOnce(player, () -> showFeedbackAsk(player),
+                            () -> plugin.runAsync(() -> new File(dataFolder, FEEDBACK_MARKER_FILE).delete()));
+                }
+            });
+        }
         CloudPlanWatch.Snapshot plan = plugin.cloudPlan().current();
         List<CloudPlanNotices.Notice> planNotices = plugin.settings().api().apiKey().isBlank()
                 ? List.of() : CloudPlanNotices.joinNotices(plan, plugin.cloudPlan().now());
@@ -182,6 +204,15 @@ public final class AdminJoinListener implements Listener {
         lines.add(MenuRenderer.clickableLine(messages.text(player, "trial.cta-button"), "/nmod trial",
                 messages.text(player, "trial.cta-hover"), MenuRenderer.ClickAction.RUN));
         messages.sendMenu(player, lines);
+    }
+
+    /** One line and three links, never rewarded and shown once per install; {@code opsFeedbackAsk: false} turns it off. */
+    private void showFeedbackAsk(Player player) {
+        MessageService messages = plugin.messages();
+        messages.send(player, "feedback.title");
+        TrialPromptSupport.sendLinkButton(messages, player, "feedback.modrinth-btn", MODRINTH_URL);
+        TrialPromptSupport.sendLinkButton(messages, player, "feedback.hangar-btn", HANGAR_URL);
+        TrialPromptSupport.sendLinkButton(messages, player, "feedback.spigot-btn", SPIGOT_URL);
     }
 
     private void tellAboutUpdate(Player player, String newer) {
