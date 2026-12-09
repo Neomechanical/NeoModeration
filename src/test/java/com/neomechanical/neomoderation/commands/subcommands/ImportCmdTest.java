@@ -6,9 +6,12 @@ import com.neomechanical.neomoderation.testing.TestPlugin;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
 import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 
@@ -48,8 +51,8 @@ class ImportCmdTest {
         verify(plugin, never()).editConfig(org.mockito.ArgumentMatchers.any());
         List<String> lines = TestPlugin.lines(console);
         assertEquals(1, lines.size());
-        assertTrue(lines.get(0).contains("1 new banned words, 0 new exceptions"), lines.get(0));
-        assertTrue(lines.get(0).contains("Nothing changed yet"), lines.get(0));
+        assertTrue(lines.get(0).contains("new banned words 1, new exceptions 0"), lines.get(0));
+        assertTrue(lines.get(0).contains("Nothing changes until"), lines.get(0));
     }
 
     @Test
@@ -63,7 +66,7 @@ class ImportCmdTest {
         assertEquals(List.of("Heck", "mine", "dang"), config.getStringList("moderation.offline.bannedWords"));
         assertEquals(List.of("hello"), config.getStringList("moderation.offline.allowedWords"));
         assertEquals("monitor", config.getString("moderation.mode"));
-        assertTrue(TestPlugin.lines(console).get(0).contains("Added 1 banned words and 0 exceptions"));
+        assertTrue(TestPlugin.lines(console).get(0).contains("added banned words 1, added exceptions 0"));
     }
 
     @Test
@@ -100,5 +103,60 @@ class ImportCmdTest {
     @Test
     void itHasItsOwnPermission() throws Exception {
         assertEquals(Permissions.IMPORT, new ImportCmd(pluginWith(existing())).getPermission());
+    }
+
+    @TempDir
+    Path temp;
+
+    private NeoModerationPlugin pluginIn(Path plugins, YamlConfiguration config) {
+        NeoModerationPlugin plugin = TestPlugin.with(config);
+        when(plugin.getDataFolder()).thenReturn(plugins.resolve("NeoModeration").toFile());
+        return plugin;
+    }
+
+    @Test
+    void importingIntoAnEmptiedListDoesNotSwitchOnTheLanguagePack() throws Exception {
+        Path folder = Files.createDirectories(temp.resolve("Other"));
+        Files.writeString(folder.resolve("blacklist.txt"), "zork\n");
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("locale", "de_DE");
+        config.set("moderation.offline.bannedWords", List.of());
+        config.set("moderation.offline.languagePacks", List.of("auto"));
+        NeoModerationPlugin plugin = pluginIn(temp, config);
+        assertEquals(List.of(), plugin.settings().offline().languagePacks());
+
+        new ImportCmd(plugin).execute(mock(CommandSender.class), "nmod", new String[]{"import", "Other", "confirm"});
+
+        assertEquals(List.of("zork"), config.getStringList("moderation.offline.bannedWords"));
+        assertEquals(List.of(), com.neomechanical.neomoderation.config.OfflineModerationSettings
+                .from(new com.neomechanical.neomoderation.config.BukkitConfigView(config)).languagePacks());
+    }
+
+    @Test
+    void anOversizedOrBrokenYamlBesideAValidListFileIsSkippedNotFatal() throws Exception {
+        Path folder = Files.createDirectories(temp.resolve("Other"));
+        Files.writeString(folder.resolve("config.yml"), "blacklist:\n  - zork\n");
+        Files.write(folder.resolve("data.yml"), new byte[2 * 1024 * 1024 + 10]);
+        Files.writeString(folder.resolve("broken.yml"), "a: [unclosed\n");
+        YamlConfiguration config = existing();
+        NeoModerationPlugin plugin = pluginIn(temp, config);
+        CommandSender console = mock(CommandSender.class);
+
+        new ImportCmd(plugin).execute(console, "nmod", new String[]{"import", "Other", "confirm"});
+
+        assertTrue(config.getStringList("moderation.offline.bannedWords").contains("zork"));
+        assertTrue(TestPlugin.lines(console).get(0).contains("skipped 2"), TestPlugin.lines(console).get(0));
+    }
+
+    @Test
+    void anOversizedWordListFileFailsInTheAdminsLanguageWithTheFileName() throws Exception {
+        Path folder = Files.createDirectories(temp.resolve("Other"));
+        Files.write(folder.resolve("blacklist.txt"), new byte[2 * 1024 * 1024 + 10]);
+        NeoModerationPlugin plugin = pluginIn(temp, existing());
+        CommandSender console = mock(CommandSender.class);
+
+        new ImportCmd(plugin).execute(console, "nmod", new String[]{"import", "Other"});
+
+        assertTrue(TestPlugin.lines(console).get(0).contains("blacklist.txt is too large"), TestPlugin.lines(console).get(0));
     }
 }

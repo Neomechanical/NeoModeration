@@ -16,17 +16,25 @@ final class FileReading {
 
     static List<String> lines(Path file) throws IOException {
         requireSmall(file);
-        return Files.readAllLines(file, StandardCharsets.UTF_8);
+        try {
+            return Files.readAllLines(file, StandardCharsets.UTF_8);
+        } catch (IOException unreadable) {
+            throw new ImportFailure(ImportFailure.Kind.UNREADABLE, file.getFileName().toString(), unreadable);
+        }
     }
 
     static String text(Path file) throws IOException {
         requireSmall(file);
-        return Files.readString(file, StandardCharsets.UTF_8);
+        try {
+            return Files.readString(file, StandardCharsets.UTF_8);
+        } catch (IOException unreadable) {
+            throw new ImportFailure(ImportFailure.Kind.UNREADABLE, file.getFileName().toString(), unreadable);
+        }
     }
 
     private static void requireSmall(Path file) throws IOException {
         if (Files.size(file) > MAX_BYTES) {
-            throw new IOException(file.getFileName() + " is larger than " + MAX_BYTES + " bytes");
+            throw new ImportFailure(ImportFailure.Kind.TOO_LARGE, file.getFileName().toString(), null);
         }
     }
 }

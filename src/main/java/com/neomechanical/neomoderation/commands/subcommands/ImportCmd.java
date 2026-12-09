@@ -5,8 +5,11 @@ import com.neomechanical.neomoderation.Permissions;
 import com.neomechanical.neomoderation.commands.RuleListEditor.RuleList;
 import com.neomechanical.neomoderation.commands.SubCommand;
 import com.neomechanical.neomoderation.importer.FilterImporter;
+import com.neomechanical.neomoderation.importer.ImportFailure;
 import com.neomechanical.neomoderation.importer.ImportedLists;
+import com.neomechanical.neomoderation.config.OfflineModerationSettings;
 import com.neomechanical.neomoderation.messages.MessageService;
+import com.neomechanical.neomoderation.moderation.BundledWordPacks;
 import org.bukkit.command.CommandSender;
 
 import java.io.File;
@@ -23,6 +26,8 @@ import java.util.Optional;
  * hold yet. It never removes or rewrites an entry and never changes a mode or switch.
  */
 public class ImportCmd implements SubCommand {
+    private static final String PACKS_PATH = "moderation.offline.languagePacks";
+
     private final NeoModerationPlugin plugin;
 
     public ImportCmd(NeoModerationPlugin plugin) {
@@ -57,8 +62,11 @@ public class ImportCmd implements SubCommand {
                 return;
             }
             found = importer.read(folder.get());
+        } catch (ImportFailure failure) {
+            messages.send(sender, failure.kind().messageKey(), Map.of("file", failure.file()));
+            return;
         } catch (IOException unreadable) {
-            messages.send(sender, "import.unreadable", Map.of("plugin", name, "reason", String.valueOf(unreadable.getMessage())));
+            messages.send(sender, ImportFailure.Kind.UNREADABLE.messageKey(), Map.of("file", name));
             return;
         }
         List<String> banned = found.bannedWords();
@@ -77,7 +85,14 @@ public class ImportCmd implements SubCommand {
         // The lists are read again under the config lock: only what is still missing is added.
         int[] added = new int[2];
         plugin.editConfig(config -> {
+            boolean hadNoWords = config.getStringList(RuleList.BANNED_WORDS.path()).stream().allMatch(String::isBlank);
+            List<String> packsBefore = packsInForce(config, false);
             added[0] = addMissing(config, RuleList.BANNED_WORDS.path(), banned);
+            if (hadNoWords && added[0] > 0 && !packsBefore.equals(packsInForce(config, true))) {
+                // An empty banned list means word filtering is off, and "auto" only picks a language pack
+                // while it is not: pin the packs that were in force so the import switches nothing on.
+                config.set(PACKS_PATH, packsBefore);
+            }
             added[1] = addMissing(config, RuleList.ALLOWED_WORDS.path(), allowed);
             return added[0] + added[1] > 0;
         });
@@ -87,6 +102,12 @@ public class ImportCmd implements SubCommand {
         }
         messages.send(sender, "import.done", counts(name, label, added[0], added[1],
                 banned.size() - added[0] + allowed.size() - added[1], found.skipped()));
+    }
+
+    private static List<String> packsInForce(org.bukkit.configuration.file.FileConfiguration config, boolean autoAllowed) {
+        List<String> requested = config.get(PACKS_PATH) == null
+                ? OfflineModerationSettings.DEFAULT_LANGUAGE_PACKS : config.getStringList(PACKS_PATH);
+        return BundledWordPacks.select(requested, config.getString("locale", "en_US"), autoAllowed);
     }
 
     private static Map<String, String> counts(String name, String label, int banned, int allowed, int kept, int skipped) {
