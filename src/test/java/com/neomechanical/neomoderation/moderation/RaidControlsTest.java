@@ -86,6 +86,8 @@ class RaidControlsTest {
         assertFalse(raid.check(id, "hello", ON, joined, afterChatDelay).blocked());
         assertEquals(RaidControls.Kind.NEWCOMER_LINK, raid.check(id, "join discord.gg/abc", ON, joined, afterChatDelay).kind());
         assertEquals(RaidControls.Kind.NEWCOMER_LINK, raid.check(id, "see https://x.test", ON, joined, afterChatDelay).kind());
+        assertEquals(RaidControls.Kind.NEWCOMER_LINK, raid.check(id, "join 123.45.67.89:25565", ON, joined, afterChatDelay).kind());
+        assertEquals(RaidControls.Kind.NEWCOMER_LINK, raid.check(id, "discord dot gg/x", ON, joined, afterChatDelay).kind());
         assertFalse(raid.check(id, "join discord.gg/abc", ON, joined, joined + 301_000).blocked());
     }
 
@@ -121,6 +123,21 @@ class RaidControlsTest {
 
         raid.setLocked(false);
         assertEquals(ChatDecision.allow(), processor.handleChat(member, "hello", true));
+    }
+
+    @Test
+    void aModeratorWithoutBypassStillSpeaksThroughALock() {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("moderation.raid.enabled", true);
+        NeoModerationPlugin plugin = TestPlugin.with(config);
+        Player mod = TestPlugin.player("Alex", "en_us");
+        when(mod.getFirstPlayed()).thenReturn(LONG_AGO);
+        when(mod.hasPermission(Permissions.MODERATE)).thenReturn(true);
+        raid.setLocked(true);
+        ChatModerationProcessor processor = new ChatModerationProcessor(plugin, plugin.coordinator(),
+                mock(PlayerMuteService.class), new SpamDetector(), mock(DetectionHandler.class), raid);
+
+        assertEquals(ChatDecision.allow(), processor.handleChat(mod, "raid in progress", true));
     }
 
     @Test

@@ -70,6 +70,30 @@ class SurfaceModerationListenerTest {
     }
 
     @Test
+    void aLockCoversMessageCommandsButNotStaffOrOtherCommands() {
+        NeoModerationPlugin plugin = pluginWith("off");
+        plugin.raid().setLocked(true);
+        Player raider = mock(Player.class);
+        when(raider.getUniqueId()).thenReturn(UUID.randomUUID());
+        Player staff = mock(Player.class);
+        when(staff.getUniqueId()).thenReturn(UUID.randomUUID());
+        when(staff.hasPermission(com.neomechanical.neomoderation.Permissions.MODERATE)).thenReturn(true);
+        SurfaceModerationListener listener = new SurfaceModerationListener(plugin, mock(DetectionHandler.class));
+
+        PlayerCommandPreprocessEvent me = command(raider, "/me spam");
+        PlayerCommandPreprocessEvent spawn = command(raider, "/spawn");
+        PlayerCommandPreprocessEvent staffMe = command(staff, "/me hi");
+        listener.onCommand(me);
+        listener.onCommand(spawn);
+        listener.onCommand(staffMe);
+
+        verify(me).setCancelled(true);
+        verify(plugin.messages()).send(raider, "raid.blocked.locked", Map.of("seconds", "0"));
+        verify(spawn, never()).setCancelled(true);
+        verify(staffMe, never()).setCancelled(true);
+    }
+
+    @Test
     void aMuteCoversTheUsualAliasesOfTheMessageCommands() {
         NeoModerationPlugin plugin = pluginWith("off");
         Player player = mock(Player.class);
@@ -187,12 +211,16 @@ class SurfaceModerationListenerTest {
         config.set("moderation.offline.bannedWords", List.of("badword"));
         config.set("moderation.offline.bannedUrls", List.of("grabify.link"));
         config.set("moderation.spam.enabled", false);
+        config.set("moderation.raid.enabled", true);
+        config.set("moderation.raid.newcomerChatDelaySeconds", 0);
+        config.set("moderation.raid.newcomerLinkDelaySeconds", 0);
         NeoModerationPlugin plugin = mock(NeoModerationPlugin.class);
         when(plugin.settings()).thenReturn(ModerationSettings.from(new BukkitConfigView(config)));
         when(plugin.spamDetector()).thenReturn(new SpamDetector());
         when(plugin.messages()).thenReturn(mock(MessageService.class));
         when(plugin.getServer()).thenReturn(mock(Server.class));
         when(plugin.muteService()).thenReturn(mock(PlayerMuteService.class));
+        when(plugin.raid()).thenReturn(new com.neomechanical.neomoderation.moderation.RaidControls());
         return plugin;
     }
 
