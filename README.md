@@ -94,6 +94,7 @@ Mute durations: `30s`, `5m`, `1h`, `1d` (or bare seconds), up to 30 days. Kick a
 | `/nmod allow word\|url add\|remove\|list [value]` | Manage exceptions (they always win) |
 | `/nmod action <list\|add\|remove\|reset>` | Actions after a block (`clear`, `mute`, `kick`, `ban`) |
 | `/nmod surface [sign\|book\|anvil\|command\|all] [off\|monitor\|censor\|block]` | Check signs, books, item names and commands |
+| `/nmod import <plugin> [confirm]` | Bring another chat filter's word lists across (counts first, adds only what is new) |
 | `/nmod usage` | Cloud credits, limits and requests |
 | `/nmod privacy` | What your settings send, and where |
 | `/nmod key <set\|clear> [key]` | Replace or remove the saved key |
@@ -154,6 +155,7 @@ moderation:
 
 - `neomoderation.admin`: every `/nmod` command (ops by default); includes `neomoderation.moderate`
 - `neomoderation.moderate`: `/nmod help`, `status`, `test`, `privacy`, `cases`, `mute` and `unmute` (ops by default)
+- `neomoderation.import`: `/nmod import` (ops by default; included in `neomoderation.admin`)
 - `neomoderation.notify`: receive in-game detection alerts (ops by default)
 - `neomoderation.bypass`: skip checks
 

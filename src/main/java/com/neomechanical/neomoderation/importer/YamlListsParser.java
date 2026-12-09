@@ -35,8 +35,11 @@ final class YamlListsParser implements FilterParser {
             YamlConfiguration yaml = new YamlConfiguration();
             try {
                 yaml.loadFromString(FileReading.text(file));
-            } catch (InvalidConfigurationException broken) {
-                throw new IOException(file.getFileName() + " is not valid YAML", broken);
+            } catch (InvalidConfigurationException | ImportFailure unusable) {
+                // A YAML file that is too big, unreadable or broken is left out and counted; it may be
+                // unrelated data (a player-data file), so it must not stop the lists found elsewhere.
+                lists.skip();
+                continue;
             }
             walk(yaml, lists);
         }

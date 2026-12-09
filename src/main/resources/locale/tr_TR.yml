@@ -441,10 +441,12 @@ allow:
 import:
   usage: "{prefix} {#muted}Şunu kullan: {#brand}/{label} import <eklenti> [confirm]{#muted}. confirm olmadan yalnızca sayar."
   no-folder: "{prefix} {#risk}plugins içinde {#text}{plugin}{#risk} adlı klasör yok."
-  unreadable: "{prefix} {#risk}{#text}{plugin}{#risk} okunamadı: {reason}"
+  unreadable: "{prefix} {#risk}{#text}{file}{#risk} okunamadı."
+  too-large: "{prefix} {#risk}{#text}{file}{#risk} okunamayacak kadar büyük."
+  not-yaml: "{prefix} {#risk}{#text}{file}{#risk} geçerli YAML değil."
   none-found: "{prefix} {#muted}{#text}{plugin}{#muted} içinde kelime listesi bulunamadı."
-  preview: "{prefix} {#muted}{#text}{plugin}{#muted} kaynağından: {#text}{banned}{#muted} yeni yasaklı kelime, {#text}{allowed}{#muted} yeni istisna. Zaten var: {kept}. Atlanan (kalıp, çok uzun): {skipped}. Henüz hiçbir şey değişmedi. Eklemek için {#brand}/{label} import {plugin} confirm{#muted} komutunu çalıştır. Hiçbir şey üzerine yazılmaz veya açılmaz."
-  done: "{prefix} {#safe}{#text}{plugin}{#safe} kaynağından {#text}{banned}{#safe} yasaklı kelime ve {#text}{allowed}{#safe} istisna eklendi. Olduğu gibi kalan: {kept}. Atlanan: {skipped}."
+  preview: "{prefix} {#text}{plugin}{#muted}: yeni yasaklı kelime {#text}{banned}{#muted}, yeni istisna {#text}{allowed}{#muted}, zaten var {kept}, atlanan {skipped}. {#brand}/{label} import {plugin} confirm{#muted} çalışana kadar hiçbir şey değişmez."
+  done: "{prefix} {#safe}{#text}{plugin}{#safe}: eklenen yasaklı kelime {#text}{banned}{#safe}, eklenen istisna {#text}{allowed}{#safe}, korunan {kept}, atlanan {skipped}. Hiçbir şey açılmadı."
   nothing-new: "{prefix} {#muted}{#text}{plugin}{#muted} içindeki her şey zaten burada."
 
 mode:
@@ -655,7 +657,6 @@ cases:
     resolve: "{#faint}[{#safe}Çöz{#faint}] "
     dismiss: "{#faint}[{#muted}Yok say{#faint}] "
     allow: "{#faint}[{#brand}\"{word}\" serbest{#faint}] "
-    import: "başka bir filtrenin kelime listelerini getir"
     history: "{#faint}[{#brand}{player}: diğerleri{#faint}] "
     mute: "{#faint}[{#review}10m sustur{#faint}]"
     resolve-hover: "{#muted}#{id} numaralı vakayı ilgilenildi olarak işaretle"

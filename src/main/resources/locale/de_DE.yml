@@ -441,10 +441,12 @@ allow:
 import:
   usage: "{prefix} {#muted}Nutze {#brand}/{label} import <Plugin> [confirm]{#muted}. Ohne confirm wird nur gezählt."
   no-folder: "{prefix} {#risk}Kein Ordner namens {#text}{plugin}{#risk} in plugins."
-  unreadable: "{prefix} {#risk}{#text}{plugin}{#risk} konnte nicht gelesen werden: {reason}"
+  unreadable: "{prefix} {#risk}{#text}{file}{#risk} konnte nicht gelesen werden."
+  too-large: "{prefix} {#risk}{#text}{file}{#risk} ist zu groß zum Lesen."
+  not-yaml: "{prefix} {#risk}{#text}{file}{#risk} ist kein gültiges YAML."
   none-found: "{prefix} {#muted}In {#text}{plugin}{#muted} wurden keine Wortlisten gefunden."
-  preview: "{prefix} {#muted}Aus {#text}{plugin}{#muted}: {#text}{banned}{#muted} neue verbotene Wörter, {#text}{allowed}{#muted} neue Ausnahmen. Schon vorhanden: {kept}. Übersprungen (Muster, zu lang): {skipped}. Noch nichts geändert. Mit {#brand}/{label} import {plugin} confirm{#muted} werden sie hinzugefügt. Nichts wird überschrieben oder eingeschaltet."
-  done: "{prefix} {#safe}{#text}{banned}{#safe} verbotene Wörter und {#text}{allowed}{#safe} Ausnahmen aus {#text}{plugin}{#safe} hinzugefügt. Unverändert geblieben: {kept}. Übersprungen: {skipped}."
+  preview: "{prefix} {#text}{plugin}{#muted}: neue verbotene Wörter {#text}{banned}{#muted}, neue Ausnahmen {#text}{allowed}{#muted}, schon vorhanden {kept}, übersprungen {skipped}. Nichts ändert sich vor {#brand}/{label} import {plugin} confirm{#muted}."
+  done: "{prefix} {#safe}{#text}{plugin}{#safe}: verbotene Wörter hinzugefügt {#text}{banned}{#safe}, Ausnahmen hinzugefügt {#text}{allowed}{#safe}, behalten {kept}, übersprungen {skipped}. Nichts wurde eingeschaltet."
   nothing-new: "{prefix} {#muted}Alles aus {#text}{plugin}{#muted} ist schon vorhanden."
 
 mode:
@@ -655,7 +657,6 @@ cases:
     resolve: "{#faint}[{#safe}Erledigt{#faint}] "
     dismiss: "{#faint}[{#muted}Verwerfen{#faint}] "
     allow: "{#faint}[{#brand}„{word}“ erlauben{#faint}] "
-    import: "Wortlisten eines anderen Filters übernehmen"
     history: "{#faint}[{#brand}Mehr von {player}{#faint}] "
     mute: "{#faint}[{#review}10m stummschalten{#faint}]"
     resolve-hover: "{#muted}Fall #{id} als erledigt markieren"

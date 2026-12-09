@@ -441,10 +441,12 @@ allow:
 import:
   usage: "{prefix} {#muted}Use {#brand}/{label} import <plugin> [confirm]{#muted}. Sem confirm, só conta."
   no-folder: "{prefix} {#risk}Não há uma pasta chamada {#text}{plugin}{#risk} em plugins."
-  unreadable: "{prefix} {#risk}Não foi possível ler {#text}{plugin}{#risk}: {reason}"
+  unreadable: "{prefix} {#risk}Não foi possível ler {#text}{file}{#risk}."
+  too-large: "{prefix} {#risk}{#text}{file}{#risk} é grande demais para ler."
+  not-yaml: "{prefix} {#risk}{#text}{file}{#risk} não é YAML válido."
   none-found: "{prefix} {#muted}Nenhuma lista de palavras encontrada em {#text}{plugin}{#muted}."
-  preview: "{prefix} {#muted}De {#text}{plugin}{#muted}: {#text}{banned}{#muted} palavras proibidas novas, {#text}{allowed}{#muted} exceções novas. Já existiam: {kept}. Ignoradas (padrões, longas demais): {skipped}. Nada foi alterado ainda. Execute {#brand}/{label} import {plugin} confirm{#muted} para adicioná-las. Nada é sobrescrito nem ativado."
-  done: "{prefix} {#safe}{#text}{banned}{#safe} palavras proibidas e {#text}{allowed}{#safe} exceções adicionadas de {#text}{plugin}{#safe}. Mantidas como estavam: {kept}. Ignoradas: {skipped}."
+  preview: "{prefix} {#text}{plugin}{#muted}: palavras proibidas novas {#text}{banned}{#muted}, exceções novas {#text}{allowed}{#muted}, já existiam {kept}, ignoradas {skipped}. Nada muda até {#brand}/{label} import {plugin} confirm{#muted}."
+  done: "{prefix} {#safe}{#text}{plugin}{#safe}: palavras proibidas adicionadas {#text}{banned}{#safe}, exceções adicionadas {#text}{allowed}{#safe}, mantidas {kept}, ignoradas {skipped}. Nada foi ativado."
   nothing-new: "{prefix} {#muted}Tudo de {#text}{plugin}{#muted} já está aqui."
 
 mode:
@@ -655,7 +657,6 @@ cases:
     resolve: "{#faint}[{#safe}Resolver{#faint}] "
     dismiss: "{#faint}[{#muted}Descartar{#faint}] "
     allow: "{#faint}[{#brand}Permitir “{word}”{#faint}] "
-    import: "trazer as listas de palavras de outro filtro"
     history: "{#faint}[{#brand}Mais de {player}{#faint}] "
     mute: "{#faint}[{#review}Silenciar 10m{#faint}]"
     resolve-hover: "{#muted}Marcar o caso #{id} como resolvido"
