@@ -59,6 +59,9 @@ class ListingCopyTest {
      */
     private static final Path MODRINTH_SUMMARY = DIR.resolve("summary-modrinth.txt");
     private static final int MODRINTH_SUMMARY_LIMIT = 256;
+    /** Hangar's own summary field (its validations allow 120 characters). */
+    private static final Path HANGAR_SUMMARY = DIR.resolve("summary-hangar.txt");
+    private static final int HANGAR_SUMMARY_LIMIT = 120;
     private static final List<String> MODRINTH_SEARCH_WORDS = List.of("chat moderation", "chat filter",
             "word filter", "anti-swear", "profanity", "censor", "slurs", "anti-spam", "anti-advertising",
             "server ads", "scam links");
@@ -107,6 +110,15 @@ class ListingCopyTest {
         assertFalse(summary.contains("\n"), "the summary must be one line");
         assertTrue(summary.length() <= SUMMARY_LIMIT,
                 "the summary is " + summary.length() + " characters; SpigotMC takes " + SUMMARY_LIMIT);
+    }
+
+    @Test
+    void hangarsSummaryIsOneLineThatFits() throws IOException {
+        String summary = Files.readString(HANGAR_SUMMARY).strip();
+        assertFalse(summary.isEmpty(), "Hangar's summary is empty");
+        assertFalse(summary.contains("\n"), "Hangar's summary must be one line");
+        assertTrue(summary.length() <= HANGAR_SUMMARY_LIMIT,
+                "Hangar's summary is " + summary.length() + " characters; Hangar takes " + HANGAR_SUMMARY_LIMIT);
     }
 
     @Test
@@ -178,6 +190,7 @@ class ListingCopyTest {
         List<Path> files = new ArrayList<>(PAGES.keySet());
         files.add(SUMMARY);
         files.add(MODRINTH_SUMMARY);
+        files.add(HANGAR_SUMMARY);
         files.add(Path.of("README.md"));
         files.add(Path.of("PRIVACY.md"));
         for (Path file : files) {

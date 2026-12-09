@@ -1,1 +1,0 @@
-NeoModeration is a chat filter and anti-swear plugin for Minecraft. It blocks profanity, slurs, spam, scam links and server ads, with optional AI moderation. No account needed.

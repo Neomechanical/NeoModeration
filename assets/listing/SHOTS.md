@@ -1,17 +1,17 @@
 # Gallery screenshots and banner (NeoModeration#19)
 
-Status: drafts for the owner's look. Nothing is uploaded. `docs/` is git-ignored in this public repo, so the
-draft summaries sit beside the live ones: `summary-modrinth-draft.txt` (256 characters at most) and
-`summary-hangar-draft.txt` (120 at most). To use them, copy over `summary-modrinth.txt` and `summary.txt` on the
-owner's yes and upload with his own accounts.
+Status: drafts for the owner's look. Nothing is uploaded. Modrinth's wording is in `summary-modrinth.txt` (256
+characters at most) and Hangar's own summary is `summary-hangar.txt` (120 at most); both are covered by
+`ListingCopyTest`. SpigotMC and the shared summary stay `summary.txt` (100 at most). Upload with the owner's own
+accounts on his yes.
 
-`banner-draft.svg` / `banner-draft.png` (2000x720, same size as the live banner) replace the July banner that shows
-the old green shield. Colours are the mark's blue and the brand `#9ca8ff`.
+The store banner is not drawn here: it is made as a style frame in neomechanical-media, approved by the owner, and
+its approved export comes into this folder through the media sync.
 
 ## Screenshots still to take
 
-A real Minecraft client is needed, so none is faked here. On a Paper 26.x test server with the default config
-(see CLAUDE.md for the Docker matrix), as an op, in English and then one other language (`locale: de_DE`):
+A real Minecraft client is needed, so none is faked here. On a Paper 26.x test server with the default config,
+as an op, in English and then one other language (`locale: de_DE`):
 
 1. `shot-blocked-message`: a player's blocked message and the staff alert beside it
 2. `shot-cases`: `/nmod cases`, then one opened case with its buttons
