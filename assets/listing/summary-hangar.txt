@@ -1,0 +1,1 @@
+Chat filter and anti-swear plugin: blocks profanity, slurs, spam, scam links and server ads. Optional AI moderation.
