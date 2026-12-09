@@ -77,7 +77,7 @@ public final class OfflineModerationEngine {
             }
             int[] match = scan.find(word, 0);
             if (match != null) {
-                String spaced = RuleMatcher.crossesSpace(scan.text(), match[0], match[1]) ? "spaced_" : "";
+                String spaced = scan.tokens().crossesSpace(match[0], match[1]) ? "spaced_" : "";
                 return OfflineModerationResult.flagged(spaced + "blocked_word:" + word.original());
             }
         }
@@ -89,7 +89,8 @@ public final class OfflineModerationEngine {
      * A message made ready for the banned words: normalised, with allowed phrases masked and the everyday words of
      * its languages known. Checking a message and censoring it share it, so both read every word the same way.
      */
-    private record WordScan(TextNormalizer.Normalized text, boolean[] masked, EverydayWords everyday) {
+    private record WordScan(TextNormalizer.Normalized text, MessageTokens tokens, boolean[] masked,
+                            EverydayWords everyday) {
 
         /** Null when there is nothing to scan: no banned words, or no letters. */
         static WordScan of(CompiledRules rules, OfflineModerationSettings settings, String message, String speaker) {
@@ -102,7 +103,7 @@ public final class OfflineModerationEngine {
             }
             String language = settings.wordLanguage(speaker);
             MessageTokens tokens = MessageTokens.of(text);
-            return new WordScan(text, RuleMatcher.maskAllowedPhrases(tokens, allowedFor(rules, tokens, language)),
+            return new WordScan(text, tokens, RuleMatcher.maskAllowedPhrases(tokens, allowedFor(rules, tokens, language)),
                     new EverydayWords(tokens, rules.everydayScope(language), speakerWords(language)));
         }
 
