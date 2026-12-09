@@ -163,7 +163,7 @@ public class CasesCmd implements SubCommand {
                     return;
                 }
                 String length = DurationParser.format(duration);
-                targets.keySet().forEach(uuid -> MuteCmd.muteAndTell(plugin, plugin.getServer().getPlayer(uuid), duration));
+                targets.keySet().forEach(uuid -> MuteCmd.muteAndTell(plugin, uuid, plugin.getServer().getPlayer(uuid), duration));
                 messages.send(sender, "raid.mute.done", Map.of("count", String.valueOf(targets.size()),
                         "players", String.join(", ", targets.values()), "duration", length));
             });
