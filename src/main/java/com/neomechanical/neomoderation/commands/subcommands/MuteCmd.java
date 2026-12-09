@@ -11,10 +11,11 @@ import org.bukkit.entity.Player;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /** /nmod mute and /nmod unmute: NeoModeration's own chat mute, by hand. */
 public class MuteCmd implements SubCommand {
-    private static final int DEFAULT_SECONDS = 600;
+    public static final int DEFAULT_SECONDS = 600;
 
     private final NeoModerationPlugin plugin;
     private final boolean unmute;
@@ -78,13 +79,11 @@ public class MuteCmd implements SubCommand {
             }
             plugin.muteService().unmute(target.getUniqueId());
             messages.send(sender, "mute.unmuted", Map.of("player", name));
-            tell(target, "mute.told-unmuted", Map.of());
+            tell(plugin, target, "mute.told-unmuted", Map.of());
             return;
         }
-        plugin.muteService().mute(target.getUniqueId(), seconds);
-        String duration = DurationParser.format(seconds);
+        String duration = muteAndTell(plugin, target.getUniqueId(), target, seconds);
         messages.send(sender, "mute.done", Map.of("player", name, "duration", duration));
-        tell(target, "mute.told", Map.of("duration", duration));
     }
 
     /** An online player, else one in Paper's name cache; never a web lookup. */
@@ -115,7 +114,15 @@ public class MuteCmd implements SubCommand {
         return null;
     }
 
-    private void tell(OfflinePlayer target, String key, Map<String, String> values) {
+    /** Mutes one player and tells them if {@code target} is online (it may be null); returns the length as shown. */
+    public static String muteAndTell(NeoModerationPlugin plugin, UUID id, OfflinePlayer target, int seconds) {
+        plugin.muteService().mute(id, seconds);
+        String duration = DurationParser.format(seconds);
+        tell(plugin, target, "mute.told", Map.of("duration", duration));
+        return duration;
+    }
+
+    private static void tell(NeoModerationPlugin plugin, OfflinePlayer target, String key, Map<String, String> values) {
         if (target instanceof Player player && player.isOnline()) {
             plugin.runForEntity(player, () -> plugin.messages().send(player, key, values));
         }

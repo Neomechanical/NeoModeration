@@ -26,7 +26,6 @@ import java.util.Optional;
  */
 public class CasesCmd implements SubCommand {
     private static final int PAGE_SIZE = 10;
-    private static final int MUTE_SECONDS = 600;
     private static final int MAX_MUTE_CASES = 50;
 
     private final NeoModerationPlugin plugin;
@@ -117,11 +116,11 @@ public class CasesCmd implements SubCommand {
             messages.send(sender, "raid.disabled", Map.of("label", label));
             return;
         }
-        int seconds = MUTE_SECONDS;
+        int seconds = MuteCmd.DEFAULT_SECONDS;
         int end = args.length;
         if (end > 3 && args[end - 1].matches("(?i)\\d+[smhd]")) {
             try {
-                seconds = DurationParser.parseSeconds(args[end - 1], MUTE_SECONDS);
+                seconds = DurationParser.parseSeconds(args[end - 1], MuteCmd.DEFAULT_SECONDS);
             } catch (IllegalArgumentException e) {
                 messages.send(sender, "action.bad-duration", Map.of("value", args[end - 1]));
                 return;
@@ -164,13 +163,7 @@ public class CasesCmd implements SubCommand {
                     return;
                 }
                 String length = DurationParser.format(duration);
-                targets.forEach((uuid, name) -> {
-                    plugin.muteService().mute(uuid, duration);
-                    Player online = plugin.getServer().getPlayer(uuid);
-                    if (online != null && online.isOnline()) {
-                        plugin.runForEntity(online, () -> messages.send(online, "mute.told", Map.of("duration", length)));
-                    }
-                });
+                targets.keySet().forEach(uuid -> MuteCmd.muteAndTell(plugin, plugin.getServer().getPlayer(uuid), duration));
                 messages.send(sender, "raid.mute.done", Map.of("count", String.valueOf(targets.size()),
                         "players", String.join(", ", targets.values()), "duration", length));
             });

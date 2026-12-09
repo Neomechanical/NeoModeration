@@ -2,6 +2,7 @@ package com.neomechanical.neomoderation.listener;
 
 import com.neomechanical.neomoderation.NeoModerationPlugin;
 import com.neomechanical.neomoderation.Permissions;
+import com.neomechanical.neomoderation.moderation.RaidControls;
 import com.neomechanical.neomoderation.commands.DurationParser;
 import com.neomechanical.neomoderation.config.ModerationSettings;
 import com.neomechanical.neomoderation.config.SurfaceSettings.SurfaceMode;
@@ -154,6 +155,16 @@ public final class SurfaceModerationListener implements Listener {
             plugin.messages().send(player, "mute.blocked", Map.of("duration",
                     DurationParser.remaining(plugin.muteService().remainingSeconds(player.getUniqueId()))));
             return;
+        }
+        if ((scanned || sendsMessage(command, parts)) && !player.hasPermission(Permissions.MODERATE)) {
+            RaidControls.Verdict raidVerdict = plugin.raid().check(player.getUniqueId(), event.getMessage(),
+                    settings.raid(), player.getFirstPlayed(), System.currentTimeMillis());
+            if (raidVerdict.blocked()) {
+                event.setCancelled(true);
+                plugin.messages().send(player, "raid.blocked." + raidVerdict.kind().name().toLowerCase(Locale.ROOT),
+                        Map.of("seconds", String.valueOf(raidVerdict.seconds())));
+                return;
+            }
         }
         if (!scanned) {
             return;

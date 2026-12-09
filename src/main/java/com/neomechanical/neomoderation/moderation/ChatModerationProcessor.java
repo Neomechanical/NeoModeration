@@ -92,8 +92,9 @@ public final class ChatModerationProcessor {
         }
 
         ModerationSettings settings = plugin.settings();
-        RaidControls.Verdict raidVerdict = raid.check(player.getUniqueId(), message, settings.raid(),
-                player.getFirstPlayed(), System.currentTimeMillis());
+        // Staff who run the lock can still speak through it.
+        RaidControls.Verdict raidVerdict = player.hasPermission(Permissions.MODERATE) ? RaidControls.Verdict.ALLOWED
+                : raid.check(player.getUniqueId(), message, settings.raid(), player.getFirstPlayed(), System.currentTimeMillis());
         if (raidVerdict.blocked()) {
             plugin.messages().send(player, "raid.blocked." + raidVerdict.kind().name().toLowerCase(Locale.ROOT),
                     Map.of("seconds", String.valueOf(raidVerdict.seconds())));

@@ -4,7 +4,6 @@ import com.neomechanical.neomoderation.config.RaidSettings;
 
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.regex.Pattern;
 
 /**
  * The raid tools' state and rules: a chat lock, a slow mode and the newcomer delay.
@@ -13,14 +12,11 @@ import java.util.regex.Pattern;
  */
 public final class RaidControls {
     public static final int MAX_SLOW_SECONDS = 3600;
-    private static final Pattern LINK = Pattern.compile(
-            "(?i)(https?://|www\\.|\\b[a-z0-9-]+\\.(com|net|org|gg|io|xyz|co|me|tv|ly|gl|info|ru|cc|us)\\b)");
-
     public enum Kind { ALLOWED, LOCKED, SLOW, NEWCOMER_CHAT, NEWCOMER_LINK }
 
     /** What to do with a message; {@code seconds} is the wait that is left, for the kinds that have one. */
     public record Verdict(Kind kind, int seconds) {
-        static final Verdict ALLOWED = new Verdict(Kind.ALLOWED, 0);
+        public static final Verdict ALLOWED = new Verdict(Kind.ALLOWED, 0);
 
         public boolean blocked() {
             return kind != Kind.ALLOWED;
@@ -68,7 +64,7 @@ public final class RaidControls {
             return new Verdict(Kind.NEWCOMER_CHAT, remaining(chatDelay * 1000L - age));
         }
         int linkDelay = settings.newcomerLinkDelaySeconds();
-        if (linkDelay > 0 && age < linkDelay * 1000L && LINK.matcher(message).find()) {
+        if (linkDelay > 0 && age < linkDelay * 1000L && MinecraftThreatDetector.matchesUrlOrIp(message)) {
             return new Verdict(Kind.NEWCOMER_LINK, remaining(linkDelay * 1000L - age));
         }
         int slow = slowSeconds;
