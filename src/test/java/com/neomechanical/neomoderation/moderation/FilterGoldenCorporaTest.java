@@ -18,6 +18,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
@@ -25,8 +26,8 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  *
  * <p>The corpora hold slurs and live in a private repository, so this repository keeps only a snapshot of hashes:
  * per line and mode a short hash of the line, and a short hash of the verdict (the reason {@code evaluate} gives and
- * the text {@code censor} returns). The test reads the corpora from {@code NEOMOD_REVIEW_CORPORA} (default
- * {@code ../neomoderation-release/review-corpora}) and is skipped where they are absent. A deliberate change of
+ * the text {@code censor} returns). The test reads the corpora from {@code NEOMOD_REVIEW_CORPORA} (default: the folder beside the
+ * repository or beside its worktrees folder) and is skipped where they are absent, or fails with {@code -Dgolden.require=true}. A deliberate change of
  * a verdict re-records the snapshot with {@code -Dgolden.record=true}, and the diff shows how many lines moved.</p>
  */
 class FilterGoldenCorporaTest {
@@ -36,9 +37,12 @@ class FilterGoldenCorporaTest {
 
     @Test
     void everyCorpusLineKeepsItsVerdict() throws Exception {
-        Path corpora = Path.of(System.getenv().getOrDefault("NEOMOD_REVIEW_CORPORA",
-                "../neomoderation-release/review-corpora"));
-        assumeTrue(Files.isDirectory(corpora), "review corpora not found: " + corpora);
+        Path corpora = findCorpora();
+        if (corpora == null) {
+            assertFalse(Boolean.getBoolean("golden.require"),
+                    "review corpora not found and -Dgolden.require=true; set NEOMOD_REVIEW_CORPORA");
+            assumeTrue(false, "review corpora not found; set NEOMOD_REVIEW_CORPORA");
+        }
 
         Map<String, String> actual = verdicts(corpora);
         if (Boolean.getBoolean("golden.record")) {
@@ -63,9 +67,41 @@ class FilterGoldenCorporaTest {
                 moved.size() + " corpus lines changed their verdict (first 20 keys shown)");
     }
 
+    /** The corpora folder: the environment's, else the one beside the repository or beside its worktrees folder. */
+    private static Path findCorpora() {
+        String fromEnv = System.getenv("NEOMOD_REVIEW_CORPORA");
+        List<Path> candidates = fromEnv != null ? List.of(Path.of(fromEnv)) : List.of(
+                Path.of("../neomoderation-release/review-corpora"),
+                Path.of("../../neomoderation-release/review-corpora"));
+        return candidates.stream().filter(Files::isDirectory).findFirst().orElse(null);
+    }
+
+    /** The owner's own words, read at run time so none enter this repository: "spaced: a b|c d" and "plain: ab|cd". */
+    private static Map<String, List<String>> ownerWords(Path corpora) throws IOException {
+        Map<String, List<String>> words = new TreeMap<>();
+        Path file = corpora.resolve("r13/owner13-words.txt");
+        if (!Files.isRegularFile(file)) {
+            return words;
+        }
+        for (String row : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+            int colon = row.indexOf(':');
+            if (colon > 0) {
+                words.put(row.substring(0, colon).trim(),
+                        List.of(row.substring(colon + 1).trim().split("\\|")));
+            }
+        }
+        return words;
+    }
+
     private static Map<String, String> verdicts(Path corpora) throws Exception {
-        OfflineModerationSettings plain = shipped(false);
-        OfflineModerationSettings trusted = shipped(true);
+        Map<String, List<String>> owner = ownerWords(corpora);
+        Map<String, OfflineModerationSettings> modes = new java.util.LinkedHashMap<>();
+        modes.put("d", shipped(false, List.of(), null));
+        modes.put("t", shipped(true, List.of(), null));
+        modes.put("a", shipped(false, List.of(), List.of("all")));
+        modes.put("A", shipped(true, List.of(), List.of("all")));
+        modes.put("s", shipped(false, owner.getOrDefault("spaced", List.of()), List.of("all")));
+        modes.put("p", shipped(false, owner.getOrDefault("plain", List.of()), List.of("all")));
         Map<String, String> verdicts = new TreeMap<>();
         for (Path file : corpusFiles(corpora)) {
             for (String row : Files.readAllLines(file, StandardCharsets.UTF_8)) {
@@ -79,8 +115,9 @@ class FilterGoldenCorporaTest {
                     if (cells[i].isBlank()) {
                         continue;
                     }
-                    record(verdicts, "d", speaker, cells[i], plain);
-                    record(verdicts, "t", speaker, cells[i], trusted);
+                    for (Map.Entry<String, OfflineModerationSettings> mode : modes.entrySet()) {
+                        record(verdicts, mode.getKey(), speaker, cells[i], mode.getValue());
+                    }
                 }
             }
         }
@@ -101,9 +138,18 @@ class FilterGoldenCorporaTest {
         }
     }
 
-    private static OfflineModerationSettings shipped(boolean trust) throws Exception {
+    private static OfflineModerationSettings shipped(boolean trust, List<String> extraWords, List<String> packs)
+            throws Exception {
         YamlConfiguration config = new YamlConfiguration();
         config.loadFromString(Files.readString(Path.of("src/main/resources/config.yml")));
+        if (!extraWords.isEmpty()) {
+            List<String> banned = new ArrayList<>(config.getStringList("moderation.offline.bannedWords"));
+            banned.addAll(extraWords);
+            config.set("moderation.offline.bannedWords", banned);
+        }
+        if (packs != null) {
+            config.set("moderation.offline.languagePacks", packs);
+        }
         config.set("moderation.offline.trustPlayerLanguage", trust);
         return OfflineModerationSettings.from(new BukkitConfigView(config));
     }

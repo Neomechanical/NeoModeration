@@ -78,7 +78,7 @@ final class EverydayWords {
      * speaker's own language counts only when {@code speakerCounts}.
      */
     boolean innocent(int start, int end, boolean speakerCounts) {
-        if (!RuleMatcher.crossesSpace(text, start, end)) {
+        if (!tokens.crossesSpace(start, end)) {
             return false;
         }
         index();
@@ -110,12 +110,12 @@ final class EverydayWords {
      * "shi 7 lool", "go home pak 1".
      */
     boolean endsInCount(int start, int end) {
-        if (!text.noStart()[end - 1]) {
+        int digit = tokens.tokenAt(end - 1);
+        if (!tokens.get(digit).startsNumber()) {
             return false;
         }
         index();
         int first = tokens.tokenAt(start);
-        int digit = tokens.tokenAt(end - 1);
         boolean speaker = speakerWords != null && !foreignFrame
                 && !(first >= 1 && sharedFrame[first - 1]) && !(first >= 2 && sharedFrame[first - 2]);
         int shared = speaker ? -1 : ~scope.speakerOnly();
@@ -141,14 +141,11 @@ final class EverydayWords {
     boolean aroundCount(int start, int end) {
         index();
         boolean digit = false;
-        for (int i = start; i < end; i++) {
-            if (!text.tokenStart()[i]) {
-                continue;
-            }
-            int token = tokens.tokenAt(i);
-            if (text.noStart()[i]) {
+        int first = tokens.tokenAt(start);
+        for (int token = first; token <= tokens.tokenAt(end - 1); token++) {
+            if (tokens.get(token).startsNumber()) {
                 digit = true;
-            } else if ((languagesOf[token] & ENGLISH) == 0 || (i > start && tokens.get(token).afterApostrophe())) {
+            } else if ((languagesOf[token] & ENGLISH) == 0 || (token > first && tokens.get(token).afterApostrophe())) {
                 return false;
             }
         }

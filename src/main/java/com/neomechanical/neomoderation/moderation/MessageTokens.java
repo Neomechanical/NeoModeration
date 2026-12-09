@@ -59,9 +59,11 @@ final class MessageTokens {
      *                         contraction and no French elision ("f'uck", "put_a")
      * @param role             what it is
      * @param stretchesLetter  whether it is one typed character repeating the letter before it
+     * @param startsNumber     whether it is a lone digit read as the last letter of the piece before it
+     *                         ("shi 7"): a match may end at it, never start there, and it may be a number
      */
     record Token(int start, int end, String letters, Typing typing, boolean afterApostrophe, Role role,
-                 boolean stretchesLetter) {
+                 boolean stretchesLetter, boolean startsNumber) {
 
         /** The letters when every character was written as itself, else {@code null}. */
         String plain() {
@@ -124,7 +126,8 @@ final class MessageTokens {
             }
             boolean stretches = span[1] - span[0] == 1 && span[0] > 0
                     && text.chars()[span[0]] == text.chars()[span[0] - 1];
-            tokens.add(new Token(span[0], span[1], letters[t], typing[t], afterApostrophe, role, stretches));
+            tokens.add(new Token(span[0], span[1], letters[t], typing[t], afterApostrophe, role, stretches,
+                    text.noStart()[span[0]]));
         }
         return new MessageTokens(text, List.copyOf(tokens), tokenAt);
     }
@@ -163,6 +166,14 @@ final class MessageTokens {
     /** Index of the token holding normalised character {@code charIndex}. */
     int tokenAt(int charIndex) {
         return tokenAt[charIndex];
+    }
+
+    /**
+     * Whether a match from {@code start} to {@code end} runs across a space. A match starts at a token's start and
+     * ends at a token's end, so it does when its first and last characters sit in different tokens.
+     */
+    boolean crossesSpace(int start, int end) {
+        return end > start + 1 && tokenAt[start] != tokenAt[end - 1];
     }
 
     /**

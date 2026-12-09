@@ -136,14 +136,4 @@ final class RuleMatcher {
         }
         return masked;
     }
-
-    /** Whether a match from {@code start} to {@code end} runs across a space. */
-    static boolean crossesSpace(TextNormalizer.Normalized text, int start, int end) {
-        for (int i = start + 1; i < end; i++) {
-            if (text.tokenStart()[i]) {
-                return true;
-            }
-        }
-        return false;
-    }
 }

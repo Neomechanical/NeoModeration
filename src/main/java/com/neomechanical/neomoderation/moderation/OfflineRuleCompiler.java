@@ -215,7 +215,7 @@ final class OfflineRuleCompiler {
         for (int i = 0; i < lengths.length; i++) {
             lengths[i] = runLengths.get(i);
         }
-        boolean spaced = RuleMatcher.crossesSpace(normalized, 0, letters.length);
+        boolean spaced = MessageTokens.of(normalized).crossesSpace(0, letters.length);
         return new CompiledWord(bannedWord, chars, lengths, normalized.collapsed(), spaced, ownList);
     }
 
