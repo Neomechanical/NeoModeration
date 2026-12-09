@@ -64,6 +64,20 @@ public final class InstallAge {
         return days <= 90 ? "31-90d" : "90d+";
     }
 
+    /**
+     * True when the install is at least {@code days} old. An install with no readable date (upgraded from before
+     * 1.8.0, or an unreadable marker) counts as old, since it has run for a while.
+     */
+    public static boolean atLeastDaysOld(File dataFolder, LocalDate today, int days) {
+        LocalDate first;
+        try {
+            first = LocalDate.parse(Files.readString(new File(dataFolder, MARKER).toPath(), StandardCharsets.UTF_8).trim());
+        } catch (IOException | DateTimeParseException unknown) {
+            return true;
+        }
+        return ChronoUnit.DAYS.between(first, today) >= days;
+    }
+
     /** Today in UTC, the day the marker counts in. */
     public static LocalDate todayUtc() {
         return LocalDate.now(ZoneOffset.UTC);
