@@ -35,8 +35,8 @@ opsFeedbackAsk: true
 joinNotice:
   enabled: false
   # What players read; "&" colour codes work. Leave it blank for the short
-  # "joinNotice" line in the locale files. For example:
-  # text: "Chat on this server is used to train chat moderation models. Don't post anything you don't want used that way."
+  # "join-notice.text" line in the locale files. For example:
+  # text: "&7Be kind, and read the rules at /rules."
   text: ""
   everyJoin: false
   intervalDays: 30

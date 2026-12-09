@@ -337,4 +337,36 @@ class AdminJoinListenerTest {
         assertEquals(List.of(), TestPlugin.lines(admin));
         assertFalse(new File(tempDir.toFile(), AdminJoinListener.FEEDBACK_MARKER_FILE).exists());
     }
+
+    @Test
+    void aFreshInstallsFirstJoinGetsTheWelcomeCardAndNoAskThenALaterJoinOnceOldGetsTheAskOnce() throws Exception {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("moderation.enabled", true);
+        config.set("moderation.api.apiKey", "");
+        NeoModerationPlugin plugin = TestPlugin.with(config);
+        when(plugin.getDataFolder()).thenReturn(tempDir.toFile());
+        File first = new File(tempDir.toFile(), ".first-start");
+        java.nio.file.Files.writeString(first.toPath(), java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString());
+        Player admin = player(true);
+
+        join(new AdminJoinListener(plugin), admin);
+
+        assertEquals(WELCOME, TestPlugin.lines(admin), "the welcome card alone, no review ask");
+        assertFalse(new File(tempDir.toFile(), AdminJoinListener.FEEDBACK_MARKER_FILE).exists());
+
+        Player young = player(true);
+        join(new AdminJoinListener(plugin), young);
+        assertEquals(List.of(), TestPlugin.lines(young), "a young install is not asked");
+
+        java.nio.file.Files.writeString(first.toPath(),
+                java.time.LocalDate.now(java.time.ZoneOffset.UTC).minusDays(8).toString());
+        Player old = player(true);
+        join(new AdminJoinListener(plugin), old);
+        Player again = player(true);
+        join(new AdminJoinListener(plugin), again);
+
+        assertEquals(4, TestPlugin.lines(old).size());
+        assertTrue(TestPlugin.lines(old).get(0).contains("Like NeoModeration?"));
+        assertEquals(List.of(), TestPlugin.lines(again));
+    }
 }
