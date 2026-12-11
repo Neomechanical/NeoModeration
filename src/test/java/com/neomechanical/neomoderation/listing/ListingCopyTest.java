@@ -44,10 +44,11 @@ class ListingCopyTest {
             DIR.resolve("curseforge.md"), "neomoderation_curseforge");
 
     /** The hosting link we earn from, and the line that says so beside it on every page that carries it. */
-    private static final String PARTNER_LINK = "https://realisticnode.com/clients/aff.php?aff=130";
+    private static final String PARTNER_LINK = "https://realisticnode.com/neomoderation";
     private static final String PARTNER_DISCLOSURE = "We earn a share if you buy through this link.";
     private static final String SPIGOT_PARTNER_SECTION = "\n\n[B]Hosting[/B]\nNeed a server host? [URL='" + PARTNER_LINK
-            + "']RealisticNode[/URL] hosts Minecraft servers. " + PARTNER_DISCLOSURE + "\n";
+            + "']RealisticNode[/URL] hosts Minecraft servers; the code NEOMODERATION takes 10% off. "
+            + PARTNER_DISCLOSURE + "\n";
 
     /** SpigotMC's tag line field, the shortest of the three sites' summary fields. */
     private static final int SUMMARY_LIMIT = 100;
