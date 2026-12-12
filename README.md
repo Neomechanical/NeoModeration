@@ -166,9 +166,9 @@ moderation:
 - Keys and webhook URLs typed into `/nmod setup`, `/nmod key set` and `/nmod discord` are kept out of the server log.
 - Edit `plugins/NeoModeration/config.yml` for advanced options.
 
-## Hosting
+## Hosting partner
 
-Need a server host? [RealisticNode](https://realisticnode.com/neomoderation) hosts Minecraft servers; the code NEOMODERATION takes 10% off. We earn a share if you buy through this link.
+Need a server host? [RealisticNode](https://realisticnode.com/neomoderation) hosts Minecraft servers; the code NEOMODERATION takes 10% off.
 
 ## Maintainers
 

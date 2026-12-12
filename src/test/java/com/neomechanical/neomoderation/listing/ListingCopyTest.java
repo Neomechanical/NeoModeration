@@ -43,12 +43,11 @@ class ListingCopyTest {
             DIR.resolve("spigotmc.bbcode"), "neomoderation_spigot",
             DIR.resolve("curseforge.md"), "neomoderation_curseforge");
 
-    /** The hosting link we earn from, and the line that says so beside it on every page that carries it. */
+    /** The hosting partner's link, and the heading that names it a partner on every page that carries it. */
     private static final String PARTNER_LINK = "https://realisticnode.com/neomoderation";
-    private static final String PARTNER_DISCLOSURE = "We earn a share if you buy through this link.";
-    private static final String SPIGOT_PARTNER_SECTION = "\n\n[B]Hosting[/B]\nNeed a server host? [URL='" + PARTNER_LINK
-            + "']RealisticNode[/URL] hosts Minecraft servers; the code NEOMODERATION takes 10% off. "
-            + PARTNER_DISCLOSURE + "\n";
+    private static final String PARTNER_HEADING = "Hosting partner";
+    private static final String SPIGOT_PARTNER_SECTION = "\n\n[B]" + PARTNER_HEADING + "[/B]\nNeed a server host? [URL='" + PARTNER_LINK
+            + "']RealisticNode[/URL] hosts Minecraft servers; the code NEOMODERATION takes 10% off.\n";
 
     /** SpigotMC's tag line field, the shortest of the three sites' summary fields. */
     private static final int SUMMARY_LIMIT = 100;
@@ -140,11 +139,11 @@ class ListingCopyTest {
     }
 
     @Test
-    void theHostingLinkIsOnlyWhereTheSiteAllowsItAndSaysWeEarnFromIt() throws IOException {
+    void theHostingLinkIsOnlyWhereTheSiteAllowsItUnderItsPartnerHeading() throws IOException {
         for (Path page : List.of(Path.of("README.md"), DIR.resolve("curseforge.md"), DIR.resolve("spigotmc.bbcode"))) {
             String text = Files.readString(page);
             assertEquals(1, count(text, PARTNER_LINK), page + " must carry the hosting link once");
-            assertTrue(text.contains(PARTNER_DISCLOSURE), page + " must say we earn from the hosting link");
+            assertEquals(1, count(text, PARTNER_HEADING), page + " must name the host a partner once, in the heading");
         }
         for (String page : List.of("hangar.md", "modrinth.md")) {
             assertFalse(Files.readString(DIR.resolve(page)).toLowerCase(Locale.ROOT).contains("realisticnode"),
@@ -154,7 +153,7 @@ class ListingCopyTest {
 
     /** SpigotMC's page without its closing hosting section, the one part only that site carries: exactly this, once, last. */
     private static String withoutPartnerSection(String bbcode) {
-        assertTrue(bbcode.endsWith(SPIGOT_PARTNER_SECTION), "spigotmc.bbcode must end with its hosting section, the line that we earn from it included");
+        assertTrue(bbcode.endsWith(SPIGOT_PARTNER_SECTION), "spigotmc.bbcode must end with its hosting partner section");
         return bbcode.substring(0, bbcode.length() - SPIGOT_PARTNER_SECTION.length());
     }
 
