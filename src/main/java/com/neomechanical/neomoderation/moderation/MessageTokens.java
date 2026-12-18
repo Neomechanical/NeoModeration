@@ -14,7 +14,7 @@ import java.util.Set;
  * change to how a message is read is made here once.</p>
  *
  * <p>The reading is made on the first question, not when the object is built: most chat is clean, and a clean message
- * with no allowed phrases and no candidate word is never asked anything.</p>
+ * that holds no word of an allowed phrase and no candidate banned word is never asked anything.</p>
  */
 final class MessageTokens {
 

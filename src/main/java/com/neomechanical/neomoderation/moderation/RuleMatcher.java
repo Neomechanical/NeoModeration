@@ -115,11 +115,12 @@ final class RuleMatcher {
      * inside one. Phrases match whole tokens in sequence.
      */
     static boolean[] maskAllowedPhrases(MessageTokens tokens, List<String[]> phrases) {
-        boolean[] masked = new boolean[tokens.text().length()];
-        if (phrases.isEmpty()) {
-            return masked;  // nothing to mask: the message is not read into tokens for this
-        }
+        TextNormalizer.Normalized text = tokens.text();
+        boolean[] masked = new boolean[text.length()];
         for (String[] phrase : phrases) {
+            if (!mayHold(text, phrase)) {
+                continue;  // before the message is read into tokens: most chat holds no allowed phrase at all
+            }
             for (int t = 0; t + phrase.length <= tokens.size(); t++) {
                 boolean allMatch = true;
                 for (int p = 0; p < phrase.length; p++) {
@@ -138,5 +139,36 @@ final class RuleMatcher {
             }
         }
         return masked;
+    }
+
+    /**
+     * False when {@code phrase} cannot be in the text at all: a token's letters are consecutive characters of the
+     * text, so every word of a phrase that matches is somewhere in it. The cheap test before the tokens are read.
+     */
+    private static boolean mayHold(TextNormalizer.Normalized text, String[] phrase) {
+        for (String word : phrase) {
+            if (!holds(text.chars(), word)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean holds(char[] chars, String word) {
+        int length = word.length();
+        char first = word.charAt(0);
+        for (int start = 0; start + length <= chars.length; start++) {
+            if (chars[start] != first) {
+                continue;
+            }
+            int matched = 1;
+            while (matched < length && chars[start + matched] == word.charAt(matched)) {
+                matched++;
+            }
+            if (matched == length) {
+                return true;
+            }
+        }
+        return false;
     }
 }
