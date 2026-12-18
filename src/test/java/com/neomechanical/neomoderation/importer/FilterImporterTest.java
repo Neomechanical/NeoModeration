@@ -64,6 +64,60 @@ class FilterImporterTest {
     }
 
     @Test
+    void aBareWhitelistCountsOnlyAtTheTopOrUnderASectionAboutWords(@org.junit.jupiter.api.io.TempDir Path temp)
+            throws IOException {
+        Path folder = Files.createDirectory(temp.resolve("Other"));
+        Files.writeString(folder.resolve("config.yml"), String.join("\n",
+                "anti-caps:", "  whitelist:", "    - LOL",
+                "commands:", "  blacklist:", "    - plugins",
+                "word-filter:", "  blacklist:", "    - zork", "  lists:", "    whitelist:", "      - assist",
+                "exceptions:", "  - class", ""));
+
+        ImportedLists lists = new FilterImporter(temp).read(folder);
+
+        assertEquals(List.of("zork"), lists.bannedWords());
+        assertEquals(List.of("assist", "class"), lists.allowedWords());
+    }
+
+    @Test
+    void commandsMarkersAndSingleCharactersAreNeverWords(@org.junit.jupiter.api.io.TempDir Path temp)
+            throws IOException {
+        Path folder = Files.createDirectory(temp.resolve("Other"));
+        Files.writeString(folder.resolve("whitelist.txt"), "/l\n@blacklist\nl\n!\nok\n");
+
+        ImportedLists lists = new FilterImporter(temp).read(folder);
+
+        assertEquals(List.of("ok"), lists.allowedWords());
+        assertEquals(4, lists.skipped());
+    }
+
+    @Test
+    void aLatin1FileAndAByteOrderMarkAreRead(@org.junit.jupiter.api.io.TempDir Path temp) throws IOException {
+        Path folder = Files.createDirectory(temp.resolve("Other"));
+        Files.write(folder.resolve("blacklist.txt"), "caf\u00e9\nzork\n".getBytes(java.nio.charset.StandardCharsets.ISO_8859_1));
+        Files.write(folder.resolve("whitelist.txt"), "\uFEFFassist\n".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
+        ImportedLists lists = new FilterImporter(temp).read(folder);
+
+        assertEquals(List.of("caf\u00e9", "zork"), lists.bannedWords());
+        assertEquals(List.of("assist"), lists.allowedWords(), "no byte-order mark in the first word");
+    }
+
+    @Test
+    void aFileIsABannedListByItsNameNotBecauseItSaysWord(@org.junit.jupiter.api.io.TempDir Path temp)
+            throws IOException {
+        Path folder = Files.createDirectory(temp.resolve("Other"));
+        Files.writeString(folder.resolve("goodwords.txt"), "assist\n");
+        Files.writeString(folder.resolve("keywords.txt"), "survival\n");
+        Files.writeString(folder.resolve("words.txt"), "zork\n");
+
+        ImportedLists lists = new FilterImporter(temp).read(folder);
+
+        assertEquals(List.of("zork"), lists.bannedWords());
+        assertEquals(List.of("assist"), lists.allowedWords());
+    }
+
+    @Test
     void onlyNewIgnoresCase() {
         assertEquals(List.of("b"), FilterImporter.onlyNew(List.of("A", "b"), List.of("a")));
     }

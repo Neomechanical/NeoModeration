@@ -50,9 +50,10 @@ class ImportCmdTest {
         assertEquals(List.of("hello"), config.getStringList("moderation.offline.allowedWords"));
         verify(plugin, never()).editConfig(org.mockito.ArgumentMatchers.any());
         List<String> lines = TestPlugin.lines(console);
-        assertEquals(1, lines.size());
+        assertEquals(2, lines.size());
         assertTrue(lines.get(0).contains("new banned words 1, new exceptions 0"), lines.get(0));
         assertTrue(lines.get(0).contains("Nothing changes until"), lines.get(0));
+        assertEquals("[NeoMod] New banned words: dang", lines.get(1));
     }
 
     @Test
@@ -146,6 +147,35 @@ class ImportCmdTest {
 
         assertTrue(config.getStringList("moderation.offline.bannedWords").contains("zork"));
         assertTrue(TestPlugin.lines(console).get(0).contains("skipped 2"), TestPlugin.lines(console).get(0));
+    }
+
+    @Test
+    void theDryRunListsEveryNewExceptionBeforeAnythingIsAdded() throws Exception {
+        Path folder = Files.createDirectories(temp.resolve("Other"));
+        Files.writeString(folder.resolve("whitelist.txt"), "assist\nclass\nhello\n");
+        Files.writeString(folder.resolve("blacklist.txt"), String.join("\n",
+                "w01", "w02", "w03", "w04", "w05", "w06", "w07", "w08", "w09", "w10", "w11", "w12") + "\n");
+        YamlConfiguration config = existing();
+        CommandSender console = mock(CommandSender.class);
+
+        new ImportCmd(pluginIn(temp, config)).execute(console, "nmod", new String[]{"import", "Other"});
+
+        List<String> lines = TestPlugin.lines(console);
+        assertEquals(3, lines.size());
+        assertEquals("[NeoMod] New banned words: w01, w02, w03, w04, w05, w06, w07, w08, w09, w10 (+2)", lines.get(1));
+        assertEquals("[NeoMod] New exceptions, which always pass: assist, class", lines.get(2));
+        assertEquals(List.of("hello"), config.getStringList("moderation.offline.allowedWords"));
+    }
+
+    @Test
+    void aChatControlFoldersSettingsAddNoExceptions() throws Exception {
+        YamlConfiguration config = existing();
+        NeoModerationPlugin plugin = pluginWith(config);
+
+        new ImportCmd(plugin).execute(mock(CommandSender.class), "nmod", new String[]{"import", "ChatControl", "confirm"});
+
+        List<String> allowed = config.getStringList("moderation.offline.allowedWords");
+        assertEquals(List.of("hello", "classic", "Scunthorpe"), allowed, "only the rule files' own exceptions");
     }
 
     @Test

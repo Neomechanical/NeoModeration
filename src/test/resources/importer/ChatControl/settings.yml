@@ -1,0 +1,17 @@
+# A settings file in the shape of ChatControl's, written for this test: its allow lists are
+# commands and letters for other features, never words for the filter.
+Anti_Caps:
+  Enabled: true
+  Whitelist:
+    - "OMG"
+    - "LOL"
+Tab_Complete:
+  Whitelist:
+    - "/l"
+    - "/login"
+Newcomer:
+  Restrict_Commands:
+    Whitelist:
+      - "@blacklist"
+      - "/tell"
+      - "/l"
