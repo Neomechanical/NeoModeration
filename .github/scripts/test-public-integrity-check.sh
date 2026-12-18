@@ -64,5 +64,15 @@ head="$(git -C "$fixture" rev-parse HEAD)"
 expect_failure content env PUBLIC_INTEGRITY_PATTERN="$pattern" \
   PUBLIC_INTEGRITY_BASE_SHA="$base" PUBLIC_INTEGRITY_HEAD_SHA="$head" \
   bash "$checker" "$fixture"
+git -C "$fixture" reset -q --hard "$base"
+
+# No file is left out: a marker in the ignore file fails like any other.
+printf '%s\n' forbidden-marker >"$fixture/.gitignore"
+git -C "$fixture" add .gitignore
+git -C "$fixture" commit -q -m 'chore: ignore file fixture'
+head="$(git -C "$fixture" rev-parse HEAD)"
+expect_failure ignore-file env PUBLIC_INTEGRITY_PATTERN="$pattern" \
+  PUBLIC_INTEGRITY_BASE_SHA="$base" PUBLIC_INTEGRITY_HEAD_SHA="$head" \
+  bash "$checker" "$fixture"
 
 printf '%s\n' 'public integrity tests passed'

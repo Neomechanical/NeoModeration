@@ -37,9 +37,8 @@ if git ls-tree -r --name-only "$head_sha" | LC_ALL=C grep -Eiq -- "$pattern"; th
   exit 1
 fi
 
-# Allow .gitignore to list ignored tooling directories without triggering the gate;
-# same for the hygiene test which constructs forbidden strings at runtime.
-if git grep -I -q -i -E -- "$pattern" "$head_sha" -- . ':!.gitignore' ':!src/test/java/com/neomechanical/neomoderation/ProductionHygieneTest.java' ; then
+# Every tracked file is read: none is left out.
+if git grep -I -q -i -E -- "$pattern" "$head_sha" -- . ; then
   echo 'tracked content did not pass integrity policy' >&2
   exit 1
 fi

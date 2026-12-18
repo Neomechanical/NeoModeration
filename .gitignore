@@ -8,6 +8,7 @@ __pycache__/
 .worktrees/
 
 .vscode/
+HANDOFF.md
 
 # Deploy / release tooling - keep locally, never push (per owner request)
 # Root-level only - .github/scripts is intentionally kept for integrity gate
