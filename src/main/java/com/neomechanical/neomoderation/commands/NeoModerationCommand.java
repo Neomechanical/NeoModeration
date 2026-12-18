@@ -87,8 +87,9 @@ public final class NeoModerationCommand implements CommandExecutor, TabCompleter
         }
 
         if (!sender.hasPermission(subCommand.getPermission())) {
-            // Only moderators get here: the command they tried is one of the admins'.
-            if (sender.hasPermission(Permissions.ADMIN)) {
+            // A moderator who tried one of the admins' commands is told so. Someone who holds only the import
+            // permission is not a moderator: "only admins" would be false for a moderators' command.
+            if (sender.hasPermission(Permissions.ADMIN) || !sender.hasPermission(Permissions.MODERATE)) {
                 plugin.messages().send(sender, "error.no-permission");
             } else {
                 plugin.messages().send(sender, "error.admin-only", Map.of("command", subCommandName, "label", label));

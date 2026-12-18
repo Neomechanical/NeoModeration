@@ -79,7 +79,8 @@ public class ImportCmd implements SubCommand {
             return new Reading(importer.read(folder.get()), null, Map.of());
         } catch (ImportFailure failure) {
             return Reading.failed(failure.kind().messageKey(), Map.of("file", failure.file()));
-        } catch (IOException unreadable) {
+        } catch (IOException | RuntimeException unreadable) {
+            // Whatever went wrong reading another plugin's files, the admin gets an answer.
             return Reading.failed(ImportFailure.Kind.UNREADABLE.messageKey(), Map.of("file", name));
         }
     }
@@ -92,7 +93,11 @@ public class ImportCmd implements SubCommand {
         }
         ImportedLists found = reading.lists();
         List<String> banned = found.bannedWords();
-        List<String> allowed = found.allowedWords();
+        List<String> everyException = found.allowedWords();
+        // Never an exception equal to a banned word, from this import or already set here.
+        List<String> allowed = FilterImporter.notBanned(FilterImporter.notBanned(everyException, banned),
+                plugin.getConfig().getStringList(RuleList.BANNED_WORDS.path()));
+        int skipped = found.skipped() + everyException.size() - allowed.size();
         if (banned.isEmpty() && allowed.isEmpty()) {
             messages.send(sender, "import.none-found", Map.of("plugin", name));
             return;
@@ -101,7 +106,7 @@ public class ImportCmd implements SubCommand {
         List<String> newAllowed = FilterImporter.onlyNew(allowed, plugin.getConfig().getStringList(RuleList.ALLOWED_WORDS.path()));
         if (!confirmed) {
             messages.send(sender, "import.preview", counts(name, label, newBanned.size(), newAllowed.size(),
-                    banned.size() - newBanned.size() + allowed.size() - newAllowed.size(), found.skipped()));
+                    banned.size() - newBanned.size() + allowed.size() - newAllowed.size(), skipped));
             // An exception always wins over a banned word, so every new one is shown before anything is added.
             if (!newBanned.isEmpty()) {
                 messages.send(sender, "import.preview-words", Map.of("sample", sample(newBanned, PREVIEW_WORDS)));
@@ -122,7 +127,8 @@ public class ImportCmd implements SubCommand {
                 // while it is not: pin the packs that were in force so the import switches nothing on.
                 config.set(PACKS_PATH, packsBefore);
             }
-            added[1] = addMissing(config, RuleList.ALLOWED_WORDS.path(), allowed);
+            added[1] = addMissing(config, RuleList.ALLOWED_WORDS.path(),
+                    FilterImporter.notBanned(allowed, config.getStringList(RuleList.BANNED_WORDS.path())));
             return added[0] + added[1] > 0;
         });
         if (added[0] + added[1] == 0) {
@@ -130,7 +136,7 @@ public class ImportCmd implements SubCommand {
             return;
         }
         messages.send(sender, "import.done", counts(name, label, added[0], added[1],
-                banned.size() - added[0] + allowed.size() - added[1], found.skipped()));
+                banned.size() - added[0] + allowed.size() - added[1], skipped));
     }
 
     /** The first {@code most} entries, then how many more there are: "a, b, c (+12)". */

@@ -12,8 +12,9 @@ final class EntryCleaner {
 
     /**
      * The trimmed word, or null for a blank, a comment, a pattern, a command or marker ("/l", "@blacklist"),
-     * an entry with fewer than two letters or digits, or one too long for a rule. One letter is never a word
-     * here: as an exception it reads as that letter anywhere, and a banned word spelled with spaces would pass.
+     * an entry with a line break or a colour code in it, one too long for a rule, or one where any run of
+     * letters or digits is a single character ("l", "s l", "s-l", "don't"). A single letter is never a word
+     * here: as an exception it reads as that letter, and a banned word spelled with spaces would pass.
      */
     static String clean(String raw) {
         if (raw == null) {
@@ -27,7 +28,7 @@ final class EntryCleaner {
         if (word.isEmpty() || word.startsWith("#") || word.startsWith("/") || word.startsWith("@")) {
             return null;
         }
-        if (word.codePoints().filter(Character::isLetterOrDigit).limit(2).count() < 2) {
+        if (word.codePoints().anyMatch(c -> Character.isISOControl(c) || c == '\u00a7') || !everyRunIsAWord(word)) {
             return null;
         }
         for (int i = 0; i < word.length(); i++) {
@@ -36,5 +37,25 @@ final class EntryCleaner {
             }
         }
         return InputLimits.isRuleValueLengthValid(word) ? word : null;
+    }
+
+    /** At least one run of letters or digits, and none of a single character. */
+    private static boolean everyRunIsAWord(String word) {
+        int runs = 0;
+        int length = 0;
+        for (int i = 0; i <= word.length(); ) {
+            int c = i < word.length() ? word.codePointAt(i) : ' ';
+            if (Character.isLetterOrDigit(c)) {
+                length++;
+            } else {
+                if (length == 1) {
+                    return false;
+                }
+                runs += length > 0 ? 1 : 0;
+                length = 0;
+            }
+            i += i < word.length() ? Character.charCount(c) : 1;
+        }
+        return runs > 0;
     }
 }

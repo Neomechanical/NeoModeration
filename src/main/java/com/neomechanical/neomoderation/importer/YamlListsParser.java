@@ -16,7 +16,7 @@ import java.util.stream.Stream;
  * YAML configs of the common word filters, in the folder's top-level .yml and .yaml files. A list under a
  * key that names words ({@code banned-words}, {@code swear-words}, {@code allowed-words}...) is taken at any
  * depth. A bare {@code blacklist}, {@code whitelist}, {@code exceptions} or {@code exemptions} is taken only
- * at the top of a file or under a section that names words or a filter: plugins use those names for
+ * at the top of a file or right under a section that names words or a chat filter: plugins use those names for
  * commands, players and channels too, and such a list taken as exceptions would let banned words through.
  * A folder with a {@code rules/} folder keeps its words there ({@link ChatControlParser}), so its YAML is
  * settings and is not read for lists at all.
@@ -28,8 +28,12 @@ final class YamlListsParser implements FilterParser {
             "ignoredwords", "safewords", "allowedphrases");
     private static final Set<String> BARE_BANNED_KEYS = Set.of("blacklist");
     private static final Set<String> BARE_ALLOWED_KEYS = Set.of("whitelist", "exceptions", "exemptions");
-    /** A section whose name holds one of these is about words, so a bare list name under it is a word list. */
-    private static final List<String> WORD_SECTIONS = List.of("word", "swear", "profan", "curse", "censor", "filter");
+    /** A section whose name holds one of these is about words, so a bare list name right under it is a word list. */
+    private static final List<String> WORD_SECTIONS = List.of("word", "swear", "profan", "curse", "censor");
+    /** "word" inside these is not about words. */
+    private static final List<String> NOT_WORD_SECTIONS = List.of("password", "passphrase", "keyword");
+    /** A filter section counts only by these names: "command-filter" or "world-filter" hold other lists. */
+    private static final Set<String> FILTER_SECTIONS = Set.of("filter", "filters", "chatfilter", "messagefilter", "textfilter");
 
     @Override
     public ImportedLists parse(Path folder) throws IOException {
@@ -61,9 +65,9 @@ final class YamlListsParser implements FilterParser {
         return name.endsWith(".yml") || name.endsWith(".yaml");
     }
 
-    /** {@code underWords}: this section, or one above it, has a name that is about words or a filter. */
-    private static void walk(ConfigurationSection section, ImportedLists lists, boolean underWords) {
-        boolean bareNamesAreWords = underWords || section.getParent() == null;
+    /** {@code aboutWords}: this section's own name is about words or a chat filter; it is not handed down. */
+    private static void walk(ConfigurationSection section, ImportedLists lists, boolean aboutWords) {
+        boolean bareNamesAreWords = aboutWords || section.getParent() == null;
         for (String key : section.getKeys(false)) {
             String normal = key.toLowerCase(Locale.ROOT).replaceAll("[-_ ]", "");
             if (section.isList(key)) {
@@ -81,8 +85,9 @@ final class YamlListsParser implements FilterParser {
                     }
                 }
             } else if (section.isConfigurationSection(key)) {
-                walk(section.getConfigurationSection(key), lists,
-                        underWords || WORD_SECTIONS.stream().anyMatch(normal::contains));
+                walk(section.getConfigurationSection(key), lists, FILTER_SECTIONS.contains(normal)
+                        || WORD_SECTIONS.stream().anyMatch(normal::contains)
+                        && NOT_WORD_SECTIONS.stream().noneMatch(normal::contains));
             }
         }
     }

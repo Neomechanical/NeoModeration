@@ -168,6 +168,26 @@ class ImportCmdTest {
     }
 
     @Test
+    void anExceptionEqualToABannedWordIsNeverBroughtIn() throws Exception {
+        Path folder = Files.createDirectories(temp.resolve("Other"));
+        Files.writeString(folder.resolve("blacklist.txt"), "zork\n");
+        Files.writeString(folder.resolve("whitelist.txt"), "Zork\nHECK\nassist\n");
+        YamlConfiguration config = existing();
+        CommandSender console = mock(CommandSender.class);
+        NeoModerationPlugin plugin = pluginIn(temp, config);
+
+        new ImportCmd(plugin).execute(console, "nmod", new String[]{"import", "Other"});
+        new ImportCmd(plugin).execute(console, "nmod", new String[]{"import", "Other", "confirm"});
+
+        List<String> lines = TestPlugin.lines(console);
+        assertEquals("[NeoMod] New exceptions, which always pass: assist", lines.get(2));
+        assertTrue(lines.get(0).contains("skipped 2"), lines.get(0));
+        assertEquals(List.of("hello", "assist"), config.getStringList("moderation.offline.allowedWords"),
+                "zork is banned by this import and heck already was: neither becomes an exception");
+        assertEquals(List.of("Heck", "mine", "zork"), config.getStringList("moderation.offline.bannedWords"));
+    }
+
+    @Test
     void aChatControlFoldersSettingsAddNoExceptions() throws Exception {
         YamlConfiguration config = existing();
         NeoModerationPlugin plugin = pluginWith(config);

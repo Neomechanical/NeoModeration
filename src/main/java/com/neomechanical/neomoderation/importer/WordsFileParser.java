@@ -5,19 +5,35 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /**
- * Plain word files: one word per line in the folder's top-level .txt files, "#" lines
- * ignored. A file whose name says whitelist, allowed, exception, ignore, safe or good holds
- * exceptions; one named like banned, bad, black, swear, curse, block or censor, or just
- * {@code words.txt} or {@code wordlist.txt}, holds banned words; any other file is left alone
- * ({@code keywords.txt} is not a banned list).
+ * Plain word files: one word per line in the folder's top-level .txt files, "#" lines ignored. What a file
+ * holds is read from its name with "-", "_", "." and spaces taken out. A banned name is looked for first, so
+ * {@code disallowed-words.txt} and {@code unsafe-words.txt} are banned lists, never exceptions: an exception
+ * equal to a banned word would let that word through. Any other file is left alone ({@code banner.txt},
+ * {@code keywords.txt}).
  */
 final class WordsFileParser implements FilterParser {
-    private static final List<String> ALLOWED_NAMES = List.of("white", "allow", "exception", "exempt", "ignore", "safe", "good");
-    private static final List<String> BANNED_NAMES = List.of("ban", "bad", "black", "swear", "curse", "block", "censor");
-    private static final List<String> BANNED_WHOLE_NAMES = List.of("words.txt", "wordlist.txt", "word-list.txt", "word_list.txt");
+    private static final List<String> BANNED_PARTS = List.of("disallow", "notallow", "unallow", "unsafe", "banned",
+            "badword", "blacklist", "blocklist", "blocked", "swear", "curse", "censor", "profan", "forbid", "prohibit");
+    private static final Set<String> BANNED_NAMES = Set.of("words", "wordlist", "ban", "bans", "bad", "block");
+    private static final List<String> ALLOWED_PARTS = List.of("whitelist", "allowlist", "allowed", "exception",
+            "exempt", "ignore", "safeword", "goodword");
+    private static final Set<String> ALLOWED_NAMES = Set.of("allow", "safe", "good", "white");
+
+    /** True for a banned list, false for exceptions, null for a file that is neither. */
+    static Boolean holdsBanned(String fileName) {
+        String name = fileName.toLowerCase(Locale.ROOT).replaceFirst("\\.txt$", "").replaceAll("[-_. ]", "");
+        if (BANNED_PARTS.stream().anyMatch(name::contains) || BANNED_NAMES.contains(name)) {
+            return true;
+        }
+        if (ALLOWED_PARTS.stream().anyMatch(name::contains) || ALLOWED_NAMES.contains(name)) {
+            return false;
+        }
+        return null;
+    }
 
     @Override
     public ImportedLists parse(Path folder) throws IOException {
@@ -29,13 +45,11 @@ final class WordsFileParser implements FilterParser {
                     .sorted().toList();
         }
         for (Path file : files) {
-            String name = file.getFileName().toString().toLowerCase(Locale.ROOT);
-            boolean allowed = ALLOWED_NAMES.stream().anyMatch(name::contains);
-            boolean banned = !allowed
-                    && (BANNED_NAMES.stream().anyMatch(name::contains) || BANNED_WHOLE_NAMES.contains(name));
-            if (!allowed && !banned) {
+            Boolean banned = holdsBanned(file.getFileName().toString());
+            if (banned == null) {
                 continue;
             }
+            boolean allowed = !banned;
             for (String line : FileReading.lines(file)) {
                 if (allowed) {
                     lists.addAllowed(line);

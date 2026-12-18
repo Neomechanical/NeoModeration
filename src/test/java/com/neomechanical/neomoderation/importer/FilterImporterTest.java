@@ -70,25 +70,29 @@ class FilterImporterTest {
         Files.writeString(folder.resolve("config.yml"), String.join("\n",
                 "anti-caps:", "  whitelist:", "    - LOL",
                 "commands:", "  blacklist:", "    - plugins",
-                "word-filter:", "  blacklist:", "    - zork", "  lists:", "    whitelist:", "      - assist",
+                "word-filter:", "  blacklist:", "    - zork", "  whitelist:", "    - assist",
+                "chat-filter:", "  worlds:", "    whitelist:", "      - lobby", "  commands:", "    whitelist:", "      - tell",
+                "password:", "  whitelist:", "    - hunter2",
+                "command-filter:", "  whitelist:", "    - msg",
                 "exceptions:", "  - class", ""));
 
         ImportedLists lists = new FilterImporter(temp).read(folder);
 
         assertEquals(List.of("zork"), lists.bannedWords());
-        assertEquals(List.of("assist", "class"), lists.allowedWords());
+        assertEquals(List.of("assist", "class"), lists.allowedWords(),
+                "not the worlds, commands or passwords a section below or beside the filter lists");
     }
 
     @Test
     void commandsMarkersAndSingleCharactersAreNeverWords(@org.junit.jupiter.api.io.TempDir Path temp)
             throws IOException {
         Path folder = Files.createDirectory(temp.resolve("Other"));
-        Files.writeString(folder.resolve("whitelist.txt"), "/l\n@blacklist\nl\n!\nok\n");
+        Files.writeString(folder.resolve("whitelist.txt"), "/l\n@blacklist\nl\n!\ns l\ns-l\n\u00a7kok\nok\nscunthorpe united\n");
 
         ImportedLists lists = new FilterImporter(temp).read(folder);
 
-        assertEquals(List.of("ok"), lists.allowedWords());
-        assertEquals(4, lists.skipped());
+        assertEquals(List.of("ok", "scunthorpe united"), lists.allowedWords());
+        assertEquals(7, lists.skipped());
     }
 
     @Test
@@ -109,11 +113,15 @@ class FilterImporterTest {
         Path folder = Files.createDirectory(temp.resolve("Other"));
         Files.writeString(folder.resolve("goodwords.txt"), "assist\n");
         Files.writeString(folder.resolve("keywords.txt"), "survival\n");
+        Files.writeString(folder.resolve("banner.txt"), "Welcome to our server\n");
         Files.writeString(folder.resolve("words.txt"), "zork\n");
+        Files.writeString(folder.resolve("disallowed-words.txt"), "frak\n");
+        Files.writeString(folder.resolve("unsafe_words.txt"), "gorram\n");
 
         ImportedLists lists = new FilterImporter(temp).read(folder);
 
-        assertEquals(List.of("zork"), lists.bannedWords());
+        assertEquals(List.of("frak", "gorram", "zork"), lists.bannedWords(),
+                "a disallowed or unsafe list is a banned list, never exceptions");
         assertEquals(List.of("assist"), lists.allowedWords());
     }
 

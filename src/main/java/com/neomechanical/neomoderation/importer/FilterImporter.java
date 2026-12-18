@@ -60,6 +60,14 @@ public final class FilterImporter {
         return all;
     }
 
+    /**
+     * The exceptions that are not also banned words, ignoring case. An exception always wins, so one equal to a
+     * banned word would let that word through: it is never brought in, whichever list named it.
+     */
+    public static List<String> notBanned(List<String> exceptions, List<String> banned) {
+        return onlyNew(exceptions, banned);
+    }
+
     /** The entries of {@code incoming} that {@code existing} does not already hold, ignoring case. */
     public static List<String> onlyNew(List<String> incoming, List<String> existing) {
         Set<String> known = existing.stream().map(word -> word.toLowerCase(Locale.ROOT)).collect(Collectors.toSet());
