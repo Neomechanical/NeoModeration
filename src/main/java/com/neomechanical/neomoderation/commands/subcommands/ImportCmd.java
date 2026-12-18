@@ -107,10 +107,7 @@ public class ImportCmd implements SubCommand {
             }
             // An exception always wins over a banned word, so every one that would be added is shown first.
             listExceptions(sender, plan.exceptions().add());
-            if (!plan.exceptions().leftOut().isEmpty()) {
-                messages.send(sender, "import.preview-left-out",
-                        Map.of("sample", sample(plan.exceptions().leftOut(), PREVIEW_WORDS)));
-            }
+            sayLeftOut(sender, plan);
             if (plan.exceptions().waiting() > 0) {
                 messages.send(sender, "import.preview-more", Map.of("count", String.valueOf(plan.exceptions().waiting()),
                         "label", label, "plugin", name));
@@ -141,6 +138,7 @@ public class ImportCmd implements SubCommand {
         }
         if (plan.addsNothing()) {
             messages.send(sender, "import.nothing-new", Map.of("plugin", name));
+            sayLeftOut(sender, plan);
             return;
         }
         messages.send(sender, "import.done", counts(name, label, plan.banned().size(), plan.exceptions().add().size(),
@@ -172,6 +170,13 @@ public class ImportCmd implements SubCommand {
                 found.bannedWords().size() - newBanned.size() + found.allowedWords().size() - candidates.size(),
                 found.skipped() + exceptions.leftOut().size(),
                 found.bannedWords().isEmpty() && found.allowedWords().isEmpty());
+    }
+
+    private void sayLeftOut(CommandSender sender, Plan plan) {
+        if (!plan.exceptions().leftOut().isEmpty()) {
+            plugin.messages().send(sender, "import.preview-left-out",
+                    Map.of("sample", sample(plan.exceptions().leftOut(), PREVIEW_WORDS)));
+        }
     }
 
     private void listExceptions(CommandSender sender, List<String> exceptions) {

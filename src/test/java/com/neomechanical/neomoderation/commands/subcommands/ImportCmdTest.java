@@ -232,6 +232,29 @@ class ImportCmdTest {
     }
 
     @Test
+    void anEverydayPhraseThatWouldExcuseASplitSpellingIsLeftOut() throws Exception {
+        // "mine" is banned here. "mi ne" typed plainly is two harmless tokens, but as an exception it would excuse
+        // "mi-ne"; "pen island" and "we're" split nothing that is banned, so they come in.
+        Path folder = Files.createDirectories(temp.resolve("Other"));
+        Files.writeString(folder.resolve("whitelist.txt"), "mi ne\nmi'ne\npen island\nwe're\n\u202Etrick\n");
+        YamlConfiguration config = existing();
+        CommandSender console = mock(CommandSender.class);
+        NeoModerationPlugin plugin = pluginIn(temp, config);
+
+        new ImportCmd(plugin).execute(console, "nmod", new String[]{"import", "Other", "confirm"});
+        new ImportCmd(plugin).execute(console, "nmod", new String[]{"import", "Other", "confirm"});
+
+        List<String> lines = TestPlugin.lines(console);
+        assertEquals(List.of("hello", "pen island", "we're"), config.getStringList("moderation.offline.allowedWords"));
+        assertEquals("[NeoMod] New exceptions, which always pass: pen island, we're", lines.get(1));
+        assertTrue(OfflineModerationEngine.evaluate("that is mi-ne", OfflineModerationSettings.from(
+                new BukkitConfigView(config))).flagged());
+        // The second run adds nothing, and still says what it left out and why.
+        assertTrue(lines.get(2).contains("already here"), lines.get(2));
+        assertEquals("[NeoMod] Left out, each would let a banned word through: mi ne, mi'ne", lines.get(3));
+    }
+
+    @Test
     void aWordOfABundledLanguagePackIsNeverBroughtInAsAnException() throws Exception {
         Path folder = Files.createDirectories(temp.resolve("Other"));
         String packWord = BundledWordPacks.wordsOf(List.of("es")).get(0);

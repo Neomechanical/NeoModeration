@@ -6,12 +6,15 @@ import com.neomechanical.neomoderation.moderation.OfflineModerationEngine;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /**
  * Which imported exceptions may be added. An exception always wins over a banned word, so one the word filter
  * would itself flag ("heck.", a spaced or look-alike spelling, a phrase holding a banned word, a word of a
  * bundled language pack) would let that word through: it is left out, whichever list named it, and an admin who
- * means it adds it by hand. The rest are taken a batch at a time, so every one that is added can be shown first.
+ * means it adds it by hand. So is one that is flagged once its spaces and apostrophes are joiners ("who're",
+ * "pen is"): typed plainly it is innocent, but as an exception it would excuse the same letters split on purpose.
+ * The rest are taken a batch at a time, so every one that is added can be shown first.
  */
 public final class SafeExceptions {
     /** The most exceptions one import adds: every one is listed in the preview. */
@@ -19,7 +22,14 @@ public final class SafeExceptions {
     /** The most candidates one import examines, so a huge list cannot stall the server thread. */
     private static final int MOST_EXAMINED = 5_000;
 
+    /** The breaks an everyday phrase is typed with, which an exception matches whatever stands in them. */
+    private static final Pattern JOINERS = Pattern.compile("[\\s'\u2019]+");
+
     private SafeExceptions() {
+    }
+
+    private static boolean flagged(String text, OfflineModerationSettings filter) {
+        return OfflineModerationEngine.evaluate(text, filter).flagged();
     }
 
     /**
@@ -49,7 +59,8 @@ public final class SafeExceptions {
                 break;
             }
             examined++;
-            (OfflineModerationEngine.evaluate(candidate, filter).flagged() ? leftOut : add).add(candidate);
+            (flagged(candidate, filter) || flagged(JOINERS.matcher(candidate).replaceAll("-"), filter) ? leftOut : add)
+                    .add(candidate);
         }
         return new Pick(List.copyOf(add), List.copyOf(leftOut), candidates.size() - examined);
     }

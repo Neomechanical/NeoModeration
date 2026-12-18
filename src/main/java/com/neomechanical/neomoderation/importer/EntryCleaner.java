@@ -28,7 +28,8 @@ final class EntryCleaner {
         if (word.isEmpty() || word.startsWith("#") || word.startsWith("/") || word.startsWith("@")) {
             return null;
         }
-        if (word.codePoints().anyMatch(c -> Character.isISOControl(c) || c == '\u00a7') || !everyRunIsAWord(word)) {
+        if (word.codePoints().anyMatch(c -> Character.isISOControl(c) || c == '\u00a7' || changesDirection(c))
+                || !everyRunIsAWord(word)) {
             return null;
         }
         for (int i = 0; i < word.length(); i++) {
@@ -60,6 +61,11 @@ final class EntryCleaner {
             i += i < word.length() ? Character.charCount(c) : 1;
         }
         return runs > 0;
+    }
+
+    /** A character that turns the text around it: it would garble the line an entry is shown in. */
+    private static boolean changesDirection(int c) {
+        return c == 0x200E || c == 0x200F || (c >= 0x202A && c <= 0x202E) || (c >= 0x2066 && c <= 0x2069);
     }
 
     private static boolean isMark(int c) {
