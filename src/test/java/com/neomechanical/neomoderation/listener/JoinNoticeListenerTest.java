@@ -125,6 +125,27 @@ class JoinNoticeListenerTest {
     }
 
     @Test
+    void switchingToEveryJoinOrOffDeletesTheFileAnEarlierSettingWrote() {
+        java.io.File file = new java.io.File(tempDir.toFile(), JoinNoticeLog.FILE);
+        join(new JoinNoticeListener(plugin(config(true))), player(UUID.randomUUID(), false));
+        assertTrue(file.isFile(), "a repeat in days keeps the player");
+
+        YamlConfiguration everyJoin = config(true);
+        everyJoin.set("joinNotice.everyJoin", true);
+        new JoinNoticeListener(plugin(everyJoin)).settingsLoaded();
+        assertTrue(!file.exists(), "every join keeps nothing, so the old file goes");
+
+        join(new JoinNoticeListener(plugin(config(true))), player(UUID.randomUUID(), false));
+        assertTrue(file.isFile());
+        new JoinNoticeListener(plugin(config(false))).settingsLoaded();
+        assertTrue(!file.exists(), "off keeps nothing");
+
+        join(new JoinNoticeListener(plugin(config(true))), player(UUID.randomUUID(), false));
+        new JoinNoticeListener(plugin(config(true))).settingsLoaded();
+        assertTrue(file.isFile(), "still on with a repeat in days: the file stays");
+    }
+
+    @Test
     void theSettingsAreThePluginsOwnParsedOnes() {
         // The live config says on, the parsed settings say off: nothing is read from the live file at a join.
         YamlConfiguration parsed = config(false);

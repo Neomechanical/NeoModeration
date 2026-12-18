@@ -9,6 +9,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.Map;
 import java.util.function.LongSupplier;
@@ -65,8 +66,35 @@ public final class JoinNoticeListener implements Listener {
                     notices.release(player.getUniqueId(), before);
                     plugin.runAsync(() -> save(notices, now, settings.intervalDays()));
                 }
-            }, () -> notices.release(player.getUniqueId(), before));
+            }, () -> {
+                // Their entity was retired first (Folia): give the claim back on disk too, or a restart keeps it.
+                notices.release(player.getUniqueId(), before);
+                plugin.runAsync(() -> save(notices, now, settings.intervalDays()));
+            });
         });
+    }
+
+    /**
+     * After the settings were loaded or reloaded. With the notice off, or shown on every join, nothing about a player
+     * is kept: the file an earlier setting wrote is deleted, off the main thread.
+     */
+    public void settingsLoaded() {
+        if (keepsPlayers(plugin.settings().joinNotice())) {
+            return;
+        }
+        synchronized (this) {
+            log = null;
+        }
+        plugin.runAsync(() -> {
+            File file = new File(plugin.getDataFolder(), JoinNoticeLog.FILE);
+            if (file.isFile() && !file.delete()) {
+                plugin.getLogger().warning("Could not delete " + JoinNoticeLog.FILE);
+            }
+        });
+    }
+
+    private static boolean keepsPlayers(JoinNoticeSettings settings) {
+        return settings.enabled() && !settings.everyJoin();
     }
 
     private String render(Player player, JoinNoticeSettings settings) {
@@ -90,6 +118,9 @@ public final class JoinNoticeListener implements Listener {
     }
 
     private void save(JoinNoticeLog notices, long now, int intervalDays) {
+        if (!keepsPlayers(plugin.settings().joinNotice())) {
+            return;  // switched off or to every join since this join began: the file stays gone
+        }
         try {
             notices.save(now, intervalDays);
         } catch (IOException e) {
