@@ -116,6 +116,9 @@ final class RuleMatcher {
      */
     static boolean[] maskAllowedPhrases(MessageTokens tokens, List<String[]> phrases) {
         boolean[] masked = new boolean[tokens.text().length()];
+        if (phrases.isEmpty()) {
+            return masked;  // nothing to mask: the message is not read into tokens for this
+        }
         for (String[] phrase : phrases) {
             for (int t = 0; t + phrase.length <= tokens.size(); t++) {
                 boolean allMatch = true;

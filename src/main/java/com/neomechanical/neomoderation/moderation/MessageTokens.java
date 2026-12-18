@@ -12,6 +12,9 @@ import java.util.Set;
  * rule's {@link OfflineRuleCompiler.Scope}, the languages it could be an everyday word of. The allowed phrases, the
  * language test and the everyday-word rules ask these tokens instead of each walking the characters again, so a
  * change to how a message is read is made here once.</p>
+ *
+ * <p>The reading is made on the first question, not when the object is built: most chat is clean, and a clean message
+ * with no allowed phrases and no candidate word is never asked anything.</p>
  */
 final class MessageTokens {
 
@@ -72,19 +75,26 @@ final class MessageTokens {
     }
 
     private final TextNormalizer.Normalized text;
-    private final List<Token> tokens;
-    private final int[] tokenAt;
+    /** Null until the first question: see {@link #read()}. */
+    private List<Token> tokens;
+    private int[] tokenAt;
     private OfflineRuleCompiler.Scope readScope;
     private int[] readLanguages;
 
-    private MessageTokens(TextNormalizer.Normalized text, List<Token> tokens, int[] tokenAt) {
+    private MessageTokens(TextNormalizer.Normalized text) {
         this.text = text;
-        this.tokens = tokens;
-        this.tokenAt = tokenAt;
     }
 
-    /** Reads a normalised message into tokens. */
+    /** The tokens of a normalised message, read on the first question. */
     static MessageTokens of(TextNormalizer.Normalized text) {
+        return new MessageTokens(text);
+    }
+
+    /** Reads the message into tokens once. One message is checked on one thread, like {@link #languages}. */
+    private List<Token> read() {
+        if (tokens != null) {
+            return tokens;
+        }
         List<int[]> spans = new ArrayList<>();
         boolean[] tokenStart = text.tokenStart();
         boolean[] tokenEnd = text.tokenEnd();
@@ -98,7 +108,7 @@ final class MessageTokens {
                 begin = -1;
             }
         }
-        int[] tokenAt = new int[text.length()];
+        int[] at = new int[text.length()];
         String[] letters = new String[spans.size()];
         Typing[] typing = new Typing[spans.size()];
         for (int t = 0; t < spans.size(); t++) {
@@ -106,10 +116,10 @@ final class MessageTokens {
             letters[t] = new String(text.chars(), span[0], span[1] - span[0]);
             typing[t] = typingOf(text, span);
             for (int i = span[0]; i < span[1]; i++) {
-                tokenAt[i] = t;
+                at[i] = t;
             }
         }
-        List<Token> tokens = new ArrayList<>(spans.size());
+        List<Token> built = new ArrayList<>(spans.size());
         for (int t = 0; t < spans.size(); t++) {
             int[] span = spans.get(t);
             String before = t > 0 && typing[t - 1] == Typing.PLAIN ? letters[t - 1] : null;
@@ -126,10 +136,12 @@ final class MessageTokens {
             }
             boolean stretches = span[1] - span[0] == 1 && span[0] > 0
                     && text.chars()[span[0]] == text.chars()[span[0] - 1];
-            tokens.add(new Token(span[0], span[1], letters[t], typing[t], afterApostrophe, role, stretches,
+            built.add(new Token(span[0], span[1], letters[t], typing[t], afterApostrophe, role, stretches,
                     text.noStart()[span[0]]));
         }
-        return new MessageTokens(text, List.copyOf(tokens), tokenAt);
+        tokenAt = at;
+        tokens = List.copyOf(built);
+        return tokens;
     }
 
     private static Typing typingOf(TextNormalizer.Normalized text, int[] span) {
@@ -152,19 +164,20 @@ final class MessageTokens {
     }
 
     List<Token> all() {
-        return tokens;
+        return read();
     }
 
     int size() {
-        return tokens.size();
+        return read().size();
     }
 
     Token get(int index) {
-        return tokens.get(index);
+        return read().get(index);
     }
 
     /** Index of the token holding normalised character {@code charIndex}. */
     int tokenAt(int charIndex) {
+        read();
         return tokenAt[charIndex];
     }
 
@@ -173,7 +186,11 @@ final class MessageTokens {
      * ends at a token's end, so it does when its first and last characters sit in different tokens.
      */
     boolean crossesSpace(int start, int end) {
-        return end > start + 1 && tokenAt[start] != tokenAt[end - 1];
+        if (end <= start + 1) {
+            return false;
+        }
+        read();
+        return tokenAt[start] != tokenAt[end - 1];
     }
 
     /**
@@ -185,6 +202,7 @@ final class MessageTokens {
         if (readLanguages != null && readScope == scope) {
             return readLanguages;
         }
+        List<Token> tokens = read();
         List<Set<String>> languages = scope.languages();
         int[] bits = new int[tokens.size()];
         for (int t = 0; t < bits.length; t++) {

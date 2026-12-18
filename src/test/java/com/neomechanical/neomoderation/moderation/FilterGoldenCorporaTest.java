@@ -67,12 +67,13 @@ class FilterGoldenCorporaTest {
                 moved.size() + " corpus lines changed their verdict (first 20 keys shown)");
     }
 
-    /** The corpora folder: the environment's, else the one beside the repository or beside its worktrees folder. */
+    /** The corpora folder: the environment's, else the one beside the repository, also when this is a worktree one or two folders inside it. */
     private static Path findCorpora() {
         String fromEnv = System.getenv("NEOMOD_REVIEW_CORPORA");
         List<Path> candidates = fromEnv != null ? List.of(Path.of(fromEnv)) : List.of(
                 Path.of("../neomoderation-release/review-corpora"),
-                Path.of("../../neomoderation-release/review-corpora"));
+                Path.of("../../neomoderation-release/review-corpora"),
+                Path.of("../../../neomoderation-release/review-corpora"));
         return candidates.stream().filter(Files::isDirectory).findFirst().orElse(null);
     }
 
