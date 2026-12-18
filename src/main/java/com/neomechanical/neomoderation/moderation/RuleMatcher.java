@@ -1,6 +1,5 @@
 package com.neomechanical.neomoderation.moderation;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -115,24 +114,24 @@ final class RuleMatcher {
      * Marks the characters of every allowed phrase so no banned word can match
      * inside one. Phrases match whole tokens in sequence.
      */
-    static boolean[] maskAllowedPhrases(TextNormalizer.Normalized text, List<String[]> phrases) {
+    static boolean[] maskAllowedPhrases(MessageTokens tokens, List<String[]> phrases) {
+        TextNormalizer.Normalized text = tokens.text();
         boolean[] masked = new boolean[text.length()];
-        if (phrases.isEmpty()) {
-            return masked;
-        }
-        List<int[]> tokens = tokensOf(text);
         for (String[] phrase : phrases) {
+            if (!mayHold(text, phrase)) {
+                continue;  // before the message is read into tokens: most chat holds no allowed phrase at all
+            }
             for (int t = 0; t + phrase.length <= tokens.size(); t++) {
                 boolean allMatch = true;
                 for (int p = 0; p < phrase.length; p++) {
-                    if (!tokenEquals(text, tokens.get(t + p), phrase[p])) {
+                    if (!tokens.get(t + p).letters().equals(phrase[p])) {
                         allMatch = false;
                         break;
                     }
                 }
                 if (allMatch) {
-                    int begin = tokens.get(t)[0];
-                    int end = tokens.get(t + phrase.length - 1)[1];
+                    int begin = tokens.get(t).start();
+                    int end = tokens.get(t + phrase.length - 1).end();
                     for (int i = begin; i < end; i++) {
                         masked[i] = true;
                     }
@@ -142,44 +141,34 @@ final class RuleMatcher {
         return masked;
     }
 
-    /** Whether a match from {@code start} to {@code end} runs across a space. */
-    static boolean crossesSpace(TextNormalizer.Normalized text, int start, int end) {
-        for (int i = start + 1; i < end; i++) {
-            if (text.tokenStart()[i]) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /** Each token's start and end in the normalised text. */
-    static List<int[]> tokensOf(TextNormalizer.Normalized text) {
-        List<int[]> tokens = new ArrayList<>();
-        boolean[] tokenStart = text.tokenStart();
-        boolean[] tokenEnd = text.tokenEnd();
-        int begin = -1;
-        for (int i = 0; i < text.length(); i++) {
-            if (tokenStart[i]) {
-                begin = i;
-            }
-            if (tokenEnd[i] && begin >= 0) {
-                tokens.add(new int[]{begin, i + 1});
-                begin = -1;
-            }
-        }
-        return tokens;
-    }
-
-    private static boolean tokenEquals(TextNormalizer.Normalized text, int[] token, String expected) {
-        if (token[1] - token[0] != expected.length()) {
-            return false;
-        }
-        char[] chars = text.chars();
-        for (int i = 0; i < expected.length(); i++) {
-            if (chars[token[0] + i] != expected.charAt(i)) {
+    /**
+     * False when {@code phrase} cannot be in the text at all: a token's letters are consecutive characters of the
+     * text, so every word of a phrase that matches is somewhere in it. The cheap test before the tokens are read.
+     */
+    private static boolean mayHold(TextNormalizer.Normalized text, String[] phrase) {
+        for (String word : phrase) {
+            if (!holds(text.chars(), word)) {
                 return false;
             }
         }
         return true;
+    }
+
+    private static boolean holds(char[] chars, String word) {
+        int length = word.length();
+        char first = word.charAt(0);
+        for (int start = 0; start + length <= chars.length; start++) {
+            if (chars[start] != first) {
+                continue;
+            }
+            int matched = 1;
+            while (matched < length && chars[start + matched] == word.charAt(matched)) {
+                matched++;
+            }
+            if (matched == length) {
+                return true;
+            }
+        }
+        return false;
     }
 }

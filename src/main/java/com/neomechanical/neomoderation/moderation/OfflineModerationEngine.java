@@ -77,7 +77,7 @@ public final class OfflineModerationEngine {
             }
             int[] match = scan.find(word, 0);
             if (match != null) {
-                String spaced = RuleMatcher.crossesSpace(scan.text(), match[0], match[1]) ? "spaced_" : "";
+                String spaced = scan.tokens().crossesSpace(match[0], match[1]) ? "spaced_" : "";
                 return OfflineModerationResult.flagged(spaced + "blocked_word:" + word.original());
             }
         }
@@ -89,7 +89,8 @@ public final class OfflineModerationEngine {
      * A message made ready for the banned words: normalised, with allowed phrases masked and the everyday words of
      * its languages known. Checking a message and censoring it share it, so both read every word the same way.
      */
-    private record WordScan(TextNormalizer.Normalized text, boolean[] masked, EverydayWords everyday) {
+    private record WordScan(TextNormalizer.Normalized text, MessageTokens tokens, boolean[] masked,
+                            EverydayWords everyday) {
 
         /** Null when there is nothing to scan: no banned words, or no letters. */
         static WordScan of(CompiledRules rules, OfflineModerationSettings settings, String message, String speaker) {
@@ -101,8 +102,9 @@ public final class OfflineModerationEngine {
                 return null;
             }
             String language = settings.wordLanguage(speaker);
-            return new WordScan(text, RuleMatcher.maskAllowedPhrases(text, allowedFor(rules, text, language)),
-                    new EverydayWords(text, rules.everydayScope(language), speakerWords(language)));
+            MessageTokens tokens = MessageTokens.of(text);
+            return new WordScan(text, tokens, RuleMatcher.maskAllowedPhrases(tokens, allowedFor(rules, tokens, language)),
+                    new EverydayWords(tokens, rules.everydayScope(language), speakerWords(language)));
         }
 
         /** False when the word cannot be in the text at all: the cheap test before the search. */
@@ -126,9 +128,9 @@ public final class OfflineModerationEngine {
      * when the message reads as that language: "quel retard ce train" for a French
      * speaker, but not "shut up retard", whatever the speaker's game language.
      */
-    private static List<String[]> allowedFor(CompiledRules rules, TextNormalizer.Normalized text, String language) {
+    private static List<String[]> allowedFor(CompiledRules rules, MessageTokens tokens, String language) {
         List<String[]> spoken = rules.speakerPhrases(language);
-        if (spoken.isEmpty() || !EverydayWords.writtenIn(text, BundledWordPacks.everydayWords(language),
+        if (spoken.isEmpty() || !EverydayWords.writtenIn(tokens, BundledWordPacks.everydayWords(language),
                 rules.speakerWords(language))) {
             return rules.allowedPhrases();
         }

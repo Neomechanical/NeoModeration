@@ -215,14 +215,14 @@ final class OfflineRuleCompiler {
         for (int i = 0; i < lengths.length; i++) {
             lengths[i] = runLengths.get(i);
         }
-        boolean spaced = RuleMatcher.crossesSpace(normalized, 0, letters.length);
+        boolean spaced = MessageTokens.of(normalized).crossesSpace(0, letters.length);
         return new CompiledWord(bannedWord, chars, lengths, normalized.collapsed(), spaced, ownList);
     }
 
     private static String[] tokenizeRule(String rule, boolean normalizeLeetspeak) {
         TextNormalizer.Normalized normalized = TextNormalizer.normalize(rule, normalizeLeetspeak);
-        return RuleMatcher.tokensOf(normalized).stream()
-                .map(token -> new String(normalized.chars(), token[0], token[1] - token[0]))
+        return MessageTokens.of(normalized).all().stream()
+                .map(MessageTokens.Token::letters)
                 .toArray(String[]::new);
     }
 
