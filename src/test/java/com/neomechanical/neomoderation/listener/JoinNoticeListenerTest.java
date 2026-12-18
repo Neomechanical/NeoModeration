@@ -99,6 +99,42 @@ class JoinNoticeListenerTest {
 
         assertEquals(2, TestPlugin.lines(first).size());
         assertEquals(1, TestPlugin.lines(second).size());
+        assertTrue(!new java.io.File(tempDir.toFile(), JoinNoticeLog.FILE).exists(),
+                "shown on every join, so no player is written down");
+    }
+
+    @Test
+    void aPlayerWhoseNoticeIsDueAgainIsDroppedFromTheFileAtTheNextSave() {
+        YamlConfiguration config = config(true);
+        config.set("joinNotice.intervalDays", 30);
+        AtomicLong now = new AtomicLong(1_000_000L);
+        UUID old = UUID.randomUUID();
+        UUID recent = UUID.randomUUID();
+        JoinNoticeListener listener = new JoinNoticeListener(plugin(config), now::get);
+
+        join(listener, player(old, false));
+        now.addAndGet(20 * DAY);
+        join(listener, player(recent, false));
+        now.addAndGet(15 * DAY);  // 35 days after the first player, 15 after the second
+        join(listener, player(UUID.randomUUID(), false));
+
+        YamlConfiguration stored = YamlConfiguration.loadConfiguration(new java.io.File(tempDir.toFile(), JoinNoticeLog.FILE));
+        assertTrue(!stored.contains(old.toString()), "past its interval: the entry answers nothing a missing one does not");
+        assertTrue(stored.contains(recent.toString()));
+        assertEquals(2, stored.getKeys(false).size());
+    }
+
+    @Test
+    void theSettingsAreThePluginsOwnParsedOnes() {
+        // The live config says on, the parsed settings say off: nothing is read from the live file at a join.
+        YamlConfiguration parsed = config(false);
+        NeoModerationPlugin plugin = plugin(parsed);
+        when(plugin.getConfig()).thenReturn(config(true));
+        Player player = player(UUID.randomUUID(), false);
+
+        join(new JoinNoticeListener(plugin), player);
+
+        assertEquals(List.of(), TestPlugin.lines(player));
     }
 
     @Test

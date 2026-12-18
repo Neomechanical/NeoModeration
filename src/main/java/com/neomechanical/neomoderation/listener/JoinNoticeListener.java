@@ -1,7 +1,6 @@
 package com.neomechanical.neomoderation.listener;
 
 import com.neomechanical.neomoderation.NeoModerationPlugin;
-import com.neomechanical.neomoderation.config.BukkitConfigView;
 import com.neomechanical.neomoderation.config.JoinNoticeSettings;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -16,8 +15,9 @@ import java.util.function.LongSupplier;
 
 /**
  * The notice an admin sets in {@code joinNotice} (config.yml), sent in chat to a player who joins: every join, or
- * once per {@code intervalDays}. Off unless {@code joinNotice.enabled} is true; the settings are read at each join,
- * so a reload takes effect at once. The time each player last saw it is {@link JoinNoticeLog}.
+ * once per {@code intervalDays}. Off unless {@code joinNotice.enabled} is true; the settings are the plugin's own,
+ * parsed at load and at each reload. With a repeat in days, the time each player last saw it is
+ * {@link JoinNoticeLog}; shown on every join, nothing about a player is kept.
  */
 public final class JoinNoticeListener implements Listener {
     private final NeoModerationPlugin plugin;
@@ -35,30 +35,37 @@ public final class JoinNoticeListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerJoin(PlayerJoinEvent event) {
-        if (plugin.getConfig() == null) {
-            return;
-        }
-        JoinNoticeSettings settings = JoinNoticeSettings.from(new BukkitConfigView(plugin.getConfig()));
+        JoinNoticeSettings settings = plugin.settings().joinNotice();
         if (!settings.enabled()) {
             return;
         }
         Player player = event.getPlayer();
+        if (settings.everyJoin()) {
+            // Shown every time, so there is nothing to remember: no player is written down.
+            plugin.runForEntity(player, () -> {
+                if (player.isOnline()) {
+                    player.sendMessage(render(player, settings));
+                }
+            });
+            return;
+        }
         plugin.runAsync(() -> {
             JoinNoticeLog notices = log();
+            long now = clock.getAsLong();
             long before = notices.lastShown(player.getUniqueId());
-            if (!notices.claim(player.getUniqueId(), clock.getAsLong(), settings.everyJoin(), settings.intervalDays())) {
+            if (!notices.claim(player.getUniqueId(), now, settings.intervalDays())) {
                 return;
             }
-            save(notices);
+            save(notices, now, settings.intervalDays());
             plugin.runForEntity(player, () -> {
                 if (player.isOnline()) {
                     player.sendMessage(render(player, settings));
                 } else {
                     // They left before reading it: it is still due.
-                    notices.release(player.getUniqueId(), settings.everyJoin(), before);
-                    plugin.runAsync(() -> save(notices));
+                    notices.release(player.getUniqueId(), before);
+                    plugin.runAsync(() -> save(notices, now, settings.intervalDays()));
                 }
-            }, () -> notices.release(player.getUniqueId(), settings.everyJoin(), before));
+            }, () -> notices.release(player.getUniqueId(), before));
         });
     }
 
@@ -82,9 +89,9 @@ public final class JoinNoticeListener implements Listener {
         return current;
     }
 
-    private void save(JoinNoticeLog notices) {
+    private void save(JoinNoticeLog notices, long now, int intervalDays) {
         try {
-            notices.save();
+            notices.save(now, intervalDays);
         } catch (IOException e) {
             plugin.getLogger().warning("Could not save " + JoinNoticeLog.FILE + ": " + e.getMessage());
         }

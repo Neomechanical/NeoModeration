@@ -708,7 +708,7 @@ welcome:
   ads-hover: "{#muted}Schreibt /nmod allow url add in deinen Chat. Tippe danach die Adresse deines Servers."
 
 feedback:
-  title: "{prefix} {#muted}Gefällt dir NeoModeration? Ein Follow, ein Stern oder eine Bewertung hilft anderen Servern, es zu finden. Du siehst das nur einmal."
+  title: "{prefix} {#muted}Du nutzt NeoModeration? Ein Follow, ein Stern oder eine Bewertung hilft anderen Servern, es zu finden. Du siehst das nur einmal."
   modrinth-btn: "  {#brand}[Auf Modrinth folgen]"
   hangar-btn: "  {#brand}[Auf Hangar einen Stern geben]"
   spigot-btn: "  {#brand}[Auf SpigotMC bewerten]"

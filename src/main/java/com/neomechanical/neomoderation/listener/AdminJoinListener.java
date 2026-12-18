@@ -56,6 +56,8 @@ public final class AdminJoinListener implements Listener {
     /** Set once the card was claimed or the marker was found; cleared only when it is given back. */
     private final AtomicBoolean welcomed = new AtomicBoolean(false);
     private final Set<UUID> toldAboutUpdate = ConcurrentHashMap.newKeySet();
+    /** A data folder that cannot be written is said once, not on every admin join. */
+    private final AtomicBoolean markerWarned = new AtomicBoolean(false);
 
     public AdminJoinListener(NeoModerationPlugin plugin) {
         this.plugin = plugin;
@@ -74,7 +76,7 @@ public final class AdminJoinListener implements Listener {
         File dataFolder = plugin.getDataFolder();
         boolean cardDue = !welcomed.get() && plugin.settings().enabled() && plugin.settings().api().apiKey().isBlank()
                 && !new File(dataFolder, MARKER_FILE).exists();
-        if (!cardDue && (plugin.getConfig() == null || plugin.getConfig().getBoolean("opsFeedbackAsk", true))) {
+        if (!cardDue && plugin.settings().enabled() && plugin.settings().opsFeedbackAsk()) {
             plugin.runAsync(() -> {
                 if (InstallAge.atLeastDaysOld(dataFolder, InstallAge.todayUtc(), FEEDBACK_MIN_INSTALL_DAYS)
                         && claimMarker(dataFolder, FEEDBACK_MARKER_FILE)) {
@@ -154,7 +156,9 @@ public final class AdminJoinListener implements Listener {
             }
             return new File(dataFolder, name).createNewFile();
         } catch (IOException e) {
-            plugin.getLogger().warning("Could not save the admin notice marker " + name + ": " + e.getMessage());
+            if (markerWarned.compareAndSet(false, true)) {
+                plugin.getLogger().warning("Could not save the admin notice marker " + name + ": " + e.getMessage());
+            }
             return false;
         }
     }

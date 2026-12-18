@@ -8,6 +8,8 @@ package com.neomechanical.neomoderation.config;
  */
 public record JoinNoticeSettings(boolean enabled, String text, boolean everyJoin, int intervalDays) {
     public static final int DEFAULT_INTERVAL_DAYS = 30;
+    /** The notice as an install that never set it has it. */
+    public static final JoinNoticeSettings OFF = new JoinNoticeSettings(false, "", false, DEFAULT_INTERVAL_DAYS);
 
     public static JoinNoticeSettings from(ConfigView config) {
         String raw = config.getString("joinNotice.text", "");

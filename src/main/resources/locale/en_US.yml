@@ -706,7 +706,7 @@ welcome:
   ads-hover: "{#muted}Puts /nmod allow url add in your chat. Type your server's address after it."
 
 feedback:
-  title: "{prefix} {#muted}Like NeoModeration? A follow, star or review helps other servers find it. You see this once."
+  title: "{prefix} {#muted}Using NeoModeration? A follow, star or review helps other servers find it. You see this once."
   modrinth-btn: "  {#brand}[Follow on Modrinth]"
   hangar-btn: "  {#brand}[Star on Hangar]"
   spigot-btn: "  {#brand}[Review on SpigotMC]"

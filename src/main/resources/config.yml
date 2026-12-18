@@ -23,15 +23,18 @@ perPlayerLanguage: true
 # plugin version and server software, and nothing is ever downloaded.
 updateCheck: true
 
-# Once per install, an admin joining sees one line with three links: follow
-# NeoModeration on Modrinth, star it on Hangar, review it on SpigotMC. Nothing
-# is offered in return. Set to false to never show it.
+# Once per install, at least 7 days after it was installed, someone with the
+# neomoderation.admin permission who joins sees four lines: one sentence and
+# three links (follow NeoModeration on Modrinth, star it on Hangar, review it
+# on SpigotMC). Nothing is offered in return. Set to false to never show it.
 opsFeedbackAsk: true
 
 # A notice in chat for every player who joins. Off by default; nothing changes
 # until you set enabled to true. It shows again after intervalDays days, or on
-# every join when everyJoin is true. The server keeps only the time each player
-# last saw it (plugins/NeoModeration/join-notices.yml), never a name.
+# every join when everyJoin is true. With a repeat in days, the server keeps
+# each player's UUID and the time they last saw it, until it is due again
+# (plugins/NeoModeration/join-notices.yml), never a name. With everyJoin it
+# keeps nothing.
 joinNotice:
   enabled: false
   # What players read; "&" colour codes work. Leave it blank for the short

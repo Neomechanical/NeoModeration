@@ -322,10 +322,26 @@ class AdminJoinListenerTest {
 
         assertEquals(List.of(), TestPlugin.lines(other));
         assertEquals(List.of(
-                "[NeoMod] Like NeoModeration? A follow, star or review helps other servers find it. You see this once.",
+                "[NeoMod] Using NeoModeration? A follow, star or review helps other servers find it. You see this once.",
                 "  [Follow on Modrinth]", "  [Star on Hangar]", "  [Review on SpigotMC]"), TestPlugin.lines(admin));
         assertEquals(List.of(), TestPlugin.lines(later), "a second admin, even after a restart, is not asked again");
         assertTrue(new File(tempDir.toFile(), AdminJoinListener.FEEDBACK_MARKER_FILE).exists());
+    }
+
+    @Test
+    void theFollowStarReviewLineStaysOffWhileModerationIsOff() {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("moderation.enabled", false);
+        config.set("moderation.api.apiKey", "key");
+        config.set("opsFeedbackAsk", true);
+        NeoModerationPlugin plugin = TestPlugin.with(config);
+        when(plugin.getDataFolder()).thenReturn(tempDir.toFile());
+        Player admin = player(true);
+
+        join(new AdminJoinListener(plugin), admin);
+
+        assertEquals(List.of(), TestPlugin.lines(admin));
+        assertFalse(new File(tempDir.toFile(), AdminJoinListener.FEEDBACK_MARKER_FILE).exists());
     }
 
     @Test
@@ -366,7 +382,7 @@ class AdminJoinListenerTest {
         join(new AdminJoinListener(plugin), again);
 
         assertEquals(4, TestPlugin.lines(old).size());
-        assertTrue(TestPlugin.lines(old).get(0).contains("Like NeoModeration?"));
+        assertTrue(TestPlugin.lines(old).get(0).contains("Using NeoModeration?"));
         assertEquals(List.of(), TestPlugin.lines(again));
     }
 }
