@@ -476,6 +476,8 @@ import:
   not-yaml: "{prefix} {#risk}{#text}{file}{#risk} não é YAML válido."
   none-found: "{prefix} {#muted}Nenhuma lista de palavras encontrada em {#text}{plugin}{#muted}."
   preview: "{prefix} {#text}{plugin}{#muted}: palavras proibidas novas {#text}{banned}{#muted}, exceções novas {#text}{allowed}{#muted}, já existiam {kept}, ignoradas {skipped}. Nada muda até {#brand}/{label} import {plugin} confirm{#muted}."
+  preview-words: "{prefix} {#muted}Palavras proibidas novas: {#text}{sample}"
+  preview-exceptions: "{prefix} {#review}Exceções novas, que sempre passam: {#text}{sample}"
   done: "{prefix} {#safe}{#text}{plugin}{#safe}: palavras proibidas adicionadas {#text}{banned}{#safe}, exceções adicionadas {#text}{allowed}{#safe}, mantidas {kept}, ignoradas {skipped}. Nada foi ativado."
   nothing-new: "{prefix} {#muted}Tudo de {#text}{plugin}{#muted} já está aqui."
 

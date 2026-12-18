@@ -474,6 +474,8 @@ import:
   not-yaml: "{prefix} {#risk}{#text}{file}{#risk} is not valid YAML."
   none-found: "{prefix} {#muted}No word lists found in {#text}{plugin}{#muted}."
   preview: "{prefix} {#text}{plugin}{#muted}: new banned words {#text}{banned}{#muted}, new exceptions {#text}{allowed}{#muted}, already here {kept}, skipped {skipped}. Nothing changes until {#brand}/{label} import {plugin} confirm{#muted}."
+  preview-words: "{prefix} {#muted}New banned words: {#text}{sample}"
+  preview-exceptions: "{prefix} {#review}New exceptions, which always pass: {#text}{sample}"
   done: "{prefix} {#safe}{#text}{plugin}{#safe}: added banned words {#text}{banned}{#safe}, added exceptions {#text}{allowed}{#safe}, kept {kept}, skipped {skipped}. Nothing was switched on."
   nothing-new: "{prefix} {#muted}Everything in {#text}{plugin}{#muted} is already here."
 

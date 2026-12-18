@@ -13,20 +13,30 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 /**
- * YAML configs of the common word filters: any list under a key named like a banned
- * list ({@code blacklist}, {@code banned-words}, {@code swear-words}...) or an
- * exceptions list ({@code whitelist}, {@code allowed-words}, {@code exceptions}...),
- * at any depth in the folder's top-level .yml and .yaml files.
+ * YAML configs of the common word filters, in the folder's top-level .yml and .yaml files. A list under a
+ * key that names words ({@code banned-words}, {@code swear-words}, {@code allowed-words}...) is taken at any
+ * depth. A bare {@code blacklist}, {@code whitelist}, {@code exceptions} or {@code exemptions} is taken only
+ * at the top of a file or under a section that names words or a filter: plugins use those names for
+ * commands, players and channels too, and such a list taken as exceptions would let banned words through.
+ * A folder with a {@code rules/} folder keeps its words there ({@link ChatControlParser}), so its YAML is
+ * settings and is not read for lists at all.
  */
 final class YamlListsParser implements FilterParser {
-    private static final Set<String> BANNED_KEYS = Set.of("bannedwords", "blockedwords", "badwords", "blacklist",
+    private static final Set<String> BANNED_KEYS = Set.of("bannedwords", "blockedwords", "badwords",
             "blacklistedwords", "swearwords", "swears", "censoredwords", "filteredwords", "bannedphrases");
-    private static final Set<String> ALLOWED_KEYS = Set.of("whitelist", "whitelistedwords", "allowedwords",
-            "exceptions", "exemptions", "ignoredwords", "safewords", "allowedphrases");
+    private static final Set<String> ALLOWED_KEYS = Set.of("whitelistedwords", "allowedwords",
+            "ignoredwords", "safewords", "allowedphrases");
+    private static final Set<String> BARE_BANNED_KEYS = Set.of("blacklist");
+    private static final Set<String> BARE_ALLOWED_KEYS = Set.of("whitelist", "exceptions", "exemptions");
+    /** A section whose name holds one of these is about words, so a bare list name under it is a word list. */
+    private static final List<String> WORD_SECTIONS = List.of("word", "swear", "profan", "curse", "censor", "filter");
 
     @Override
     public ImportedLists parse(Path folder) throws IOException {
         ImportedLists lists = new ImportedLists();
+        if (Files.isDirectory(folder.resolve(ChatControlParser.RULES_FOLDER))) {
+            return lists;
+        }
         List<Path> files;
         try (Stream<Path> stream = Files.list(folder)) {
             files = stream.filter(Files::isRegularFile).filter(YamlListsParser::isYaml).sorted().toList();
@@ -41,7 +51,7 @@ final class YamlListsParser implements FilterParser {
                 lists.skip();
                 continue;
             }
-            walk(yaml, lists);
+            walk(yaml, lists, false);
         }
         return lists;
     }
@@ -51,12 +61,14 @@ final class YamlListsParser implements FilterParser {
         return name.endsWith(".yml") || name.endsWith(".yaml");
     }
 
-    private static void walk(ConfigurationSection section, ImportedLists lists) {
+    /** {@code underWords}: this section, or one above it, has a name that is about words or a filter. */
+    private static void walk(ConfigurationSection section, ImportedLists lists, boolean underWords) {
+        boolean bareNamesAreWords = underWords || section.getParent() == null;
         for (String key : section.getKeys(false)) {
             String normal = key.toLowerCase(Locale.ROOT).replaceAll("[-_ ]", "");
             if (section.isList(key)) {
-                boolean banned = BANNED_KEYS.contains(normal);
-                if (banned || ALLOWED_KEYS.contains(normal)) {
+                boolean banned = BANNED_KEYS.contains(normal) || bareNamesAreWords && BARE_BANNED_KEYS.contains(normal);
+                if (banned || ALLOWED_KEYS.contains(normal) || bareNamesAreWords && BARE_ALLOWED_KEYS.contains(normal)) {
                     for (Object item : section.getList(key)) {
                         if (item == null) {
                             continue;
@@ -69,7 +81,8 @@ final class YamlListsParser implements FilterParser {
                     }
                 }
             } else if (section.isConfigurationSection(key)) {
-                walk(section.getConfigurationSection(key), lists);
+                walk(section.getConfigurationSection(key), lists,
+                        underWords || WORD_SECTIONS.stream().anyMatch(normal::contains));
             }
         }
     }

@@ -27,6 +27,8 @@ import java.util.Optional;
  */
 public class ImportCmd implements SubCommand {
     private static final String PACKS_PATH = "moderation.offline.languagePacks";
+    private static final int PREVIEW_WORDS = 10;
+    private static final int PREVIEW_EXCEPTIONS = 30;
 
     private final NeoModerationPlugin plugin;
 
@@ -53,22 +55,42 @@ public class ImportCmd implements SubCommand {
         }
         String name = args[1];
         boolean confirmed = args.length == 3;
+        // Another plugin's folder can be large: it is read off the main thread, and the answer comes back on it.
+        plugin.runAsync(() -> {
+            Reading reading = read(name);
+            plugin.runSync(() -> answer(sender, label, name, confirmed, reading));
+        });
+    }
+
+    /** What reading the folder gave: the lists, or the line that says why not. */
+    private record Reading(ImportedLists lists, String failureKey, Map<String, String> failureValues) {
+        static Reading failed(String key, Map<String, String> values) {
+            return new Reading(null, key, values);
+        }
+    }
+
+    private Reading read(String name) {
         FilterImporter importer = importer();
-        ImportedLists found;
         try {
             Optional<java.nio.file.Path> folder = importer.folderFor(name);
             if (folder.isEmpty()) {
-                messages.send(sender, "import.no-folder", Map.of("plugin", name));
-                return;
+                return Reading.failed("import.no-folder", Map.of("plugin", name));
             }
-            found = importer.read(folder.get());
+            return new Reading(importer.read(folder.get()), null, Map.of());
         } catch (ImportFailure failure) {
-            messages.send(sender, failure.kind().messageKey(), Map.of("file", failure.file()));
-            return;
+            return Reading.failed(failure.kind().messageKey(), Map.of("file", failure.file()));
         } catch (IOException unreadable) {
-            messages.send(sender, ImportFailure.Kind.UNREADABLE.messageKey(), Map.of("file", name));
+            return Reading.failed(ImportFailure.Kind.UNREADABLE.messageKey(), Map.of("file", name));
+        }
+    }
+
+    private void answer(CommandSender sender, String label, String name, boolean confirmed, Reading reading) {
+        MessageService messages = plugin.messages();
+        if (reading.lists() == null) {
+            messages.send(sender, reading.failureKey(), reading.failureValues());
             return;
         }
+        ImportedLists found = reading.lists();
         List<String> banned = found.bannedWords();
         List<String> allowed = found.allowedWords();
         if (banned.isEmpty() && allowed.isEmpty()) {
@@ -80,6 +102,13 @@ public class ImportCmd implements SubCommand {
         if (!confirmed) {
             messages.send(sender, "import.preview", counts(name, label, newBanned.size(), newAllowed.size(),
                     banned.size() - newBanned.size() + allowed.size() - newAllowed.size(), found.skipped()));
+            // An exception always wins over a banned word, so every new one is shown before anything is added.
+            if (!newBanned.isEmpty()) {
+                messages.send(sender, "import.preview-words", Map.of("sample", sample(newBanned, PREVIEW_WORDS)));
+            }
+            if (!newAllowed.isEmpty()) {
+                messages.send(sender, "import.preview-exceptions", Map.of("sample", sample(newAllowed, PREVIEW_EXCEPTIONS)));
+            }
             return;
         }
         // The lists are read again under the config lock: only what is still missing is added.
@@ -102,6 +131,12 @@ public class ImportCmd implements SubCommand {
         }
         messages.send(sender, "import.done", counts(name, label, added[0], added[1],
                 banned.size() - added[0] + allowed.size() - added[1], found.skipped()));
+    }
+
+    /** The first {@code most} entries, then how many more there are: "a, b, c (+12)". */
+    private static String sample(List<String> entries, int most) {
+        String shown = String.join(", ", entries.subList(0, Math.min(most, entries.size())));
+        return entries.size() > most ? shown + " (+" + (entries.size() - most) + ")" : shown;
     }
 
     private static List<String> packsInForce(org.bukkit.configuration.file.FileConfiguration config, boolean autoAllowed) {

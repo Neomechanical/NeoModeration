@@ -12,10 +12,12 @@ import java.util.stream.Stream;
  * pattern rather than a word is counted as skipped.
  */
 final class ChatControlParser implements FilterParser {
+    static final String RULES_FOLDER = "rules";
+
     @Override
     public ImportedLists parse(Path folder) throws IOException {
         ImportedLists lists = new ImportedLists();
-        Path rules = folder.resolve("rules");
+        Path rules = folder.resolve(RULES_FOLDER);
         if (!Files.isDirectory(rules)) {
             return lists;
         }

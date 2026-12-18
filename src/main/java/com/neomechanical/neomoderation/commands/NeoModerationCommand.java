@@ -128,6 +128,8 @@ public final class NeoModerationCommand implements CommandExecutor, TabCompleter
 
     /** Admins and moderators may use /nmod; each subcommand then checks its own permission. */
     private static boolean mayUse(CommandSender sender) {
-        return sender.hasPermission(Permissions.ADMIN) || sender.hasPermission(Permissions.MODERATE);
+        // The import has a permission of its own, so someone who holds only that one still reaches it.
+        return sender.hasPermission(Permissions.ADMIN) || sender.hasPermission(Permissions.MODERATE)
+                || sender.hasPermission(Permissions.IMPORT);
     }
 }
