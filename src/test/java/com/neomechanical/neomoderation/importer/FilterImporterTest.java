@@ -87,11 +87,14 @@ class FilterImporterTest {
     void commandsMarkersAndSingleCharactersAreNeverWords(@org.junit.jupiter.api.io.TempDir Path temp)
             throws IOException {
         Path folder = Files.createDirectory(temp.resolve("Other"));
-        Files.writeString(folder.resolve("whitelist.txt"), "/l\n@blacklist\nl\n!\ns l\ns-l\n\u00a7kok\nok\nscunthorpe united\n");
+        Files.writeString(folder.resolve("whitelist.txt"), "/l\n@blacklist\nl\n!\ns l\ns-l\n\u00a7kok\nok\nscunthorpe united\n"
+                // An accent or vowel sign stays with its letter: a Hindi word and a decomposed "cafe" with its accent.
+                + "\u0928\u092e\u0938\u094d\u0924\u0947\ncafe\u0301\n");
 
         ImportedLists lists = new FilterImporter(temp).read(folder);
 
-        assertEquals(List.of("ok", "scunthorpe united"), lists.allowedWords());
+        assertEquals(List.of("ok", "scunthorpe united", "\u0928\u092e\u0938\u094d\u0924\u0947", "cafe\u0301"),
+                lists.allowedWords());
         assertEquals(7, lists.skipped());
     }
 
@@ -116,12 +119,15 @@ class FilterImporterTest {
         Files.writeString(folder.resolve("banner.txt"), "Welcome to our server\n");
         Files.writeString(folder.resolve("words.txt"), "zork\n");
         Files.writeString(folder.resolve("disallowed-words.txt"), "frak\n");
+        Files.writeString(folder.resolve("never-allowed.txt"), "smeg\n");
+        Files.writeString(folder.resolve("not-safe-words.txt"), "drokk\n");
+        Files.writeString(folder.resolve("non_allowed_words.txt"), "grife\n");
         Files.writeString(folder.resolve("unsafe_words.txt"), "gorram\n");
 
         ImportedLists lists = new FilterImporter(temp).read(folder);
 
-        assertEquals(List.of("frak", "gorram", "zork"), lists.bannedWords(),
-                "a disallowed or unsafe list is a banned list, never exceptions");
+        assertEquals(List.of("frak", "smeg", "grife", "drokk", "gorram", "zork"), lists.bannedWords(),
+                "a disallowed, unsafe or not-allowed list is a banned list, never exceptions");
         assertEquals(List.of("assist"), lists.allowedWords());
     }
 

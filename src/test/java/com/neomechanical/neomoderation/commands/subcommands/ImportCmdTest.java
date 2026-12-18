@@ -2,6 +2,10 @@ package com.neomechanical.neomoderation.commands.subcommands;
 
 import com.neomechanical.neomoderation.NeoModerationPlugin;
 import com.neomechanical.neomoderation.Permissions;
+import com.neomechanical.neomoderation.config.BukkitConfigView;
+import com.neomechanical.neomoderation.config.OfflineModerationSettings;
+import com.neomechanical.neomoderation.moderation.BundledWordPacks;
+import com.neomechanical.neomoderation.moderation.OfflineModerationEngine;
 import com.neomechanical.neomoderation.testing.TestPlugin;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -14,6 +18,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -84,7 +89,10 @@ class ImportCmdTest {
         assertEquals(List.of("Heck", "mine", "Darn", "frickin", "shoot"), after);
         assertEquals(after, config.getStringList("moderation.offline.bannedWords"));
         assertEquals(List.of("hello", "assist", "class"), config.getStringList("moderation.offline.allowedWords"));
-        assertTrue(TestPlugin.lines(console).get(1).contains("already here"));
+        List<String> lines = TestPlugin.lines(console);
+        assertEquals("[NeoMod] New exceptions, which always pass: assist, class", lines.get(1), "said again once added");
+        assertTrue(lines.get(2).contains("already here"), lines.get(2));
+        assertEquals(3, lines.size());
     }
 
     @Test
@@ -185,6 +193,87 @@ class ImportCmdTest {
         assertEquals(List.of("hello", "assist"), config.getStringList("moderation.offline.allowedWords"),
                 "zork is banned by this import and heck already was: neither becomes an exception");
         assertEquals(List.of("Heck", "mine", "zork"), config.getStringList("moderation.offline.bannedWords"));
+    }
+
+    @Test
+    void anExceptionTheFilterWouldFlagIsLeftOutHoweverItIsSpelled() throws Exception {
+        // "Heck" is banned here. Each of these, as an exception, would let it through.
+        Path folder = Files.createDirectories(temp.resolve("Other"));
+        StringBuilder harmless = new StringBuilder();
+        for (int i = 1; i <= 45; i++) {
+            harmless.append("ok").append(i < 10 ? "0" : "").append(i).append('\n');
+        }
+        Files.writeString(folder.resolve("whitelist.txt"),
+                harmless + "heck.\n-heck-\n\uff48\uff45\uff43\uff4b\nyou heck\nh3ck\nassist\n");
+        YamlConfiguration config = existing();
+        CommandSender console = mock(CommandSender.class);
+        NeoModerationPlugin plugin = pluginIn(temp, config);
+
+        new ImportCmd(plugin).execute(console, "nmod", new String[]{"import", "Other"});
+        new ImportCmd(plugin).execute(console, "nmod", new String[]{"import", "Other", "confirm"});
+
+        List<String> lines = TestPlugin.lines(console);
+        assertTrue(lines.get(0).contains("new exceptions 46"), lines.get(0));
+        assertTrue(lines.get(0).contains("skipped 5"), lines.get(0));
+        // Every exception that will be added is listed, over as many lines as it takes: none hides behind "(+N)".
+        assertTrue(lines.get(1).startsWith("[NeoMod] New exceptions, which always pass: ok01, ok02"), lines.get(1));
+        assertTrue(lines.get(2).endsWith("ok45, assist"), lines.get(2));
+        assertEquals("[NeoMod] Left out, each would let a banned word through: heck., -heck-, \uff48\uff45\uff43\uff4b, you heck, h3ck",
+                lines.get(3));
+        List<String> allowed = config.getStringList("moderation.offline.allowedWords");
+        assertEquals(47, allowed.size());
+        assertTrue(allowed.stream().noneMatch(word -> word.toLowerCase(Locale.ROOT).contains("heck")
+                || word.contains("h3ck") || word.contains("\uff48")), allowed.toString());
+        assertTrue(OfflineModerationEngine.evaluate("what the heck", OfflineModerationSettings.from(
+                new BukkitConfigView(config))).flagged());
+        // Said again once added, so a confirm with no dry run before it still shows each one.
+        assertTrue(lines.get(4).contains("added exceptions 46"), lines.get(4));
+        assertTrue(lines.get(5).startsWith("[NeoMod] New exceptions, which always pass: ok01"), lines.get(5));
+    }
+
+    @Test
+    void aWordOfABundledLanguagePackIsNeverBroughtInAsAnException() throws Exception {
+        Path folder = Files.createDirectories(temp.resolve("Other"));
+        String packWord = BundledWordPacks.wordsOf(List.of("es")).get(0);
+        Files.writeString(folder.resolve("whitelist.txt"), packWord + "\nassist\n");
+        YamlConfiguration config = existing();
+        config.set("moderation.offline.languagePacks", List.of("es"));
+        CommandSender console = mock(CommandSender.class);
+        NeoModerationPlugin plugin = pluginIn(temp, config);
+
+        new ImportCmd(plugin).execute(console, "nmod", new String[]{"import", "Other"});
+        new ImportCmd(plugin).execute(console, "nmod", new String[]{"import", "Other", "confirm"});
+
+        List<String> lines = TestPlugin.lines(console);
+        assertEquals("[NeoMod] Left out, each would let a banned word through: " + packWord, lines.get(2));
+        assertEquals(List.of("hello", "assist"), config.getStringList("moderation.offline.allowedWords"));
+        assertTrue(lines.get(3).contains("added exceptions 1"), lines.get(3));
+    }
+
+    @Test
+    void aLongListOfExceptionsComesInTwoHundredAtATimeEachOneShown() throws Exception {
+        Path folder = Files.createDirectories(temp.resolve("Other"));
+        StringBuilder many = new StringBuilder();
+        for (int i = 0; i < 250; i++) {
+            many.append("okay").append(100 + i).append('\n');
+        }
+        Files.writeString(folder.resolve("whitelist.txt"), many.toString());
+        YamlConfiguration config = existing();
+        CommandSender console = mock(CommandSender.class);
+        NeoModerationPlugin plugin = pluginIn(temp, config);
+
+        new ImportCmd(plugin).execute(console, "nmod", new String[]{"import", "Other"});
+
+        List<String> lines = TestPlugin.lines(console);
+        assertTrue(lines.get(0).contains("new exceptions 200"), lines.get(0));
+        assertEquals(7, lines.size(), "the counts, five lines of forty exceptions, and what waits");
+        assertTrue(lines.get(5).endsWith("okay299"), lines.get(5));
+        assertEquals("[NeoMod] 50 more exceptions wait. Confirm, then run /nmod import Other again.", lines.get(6));
+
+        new ImportCmd(plugin).execute(console, "nmod", new String[]{"import", "Other", "confirm"});
+        assertEquals(201, config.getStringList("moderation.offline.allowedWords").size());
+        new ImportCmd(plugin).execute(console, "nmod", new String[]{"import", "Other", "confirm"});
+        assertEquals(251, config.getStringList("moderation.offline.allowedWords").size(), "the second run takes the rest");
     }
 
     @Test

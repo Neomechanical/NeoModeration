@@ -478,6 +478,8 @@ import:
   preview: "{prefix} {#text}{plugin}{#muted} : nouveaux mots interdits {#text}{banned}{#muted}, nouvelles exceptions {#text}{allowed}{#muted}, déjà présents {kept}, ignorés {skipped}. Rien ne change avant {#brand}/{label} import {plugin} confirm{#muted}."
   preview-words: "{prefix} {#muted}Nouveaux mots interdits : {#text}{sample}"
   preview-exceptions: "{prefix} {#review}Nouvelles exceptions, qui passent toujours : {#text}{sample}"
+  preview-left-out: "{prefix} {#muted}Écartées, chacune laisserait passer un mot interdit : {#text}{sample}"
+  preview-more: "{prefix} {#muted}{#text}{count}{#muted} autres exceptions attendent. Confirmez, puis relancez {#brand}/{label} import {plugin}{#muted}."
   done: "{prefix} {#safe}{#text}{plugin}{#safe} : mots interdits ajoutés {#text}{banned}{#safe}, exceptions ajoutées {#text}{allowed}{#safe}, conservés {kept}, ignorés {skipped}. Rien n'a été activé."
   nothing-new: "{prefix} {#muted}Tout ce qui vient de {#text}{plugin}{#muted} est déjà là."
 

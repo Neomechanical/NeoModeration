@@ -39,7 +39,10 @@ final class EntryCleaner {
         return InputLimits.isRuleValueLengthValid(word) ? word : null;
     }
 
-    /** At least one run of letters or digits, and none of a single character. */
+    /**
+     * At least one run of letters or digits, and none of a single character. An accent or vowel sign belongs to the
+     * letter before it: it neither ends the run nor adds to its length.
+     */
     private static boolean everyRunIsAWord(String word) {
         int runs = 0;
         int length = 0;
@@ -47,7 +50,7 @@ final class EntryCleaner {
             int c = i < word.length() ? word.codePointAt(i) : ' ';
             if (Character.isLetterOrDigit(c)) {
                 length++;
-            } else {
+            } else if (length == 0 || !isMark(c)) {
                 if (length == 1) {
                     return false;
                 }
@@ -57,5 +60,10 @@ final class EntryCleaner {
             i += i < word.length() ? Character.charCount(c) : 1;
         }
         return runs > 0;
+    }
+
+    private static boolean isMark(int c) {
+        int type = Character.getType(c);
+        return type == Character.NON_SPACING_MARK || type == Character.COMBINING_SPACING_MARK;
     }
 }
