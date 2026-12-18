@@ -61,6 +61,7 @@ help:
     word: "/nmod word"
     url: "/nmod url"
     allow: "/nmod allow"
+    import: "/nmod import <plugin>"
     action: "/nmod action"
     surface: "/nmod surface"
     discord: "/nmod discord"
@@ -87,6 +88,7 @@ help:
     word: "mots interdits"
     url: "liens bloqués"
     allow: "exceptions toujours prioritaires"
+    import: "reprendre les listes de mots d'un autre filtre"
     action: "ce qui se passe après un blocage"
     surface: "panneaux, livres, noms d'objets et commandes"
     discord: "envoyer les alertes dans un salon Discord"
@@ -465,6 +467,21 @@ surface:
 
 allow:
   usage: "{prefix} {#muted}Utilisez {#brand}/{label} allow <word|url> <add|remove|list> [valeur]{#muted}."
+
+import:
+  usage: "{prefix} {#muted}Utilisez {#brand}/{label} import <plugin> [confirm]{#muted}. Sans confirm, il ne fait que compter."
+  no-folder: "{prefix} {#risk}Aucun dossier nommé {#text}{plugin}{#risk} dans plugins."
+  unreadable: "{prefix} {#risk}Impossible de lire {#text}{file}{#risk}."
+  too-large: "{prefix} {#risk}{#text}{file}{#risk} est trop volumineux pour être lu."
+  not-yaml: "{prefix} {#risk}{#text}{file}{#risk} n'est pas du YAML valide."
+  none-found: "{prefix} {#muted}Aucune liste de mots trouvée dans {#text}{plugin}{#muted}."
+  preview: "{prefix} {#text}{plugin}{#muted} : nouveaux mots interdits {#text}{banned}{#muted}, nouvelles exceptions {#text}{allowed}{#muted}, déjà présents {kept}, ignorés {skipped}. Rien ne change avant {#brand}/{label} import {plugin} confirm{#muted}."
+  preview-words: "{prefix} {#muted}Nouveaux mots interdits : {#text}{sample}"
+  preview-exceptions: "{prefix} {#review}Nouvelles exceptions, qui passent toujours : {#text}{sample}"
+  preview-left-out: "{prefix} {#muted}Écartées, chacune laisserait passer un mot interdit : {#text}{sample}"
+  preview-more: "{prefix} {#muted}{#text}{count}{#muted} autres exceptions attendent. Confirmez, puis relancez {#brand}/{label} import {plugin}{#muted}."
+  done: "{prefix} {#safe}{#text}{plugin}{#safe} : mots interdits ajoutés {#text}{banned}{#safe}, exceptions ajoutées {#text}{allowed}{#safe}, conservés {kept}, ignorés {skipped}. Rien n'a été activé."
+  nothing-new: "{prefix} {#muted}Tout ce qui vient de {#text}{plugin}{#muted} est déjà là."
 
 mode:
   usage: "{prefix} {#muted}Utilisez {#brand}/{label} mode <monitor|enforce>{#muted}."

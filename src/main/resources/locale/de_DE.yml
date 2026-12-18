@@ -61,6 +61,7 @@ help:
     word: "/nmod word"
     url: "/nmod url"
     allow: "/nmod allow"
+    import: "/nmod import <plugin>"
     action: "/nmod action"
     surface: "/nmod surface"
     discord: "/nmod discord"
@@ -87,6 +88,7 @@ help:
     word: "verbotene Wörter"
     url: "gesperrte Links"
     allow: "Ausnahmen, die immer gelten"
+    import: "Wortlisten eines anderen Filters übernehmen"
     action: "was nach einer Blockierung passiert"
     surface: "Schilder, Bücher, Item-Namen und Befehle"
     discord: "Hinweise in einen Discord-Kanal senden"
@@ -465,6 +467,21 @@ surface:
 
 allow:
   usage: "{prefix} {#muted}Nutze {#brand}/{label} allow <word|url> <add|remove|list> [Wert]{#muted}."
+
+import:
+  usage: "{prefix} {#muted}Nutze {#brand}/{label} import <Plugin> [confirm]{#muted}. Ohne confirm wird nur gezählt."
+  no-folder: "{prefix} {#risk}Kein Ordner namens {#text}{plugin}{#risk} in plugins."
+  unreadable: "{prefix} {#risk}{#text}{file}{#risk} konnte nicht gelesen werden."
+  too-large: "{prefix} {#risk}{#text}{file}{#risk} ist zu groß zum Lesen."
+  not-yaml: "{prefix} {#risk}{#text}{file}{#risk} ist kein gültiges YAML."
+  none-found: "{prefix} {#muted}In {#text}{plugin}{#muted} wurden keine Wortlisten gefunden."
+  preview: "{prefix} {#text}{plugin}{#muted}: neue verbotene Wörter {#text}{banned}{#muted}, neue Ausnahmen {#text}{allowed}{#muted}, schon vorhanden {kept}, übersprungen {skipped}. Nichts ändert sich vor {#brand}/{label} import {plugin} confirm{#muted}."
+  preview-words: "{prefix} {#muted}Neue verbotene Wörter: {#text}{sample}"
+  preview-exceptions: "{prefix} {#review}Neue Ausnahmen, die immer durchgehen: {#text}{sample}"
+  preview-left-out: "{prefix} {#muted}Ausgelassen, jede ließe ein gesperrtes Wort durch: {#text}{sample}"
+  preview-more: "{prefix} {#muted}{#text}{count}{#muted} weitere Ausnahmen warten. Bestätige, dann führe {#brand}/{label} import {plugin}{#muted} erneut aus."
+  done: "{prefix} {#safe}{#text}{plugin}{#safe}: verbotene Wörter hinzugefügt {#text}{banned}{#safe}, Ausnahmen hinzugefügt {#text}{allowed}{#safe}, behalten {kept}, übersprungen {skipped}. Nichts wurde eingeschaltet."
+  nothing-new: "{prefix} {#muted}Alles aus {#text}{plugin}{#muted} ist schon vorhanden."
 
 mode:
   usage: "{prefix} {#muted}Nutze {#brand}/{label} mode <monitor|enforce>{#muted}."

@@ -39,6 +39,7 @@ public final class NeoModerationCommand implements CommandExecutor, TabCompleter
         registerCommand(new ModeCmd(plugin));
         registerCommand(new CloudModeCmd(plugin));
         registerCommand(new AllowCmd(plugin));
+        registerCommand(new ImportCmd(plugin));
         registerCommand(new TestCmd(plugin));
         registerCommand(new DoctorCmd(plugin));
         registerCommand(new PresetCmd(plugin));
@@ -86,8 +87,9 @@ public final class NeoModerationCommand implements CommandExecutor, TabCompleter
         }
 
         if (!sender.hasPermission(subCommand.getPermission())) {
-            // Only moderators get here: the command they tried is one of the admins'.
-            if (sender.hasPermission(Permissions.ADMIN)) {
+            // A moderator who tried one of the admins' commands is told so. Someone who holds only the import
+            // permission is not a moderator: "only admins" would be false for a moderators' command.
+            if (sender.hasPermission(Permissions.ADMIN) || !sender.hasPermission(Permissions.MODERATE)) {
                 plugin.messages().send(sender, "error.no-permission");
             } else {
                 plugin.messages().send(sender, "error.admin-only", Map.of("command", subCommandName, "label", label));
@@ -127,6 +129,8 @@ public final class NeoModerationCommand implements CommandExecutor, TabCompleter
 
     /** Admins and moderators may use /nmod; each subcommand then checks its own permission. */
     private static boolean mayUse(CommandSender sender) {
-        return sender.hasPermission(Permissions.ADMIN) || sender.hasPermission(Permissions.MODERATE);
+        // The import has a permission of its own, so someone who holds only that one still reaches it.
+        return sender.hasPermission(Permissions.ADMIN) || sender.hasPermission(Permissions.MODERATE)
+                || sender.hasPermission(Permissions.IMPORT);
     }
 }
