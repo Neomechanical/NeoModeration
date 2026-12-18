@@ -150,6 +150,22 @@ class RaidControlsTest {
     }
 
     @Test
+    void anAllowedLinkTypedWithCapitalsIsStillAllowed() {
+        long joined = NOW - 60_000;
+
+        assertFalse(raid.check(id, "join myserver.net", ON, List.of("MyServer.net"), joined, NOW).blocked());
+    }
+
+    @Test
+    void aSweepWithAnEarlierClockKeepsAWaitThatJustBegan() {
+        raid.setSlowSeconds(60);
+        raid.check(id, "one", ON, List.of(), LONG_AGO, NOW + 1);
+        raid.forget(UUID.randomUUID(), NOW);
+
+        assertEquals(RaidControls.Kind.SLOW, raid.check(id, "two", ON, List.of(), LONG_AGO, NOW + 2_000).kind());
+    }
+
+    @Test
     void aSecondLockIsNotAChangeAndClearEndsBoth() {
         assertTrue(raid.lock());
         assertFalse(raid.lock());

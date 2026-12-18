@@ -123,7 +123,9 @@ public final class RaidControls {
         lastChat.computeIfPresent(player, (id, last) -> slow > 0 && waiting(last, now, slow) ? last : null);
         if (slow > 0 && !waiting(lastSweep, now, slow)) {
             lastSweep = now;
-            lastChat.values().removeIf(last -> !waiting(last, now, slow));
+            // Only a wait that has run out: a message written after this thread read its clock is from the
+            // future here and must stay, or the sweep would let that player speak again at once.
+            lastChat.values().removeIf(last -> last <= now && now - last >= slow * 1000L);
         }
     }
 
@@ -138,8 +140,13 @@ public final class RaidControls {
     }
 
     private static boolean postsLink(String message, List<String> allowedUrls) {
-        return message != null && MinecraftThreatDetector.matchesUrlOrIp(
-                ServerAdDetector.mask(message.toLowerCase(Locale.ROOT), allowedUrls));
+        if (message == null) {
+            return false;
+        }
+        // An allowed address is kept as the admin typed it ("MyServer.net"), so both sides are compared in lower case.
+        List<String> allowed = allowedUrls == null ? List.of()
+                : allowedUrls.stream().map(url -> url.toLowerCase(Locale.ROOT)).toList();
+        return MinecraftThreatDetector.matchesUrlOrIp(ServerAdDetector.mask(message.toLowerCase(Locale.ROOT), allowed));
     }
 
     private static int remaining(long millis) {
