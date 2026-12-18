@@ -106,6 +106,10 @@ Aliases: `/neomod`, `/nmod`, `/neomoderation`.
 
 Messages ship in English (`en_US`), Spanish (`es_ES`), French (`fr_FR`), German (`de_DE`), Portuguese (`pt_BR`) and Turkish (`tr_TR`). `locale` in `config.yml` sets the console's language, and with `perPlayerLanguage: true` (the default) each player reads messages in their own game language. Edit any text in `plugins/NeoModeration/locale/`; updates replace only the texts you never edited.
 
+## Join notice and feedback line
+
+`joinNotice` in `config.yml` sends a notice of your own in chat when a player joins. It is off by default; set `enabled: true` and `text`, and choose `everyJoin: true` or a repeat of `intervalDays` days (30 by default). With a repeat in days, each player's UUID and the time they last saw it are kept until it is due again; with `everyJoin` nothing is kept. `opsFeedbackAsk: false` turns off the four lines (one sentence and three links: follow, star, review) shown once per install, at least 7 days after it was installed, to someone with the `neomoderation.admin` permission.
+
 ## Compatibility
 
 Supports Spigot, Paper and Purpur on Minecraft 1.18.2 through the current

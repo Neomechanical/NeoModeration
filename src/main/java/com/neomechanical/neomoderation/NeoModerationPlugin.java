@@ -7,6 +7,7 @@ import com.neomechanical.neomoderation.config.ModerationApiSettings;
 import com.neomechanical.neomoderation.config.ModerationMode;
 import com.neomechanical.neomoderation.config.ModerationSettings;
 import com.neomechanical.neomoderation.listener.AdminJoinListener;
+import com.neomechanical.neomoderation.listener.JoinNoticeListener;
 import com.neomechanical.neomoderation.listener.ChatModerationListener;
 import com.neomechanical.neomoderation.listener.MapArtListener;
 import com.neomechanical.neomoderation.listener.PaperAsyncChatBridge;
@@ -61,6 +62,8 @@ public final class NeoModerationPlugin extends JavaPlugin {
     /** Held while config.yml is read and changed, so two commands never edit it at once. */
     private final Object configLock = new Object();
     private volatile ModerationSettings settings;
+    /** Null until the listeners are registered. */
+    private volatile JoinNoticeListener joinNotices;
     private volatile MessageService messages;
     private PlayerMuteService muteService;
     private MonitorStats monitorStats;
@@ -133,6 +136,9 @@ public final class NeoModerationPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new MapArtListener(this), this);
         getServer().getPluginManager().registerEvents(new SurfaceModerationListener(this, detectionHandler), this);
         getServer().getPluginManager().registerEvents(new AdminJoinListener(this), this);
+        joinNotices = new JoinNoticeListener(this);
+        joinNotices.settingsLoaded();
+        getServer().getPluginManager().registerEvents(joinNotices, this);
         PluginCommand command = getCommand("neomod");
         if (command != null) {
             NeoModerationCommand executor = new NeoModerationCommand(this);
@@ -219,6 +225,9 @@ public final class NeoModerationPlugin extends JavaPlugin {
                 cloud.settingsLoaded(cloudBefore, settings.api(), resetCloud);
             }
             applyCaseRetention(false);
+            if (joinNotices != null) {
+                joinNotices.settingsLoaded();
+            }
         }
     }
 
