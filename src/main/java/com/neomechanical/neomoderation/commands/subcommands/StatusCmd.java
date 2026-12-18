@@ -98,6 +98,7 @@ public class StatusCmd implements SubCommand {
                         ? "status.value.alerts-preview" : "status.value.alerts-hidden")));
         messages.send(sender, "status.discord", Map.of("value",
                 onOff(messages, sender, DiscordAlerts.isWebhookUrl(settings.alerts().discordWebhookUrl()))));
+        RaidView.sendStatus(plugin, sender);
         if (settings.api().apiKey().isBlank()) {
             // Only admins can start a trial, so only they are pointed at it.
             messages.send(sender, sender.hasPermission(Permissions.ADMIN)

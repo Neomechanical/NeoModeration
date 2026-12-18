@@ -319,7 +319,8 @@ final class ServerAdDetector {
         return labels[labels.length - (countrySecondLevel ? 3 : 2)];
     }
 
-    private static String mask(String text, List<String> allowedUrls) {
+    /** {@code text} (lower case) with every allowed address taken out. */
+    static String mask(String text, List<String> allowedUrls) {
         String masked = text;
         for (String allowed : allowedUrls == null ? List.<String>of() : allowedUrls) {
             if (!allowed.isEmpty()) {

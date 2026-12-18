@@ -24,9 +24,13 @@ public record ModerationSettings(
         boolean chatCensorLocal,
         boolean tellPlayers,
         JoinNoticeSettings joinNotice,
-        boolean opsFeedbackAsk
+        boolean opsFeedbackAsk,
+        RaidSettings raid
 ) {
-    /** Without the join notice and the feedback line: the notice off, the line on, as an install that sets neither. */
+    /**
+     * Without the join notice, the feedback line and the raid tools: the notice off, the line on and the raid tools
+     * off, as an install that sets none of them.
+     */
     public ModerationSettings(boolean enabled, ModerationMode mode, ModerationMode cloudMode, ModerationApiSettings api,
                               OfflineModerationSettings offline, ModerationCategorySettings categories,
                               MapArtSettings mapArt, List<ModerationAction> actions, boolean scanAsyncChat,
@@ -34,7 +38,7 @@ public record ModerationSettings(
                               SurfaceSettings surfaces, CaseSettings cases, boolean chatCensorLocal,
                               boolean tellPlayers) {
         this(enabled, mode, cloudMode, api, offline, categories, mapArt, actions, scanAsyncChat, failOpen, alerts, spam,
-                strikes, surfaces, cases, chatCensorLocal, tellPlayers, JoinNoticeSettings.OFF, true);
+                strikes, surfaces, cases, chatCensorLocal, tellPlayers, JoinNoticeSettings.OFF, true, RaidSettings.OFF);
     }
 
     public record AlertSettings(boolean enabled, boolean includeMessage, String discordWebhookUrl) {
@@ -76,7 +80,8 @@ public record ModerationSettings(
                 config.getBoolean("moderation.chat.censorLocalDetections", false),
                 config.getBoolean("moderation.tellPlayers", true),
                 JoinNoticeSettings.from(config),
-                config.getBoolean("opsFeedbackAsk", true)
+                config.getBoolean("opsFeedbackAsk", true),
+                RaidSettings.from(config)
         );
     }
 

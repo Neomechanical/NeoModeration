@@ -68,6 +68,8 @@ help:
     cases: "/nmod cases"
     mute: "/nmod mute <player>"
     unmute: "/nmod unmute <player>"
+    lock: "/nmod lock"
+    slow: "/nmod slow <seconds>"
     usage: "/nmod usage"
     privacy: "/nmod privacy"
     key: "/nmod key"
@@ -92,6 +94,8 @@ help:
     cases: "what was caught, and by whom"
     mute: "stop a player chatting for a while"
     unmute: "let a muted player chat again"
+    lock: "stop chat for everyone but staff"
+    slow: "one message per player every few seconds"
     usage: "cloud credits and limits"
     privacy: "what data goes where"
     key: "replace or remove the cloud key"
@@ -210,6 +214,7 @@ status:
   actions: "{#muted}After a block: {#text}{value}"
   alerts: "{#muted}Staff alerts: {#text}{value}"
   discord: "{#muted}Discord alerts: {#text}{value}"
+  raid: "{#muted}Raid tools: {#text}{value}"
   cloud: "{#muted}Cloud: {#text}{value}"
   cloud-no-key: "{#muted}Cloud: {#text}no key{#muted}. Run {#brand}/nmod trial{#muted} for free cloud checks."
   cloud-no-key-staff: "{#muted}Cloud: {#text}no key{#muted}."
@@ -237,6 +242,9 @@ status:
   cloud-busy: "{#muted}Messages the cloud had no time to check since startup (chat was busy): {#text}{count}"
   cloud-player-share: "{#muted}Messages checked by local rules only since startup, because their player had used a quarter of today's free checks: {#text}{count}"
   value:
+    raid-on: "chat {lock}, slow mode {slow}, new-player chat wait {chat}, link wait {link}"
+    raid-locked: "locked"
+    raid-open: "open"
     alerts-preview: "on, with the message"
     alerts-hidden: "on, message hidden"
     server-ads-on: "blocked"
@@ -329,6 +337,28 @@ mute:
   unmuted: "{prefix} {#safe}{#text}{player}{#safe} can chat again."
   not-muted: "{prefix} {#muted}{#text}{player}{#muted} is not muted."
   told-unmuted: "{prefix} {#safe}You can chat again."
+
+raid:
+  disabled: "{prefix} {#muted}Raid tools are off. Set {#brand}moderation.raid.enabled{#muted} to true in config.yml, then run {#brand}/{label} reload{#muted}. That also makes new players wait {#text}{chat}{#muted} to chat and {#text}{link}{#muted} to post a link; set either to 0 to skip it."
+  lock:
+    usage: "{prefix} {#muted}Use {#brand}/{label} lock{#muted}, {#brand}/{label} lock on{#muted} or {#brand}/{label} lock off{#muted}."
+    "on": "{prefix} {#risk}Chat is locked. {#muted}Only staff can speak. Run {#brand}/{label} lock off{#muted} to open it."
+    "off": "{prefix} {#safe}Chat is open again."
+    already: "{prefix} {#muted}Chat is already locked. {#brand}/{label} lock off{#muted} opens it."
+  slow:
+    usage: "{prefix} {#muted}Use {#brand}/{label} slow <time>{#muted}, such as 5 or 1m (up to {max}), or {#brand}/{label} slow off{#muted}."
+    "on": "{prefix} {#review}Slow mode: {#text}{duration}{#review} between messages."
+    "off": "{prefix} {#safe}Slow mode is off."
+  mute:
+    usage: "{prefix} {#muted}Use {#brand}/{label} cases mute <id> <id> [duration]{#muted}, up to {max} cases, for example 10m."
+    none: "{prefix} {#muted}Those cases name no player to mute."
+    done: "{prefix} {#safe}Muted {#text}{count}{#safe} for {#text}{duration}{#safe}: {#text}{players}{#safe}."
+    unknown: "{prefix} {#risk}No such case: {#text}{ids}{#risk}."
+  blocked:
+    locked: "{prefix} {#muted}Chat is locked right now. Staff only."
+    slow: "{prefix} {#muted}Slow mode is on. Wait {#text}{duration}{#muted}."
+    newcomer_chat: "{prefix} {#muted}New players can chat in {#text}{duration}{#muted}."
+    newcomer_link: "{prefix} {#muted}New players can post links in {#text}{duration}{#muted}."
 
 notice:
   chat: "{prefix} {#muted}Your message wasn't sent. {why}"

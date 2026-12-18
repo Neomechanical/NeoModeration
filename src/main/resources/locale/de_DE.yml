@@ -69,6 +69,8 @@ help:
     cases: "/nmod cases"
     mute: "/nmod mute <Spieler>"
     unmute: "/nmod unmute <Spieler>"
+    lock: "/nmod lock"
+    slow: "/nmod slow <Sekunden>"
     usage: "/nmod usage"
     privacy: "/nmod privacy"
     key: "/nmod key"
@@ -93,6 +95,8 @@ help:
     cases: "was erkannt wurde und bei wem"
     mute: "einen Spieler eine Weile stummschalten"
     unmute: "einen Spieler wieder schreiben lassen"
+    lock: "Chat für alle außer dem Team sperren"
+    slow: "eine Nachricht pro Spieler alle paar Sekunden"
     usage: "Cloud-Guthaben und Limits"
     privacy: "welche Daten wohin gehen"
     key: "den Cloud-Schlüssel ersetzen oder entfernen"
@@ -211,6 +215,7 @@ status:
   actions: "{#muted}Nach einer Blockierung: {#text}{value}"
   alerts: "{#muted}Hinweise ans Team: {#text}{value}"
   discord: "{#muted}Discord-Hinweise: {#text}{value}"
+  raid: "{#muted}Raid-Werkzeuge: {#text}{value}"
   cloud: "{#muted}Cloud: {#text}{value}"
   cloud-no-key: "{#muted}Cloud: {#text}kein Schlüssel{#muted}. Führe {#brand}/nmod trial{#muted} für kostenlose Cloud-Prüfungen aus."
   cloud-no-key-staff: "{#muted}Cloud: {#text}kein Schlüssel{#muted}."
@@ -238,6 +243,9 @@ status:
   cloud-busy: "{#muted}Nachrichten, die die Cloud seit dem Start nicht rechtzeitig prüfen konnte (der Chat war zu schnell): {#text}{count}"
   cloud-player-share: "{#muted}Nachrichten, die seit dem Start nur von den lokalen Regeln geprüft wurden, weil ihr Spieler ein Viertel der heutigen kostenlosen Prüfungen genutzt hatte: {#text}{count}"
   value:
+    raid-on: "Chat {lock}, langsamer Chat {slow}, Wartezeit neuer Spieler: Schreiben {chat}, Links {link}"
+    raid-locked: "gesperrt"
+    raid-open: "offen"
     alerts-preview: "an, mit der Nachricht"
     alerts-hidden: "an, Nachricht verborgen"
     server-ads-on: "blockiert"
@@ -330,6 +338,28 @@ mute:
   unmuted: "{prefix} {#safe}{#text}{player}{#safe} kann wieder schreiben."
   not-muted: "{prefix} {#muted}{#text}{player}{#muted} ist nicht stummgeschaltet."
   told-unmuted: "{prefix} {#safe}Du kannst wieder schreiben."
+
+raid:
+  disabled: "{prefix} {#muted}Die Raid-Werkzeuge sind aus. Setze {#brand}moderation.raid.enabled{#muted} in der config.yml auf true und führe {#brand}/{label} reload{#muted} aus. Damit warten neue Spieler {#text}{chat}{#muted} bis zum Schreiben und {#text}{link}{#muted} bis zum Senden von Links; setze einen Wert auf 0, um ihn abzuschalten."
+  lock:
+    usage: "{prefix} {#muted}Nutze {#brand}/{label} lock{#muted}, {#brand}/{label} lock on{#muted} oder {#brand}/{label} lock off{#muted}."
+    "on": "{prefix} {#risk}Der Chat ist gesperrt. {#muted}Nur das Team kann schreiben. {#brand}/{label} lock off{#muted} öffnet ihn."
+    "off": "{prefix} {#safe}Der Chat ist wieder offen."
+    already: "{prefix} {#muted}Der Chat ist bereits gesperrt. {#brand}/{label} lock off{#muted} öffnet ihn."
+  slow:
+    usage: "{prefix} {#muted}Nutze {#brand}/{label} slow <Zeit>{#muted}, zum Beispiel 5 oder 1m (bis zu {max}), oder {#brand}/{label} slow off{#muted}."
+    "on": "{prefix} {#review}Langsamer Chat: {#text}{duration}{#review} zwischen Nachrichten."
+    "off": "{prefix} {#safe}Der langsame Chat ist aus."
+  mute:
+    usage: "{prefix} {#muted}Nutze {#brand}/{label} cases mute <ID> <ID> [Dauer]{#muted}, bis zu {max} Fälle, zum Beispiel 10m."
+    none: "{prefix} {#muted}Diese Fälle nennen keinen Spieler zum Stummschalten."
+    done: "{prefix} {#safe}{#text}{count}{#safe} stummgeschaltet für {#text}{duration}{#safe}: {#text}{players}{#safe}."
+    unknown: "{prefix} {#risk}Diesen Fall gibt es nicht: {#text}{ids}{#risk}."
+  blocked:
+    locked: "{prefix} {#muted}Der Chat ist gerade gesperrt. Nur für das Team."
+    slow: "{prefix} {#muted}Langsamer Chat ist an. Warte {#text}{duration}{#muted}."
+    newcomer_chat: "{prefix} {#muted}Neue Spieler können in {#text}{duration}{#muted} schreiben."
+    newcomer_link: "{prefix} {#muted}Neue Spieler können in {#text}{duration}{#muted} Links senden."
 
 notice:
   chat: "{prefix} {#muted}Deine Nachricht wurde nicht gesendet. {why}"
