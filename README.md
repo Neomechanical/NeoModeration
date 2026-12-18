@@ -53,7 +53,8 @@ Free cloud checks run on your own chat, and their decisions only alert staff unt
 - `/nmod allow word|url add <value>` fixes a false positive at once. Allowed phrases and links always win.
 - `/nmod preset family|community|minimal` sets how strict the cloud is without touching local rules or actions. Each category also takes its own threshold (0.05 to 0.99) in `config.yml`.
 - `/nmod doctor` lists every setting that needs attention.
-- Moderators with `neomoderation.moderate` get help, status, test, privacy, cases, mute and unmute; settings and the cloud key stay with `neomoderation.admin`.
+- Raid tools are off until you set `moderation.raid.enabled: true`. Then `/nmod lock` stops chat for everyone but staff until `/nmod lock off`, `/nmod slow <time>` lets each player chat once per that long, `/nmod cases mute <id> <id> ...` mutes the players behind those cases, and new players wait before they can chat (`newcomerChatDelaySeconds`, 30) and post a link (`newcomerLinkDelaySeconds`, 300); set either wait to 0 to skip it. `/nmod status` and a line to staff on join say when a lock or slow mode is on. Both end at restart.
+- Moderators with `neomoderation.moderate` get help, status, test, privacy, cases, mute, unmute, lock and slow; settings and the cloud key stay with `neomoderation.admin`.
 
 ## What happens on a detection
 
@@ -87,6 +88,9 @@ Mute durations: `30s`, `5m`, `1h`, `1d` (or bare seconds), up to 30 days. Kick a
 | `/nmod doctor` | Find setup problems |
 | `/nmod cases [player\|id\|page <n>]` | Browse, resolve and dismiss detections |
 | `/nmod mute <player> [duration]` / `/nmod unmute <player>` | Mute or unmute a player by hand |
+| `/nmod lock [off]` | Stop chat for everyone but staff, or open it again (raid tools) |
+| `/nmod slow <time\|off>` | One message per player per that long, such as `5` or `1m` (raid tools) |
+| `/nmod cases mute <id> <id> ... [duration]` | Mute the players behind those cases (raid tools) |
 | `/nmod discord <webhook URL\|test\|off>` | Send alerts to a Discord channel |
 | `/nmod preset <family\|community\|minimal>` | Set how strict the cloud is |
 | `/nmod word add\|remove\|list [value]` | Manage banned words |
@@ -157,7 +161,7 @@ moderation:
 ## Permissions
 
 - `neomoderation.admin`: every `/nmod` command (ops by default); includes `neomoderation.moderate`
-- `neomoderation.moderate`: `/nmod help`, `status`, `test`, `privacy`, `cases`, `mute` and `unmute` (ops by default)
+- `neomoderation.moderate`: `/nmod help`, `status`, `test`, `privacy`, `cases`, `mute`, `unmute`, `lock` and `slow` (ops by default); speaks through a chat lock and slow mode
 - `neomoderation.notify`: receive in-game detection alerts (ops by default)
 - `neomoderation.bypass`: skip checks
 

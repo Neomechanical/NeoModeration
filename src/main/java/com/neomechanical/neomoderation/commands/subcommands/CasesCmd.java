@@ -8,7 +8,6 @@ import com.neomechanical.neomoderation.messages.MessageService;
 import com.neomechanical.neomoderation.moderation.CaseLog;
 import com.neomechanical.neomoderation.commands.DurationParser;
 import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -113,7 +112,7 @@ public class CasesCmd implements SubCommand {
     private void muteFromCases(CommandSender sender, String label, String[] args) {
         MessageService messages = plugin.messages();
         if (!plugin.settings().raid().enabled()) {
-            messages.send(sender, "raid.disabled", Map.of("label", label));
+            RaidView.sendDisabled(plugin, sender, label);
             return;
         }
         int seconds = MuteCmd.DEFAULT_SECONDS;
@@ -148,16 +147,21 @@ public class CasesCmd implements SubCommand {
         int duration = seconds;
         plugin.runAsync(() -> {
             Map<UUID, String> targets = new LinkedHashMap<>();
+            List<String> unknown = new ArrayList<>();
             for (Long id : ids) {
-                plugin.caseLog().byId(id).ifPresent(row -> {
+                plugin.caseLog().byId(id).ifPresentOrElse(row -> {
                     try {
                         targets.putIfAbsent(UUID.fromString(row.uuid()), row.player());
                     } catch (IllegalArgumentException | NullPointerException noPlayer) {
                         // A case with no player behind it mutes nobody.
                     }
-                });
+                }, () -> unknown.add("#" + id));
             }
             plugin.runSync(() -> {
+                if (!unknown.isEmpty()) {
+                    // A mistyped id is said, never skipped in silence: the moderator thinks that player is muted.
+                    messages.send(sender, "raid.mute.unknown", Map.of("ids", String.join(", ", unknown)));
+                }
                 if (targets.isEmpty()) {
                     messages.send(sender, "raid.mute.none");
                     return;

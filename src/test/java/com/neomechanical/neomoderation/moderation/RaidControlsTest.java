@@ -37,70 +37,138 @@ class RaidControlsTest {
         assertFalse(ModerationSettings.from(new BukkitConfigView(shipped)).raid().enabled());
         raid.setLocked(true);
         raid.setSlowSeconds(60);
-        assertFalse(raid.check(id, "hi", RaidSettings.OFF, 0, NOW).blocked(), "a lock does nothing while the switch is off");
+        assertFalse(raid.check(id, "hi", RaidSettings.OFF, List.of(), 0, NOW).blocked(), "a lock does nothing while the switch is off");
     }
 
     @Test
     void aLockStopsChatUntilItIsLifted() {
         raid.setLocked(true);
-        assertEquals(RaidControls.Kind.LOCKED, raid.check(id, "hi", ON, LONG_AGO, NOW).kind());
+        assertEquals(RaidControls.Kind.LOCKED, raid.check(id, "hi", ON, List.of(), LONG_AGO, NOW).kind());
         raid.setLocked(false);
-        assertFalse(raid.check(id, "hi", ON, LONG_AGO, NOW).blocked());
+        assertFalse(raid.check(id, "hi", ON, List.of(), LONG_AGO, NOW).blocked());
     }
 
     @Test
     void slowModeHoldsASecondMessageUntilTheCooldownPasses() {
         raid.setSlowSeconds(10);
-        assertFalse(raid.check(id, "one", ON, LONG_AGO, NOW).blocked());
-        RaidControls.Verdict early = raid.check(id, "two", ON, LONG_AGO, NOW + 4_000);
+        assertFalse(raid.check(id, "one", ON, List.of(), LONG_AGO, NOW).blocked());
+        RaidControls.Verdict early = raid.check(id, "two", ON, List.of(), LONG_AGO, NOW + 4_000);
         assertEquals(RaidControls.Kind.SLOW, early.kind());
         assertEquals(6, early.seconds());
-        assertFalse(raid.check(id, "three", ON, LONG_AGO, NOW + 10_000).blocked());
-        assertFalse(raid.check(UUID.randomUUID(), "other player", ON, LONG_AGO, NOW + 1_000).blocked());
+        assertFalse(raid.check(id, "three", ON, List.of(), LONG_AGO, NOW + 10_000).blocked());
+        assertFalse(raid.check(UUID.randomUUID(), "other player", ON, List.of(), LONG_AGO, NOW + 1_000).blocked());
     }
 
     @Test
     void aBlockedMessageDoesNotRestartTheCooldown() {
         raid.setSlowSeconds(10);
-        raid.check(id, "one", ON, LONG_AGO, NOW);
-        raid.check(id, "spam", ON, LONG_AGO, NOW + 9_000);
-        assertFalse(raid.check(id, "later", ON, LONG_AGO, NOW + 10_000).blocked());
+        raid.check(id, "one", ON, List.of(), LONG_AGO, NOW);
+        raid.check(id, "spam", ON, List.of(), LONG_AGO, NOW + 9_000);
+        assertFalse(raid.check(id, "later", ON, List.of(), LONG_AGO, NOW + 10_000).blocked());
     }
 
     @Test
     void slowOffClearsTheCooldowns() {
         raid.setSlowSeconds(10);
-        raid.check(id, "one", ON, LONG_AGO, NOW);
+        raid.check(id, "one", ON, List.of(), LONG_AGO, NOW);
         raid.setSlowSeconds(0);
-        assertFalse(raid.check(id, "two", ON, LONG_AGO, NOW + 1_000).blocked());
+        assertFalse(raid.check(id, "two", ON, List.of(), LONG_AGO, NOW + 1_000).blocked());
     }
 
     @Test
     void aNewcomerWaitsToChatThenToPostLinks() {
         long joined = NOW - 10_000;
-        RaidControls.Verdict chat = raid.check(id, "hello", ON, joined, NOW);
+        RaidControls.Verdict chat = raid.check(id, "hello", ON, List.of(), joined, NOW);
         assertEquals(RaidControls.Kind.NEWCOMER_CHAT, chat.kind());
         assertEquals(20, chat.seconds());
 
         long afterChatDelay = joined + 31_000;
-        assertFalse(raid.check(id, "hello", ON, joined, afterChatDelay).blocked());
-        assertEquals(RaidControls.Kind.NEWCOMER_LINK, raid.check(id, "join discord.gg/abc", ON, joined, afterChatDelay).kind());
-        assertEquals(RaidControls.Kind.NEWCOMER_LINK, raid.check(id, "see https://x.test", ON, joined, afterChatDelay).kind());
-        assertEquals(RaidControls.Kind.NEWCOMER_LINK, raid.check(id, "join 123.45.67.89:25565", ON, joined, afterChatDelay).kind());
-        assertEquals(RaidControls.Kind.NEWCOMER_LINK, raid.check(id, "discord dot gg/x", ON, joined, afterChatDelay).kind());
-        assertFalse(raid.check(id, "join discord.gg/abc", ON, joined, joined + 301_000).blocked());
+        assertFalse(raid.check(id, "hello", ON, List.of(), joined, afterChatDelay).blocked());
+        assertEquals(RaidControls.Kind.NEWCOMER_LINK, raid.check(id, "join discord.gg/abc", ON, List.of(), joined, afterChatDelay).kind());
+        assertEquals(RaidControls.Kind.NEWCOMER_LINK, raid.check(id, "see https://x.test", ON, List.of(), joined, afterChatDelay).kind());
+        assertEquals(RaidControls.Kind.NEWCOMER_LINK, raid.check(id, "join 123.45.67.89:25565", ON, List.of(), joined, afterChatDelay).kind());
+        assertEquals(RaidControls.Kind.NEWCOMER_LINK, raid.check(id, "discord dot gg/x", ON, List.of(), joined, afterChatDelay).kind());
+        assertFalse(raid.check(id, "join discord.gg/abc", ON, List.of(), joined, joined + 301_000).blocked());
     }
 
     @Test
     void aReturningPlayerIsNoNewcomer() {
-        assertFalse(raid.check(id, "visit www.example.com", ON, LONG_AGO, NOW).blocked());
+        assertFalse(raid.check(id, "visit www.example.com", ON, List.of(), LONG_AGO, NOW).blocked());
     }
 
     @Test
     void aZeroDelayTurnsThatDelayOff() {
         RaidSettings noChatDelay = new RaidSettings(true, 0, 300);
-        assertFalse(raid.check(id, "hello", noChatDelay, NOW - 1_000, NOW).blocked());
-        assertTrue(raid.check(id, "hello www.x.com", noChatDelay, NOW - 1_000, NOW).blocked());
+        assertFalse(raid.check(id, "hello", noChatDelay, List.of(), NOW - 1_000, NOW).blocked());
+        assertTrue(raid.check(id, "hello www.x.com", noChatDelay, List.of(), NOW - 1_000, NOW).blocked());
+    }
+
+    @Test
+    void leavingAndRejoiningDoesNotResetASlowModeWait() {
+        raid.setSlowSeconds(10);
+        raid.check(id, "one", ON, List.of(), LONG_AGO, NOW);
+        raid.forget(id, NOW + 1_000);
+
+        assertEquals(RaidControls.Kind.SLOW, raid.check(id, "back", ON, List.of(), LONG_AGO, NOW + 2_000).kind());
+    }
+
+    @Test
+    void waitsThatHaveRunOutAreDroppedWhenSomeoneLeaves() {
+        raid.setSlowSeconds(10);
+        UUID other = UUID.randomUUID();
+        raid.check(id, "one", ON, List.of(), LONG_AGO, NOW);
+        raid.check(other, "one", ON, List.of(), LONG_AGO, NOW);
+        raid.forget(id, NOW + 1_000);
+        assertEquals(2, raid.waits(), "both still wait");
+
+        raid.forget(UUID.randomUUID(), NOW + 30_000);
+        assertEquals(0, raid.waits(), "nobody who left mid-wait is kept for good");
+    }
+
+    @Test
+    void aClockSetBackHoldsNobody() {
+        raid.setSlowSeconds(10);
+        raid.check(id, "one", ON, List.of(), LONG_AGO, NOW);
+
+        assertFalse(raid.check(id, "two", ON, List.of(), LONG_AGO, NOW - 3_600_000).blocked());
+    }
+
+    @Test
+    void anUnknownFirstJoinIsNotANewPlayer() {
+        assertFalse(raid.check(id, "hello", ON, List.of(), 0, NOW).blocked());
+        assertFalse(raid.check(id, "see https://x.test", ON, List.of(), -1, NOW).blocked());
+    }
+
+    @Test
+    void aNewPlayerMayPostALinkTheServerAllows() {
+        long joined = NOW - 60_000;
+        List<String> allowed = List.of("play.example.net");
+
+        assertFalse(raid.check(id, "join us at Play.Example.net", ON, allowed, joined, NOW).blocked());
+        assertEquals(RaidControls.Kind.NEWCOMER_LINK,
+                raid.check(id, "join play.example.net or evil.example.org", ON, allowed, joined, NOW).kind());
+    }
+
+    @Test
+    void aSecondLockIsNotAChangeAndClearEndsBoth() {
+        assertTrue(raid.lock());
+        assertFalse(raid.lock());
+        assertTrue(raid.locked());
+        raid.setSlowSeconds(10);
+
+        raid.clear();
+        assertFalse(raid.locked());
+        assertEquals(0, raid.slowSeconds());
+    }
+
+    @Test
+    void theWaitIsSaidAsATimeNeverOneSeconds() {
+        raid.setSlowSeconds(10);
+        raid.check(id, "one", ON, List.of(), LONG_AGO, NOW);
+        RaidControls.Verdict verdict = raid.check(id, "two", ON, List.of(), LONG_AGO, NOW + 9_000);
+
+        assertEquals("raid.blocked.slow", verdict.messageKey());
+        assertEquals("1s", verdict.messageValues().get("duration"));
     }
 
     @Test

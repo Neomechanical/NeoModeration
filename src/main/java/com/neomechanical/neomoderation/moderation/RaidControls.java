@@ -1,7 +1,11 @@
 package com.neomechanical.neomoderation.moderation;
 
+import com.neomechanical.neomoderation.commands.DurationParser;
 import com.neomechanical.neomoderation.config.RaidSettings;
 
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -21,10 +25,21 @@ public final class RaidControls {
         public boolean blocked() {
             return kind != Kind.ALLOWED;
         }
+
+        /** The locale key of the line that tells the player why. */
+        public String messageKey() {
+            return "raid.blocked." + kind.name().toLowerCase(Locale.ROOT);
+        }
+
+        /** The values of that line: the wait as "1s" or "4m 30s", never "1 seconds". */
+        public Map<String, String> messageValues() {
+            return Map.of("duration", DurationParser.remaining(seconds));
+        }
     }
 
     private volatile boolean locked;
     private volatile int slowSeconds;
+    private volatile long lastSweep;
     private final ConcurrentHashMap<UUID, Long> lastChat = new ConcurrentHashMap<>();
 
     public boolean locked() {
@@ -33,6 +48,19 @@ public final class RaidControls {
 
     public void setLocked(boolean locked) {
         this.locked = locked;
+    }
+
+    /** Locks chat. False when it was locked already: asking twice never opens it. */
+    public synchronized boolean lock() {
+        boolean changed = !locked;
+        locked = true;
+        return changed;
+    }
+
+    /** Ends the lock and the slow mode, as when the raid tools are switched off. */
+    public void clear() {
+        locked = false;
+        setSlowSeconds(0);
     }
 
     public int slowSeconds() {
@@ -49,29 +77,31 @@ public final class RaidControls {
 
     /**
      * Judges one message of a player who has no bypass. {@code firstPlayedMillis} is when they first
-     * joined this server (0 or less when unknown, read as just now).
+     * joined this server; 0 or less is unknown and read as not new, so the delay can never hold someone
+     * for good. A link the server allows ({@code allowedUrls}) is not held back from a new player.
      */
-    public Verdict check(UUID player, String message, RaidSettings settings, long firstPlayedMillis, long now) {
+    public Verdict check(UUID player, String message, RaidSettings settings, List<String> allowedUrls,
+                         long firstPlayedMillis, long now) {
         if (!settings.enabled()) {
             return Verdict.ALLOWED;
         }
         if (locked) {
             return new Verdict(Kind.LOCKED, 0);
         }
-        long age = firstPlayedMillis <= 0 ? 0 : Math.max(0, now - firstPlayedMillis);
+        long age = firstPlayedMillis <= 0 ? Long.MAX_VALUE : Math.max(0, now - firstPlayedMillis);
         int chatDelay = settings.newcomerChatDelaySeconds();
         if (chatDelay > 0 && age < chatDelay * 1000L) {
             return new Verdict(Kind.NEWCOMER_CHAT, remaining(chatDelay * 1000L - age));
         }
         int linkDelay = settings.newcomerLinkDelaySeconds();
-        if (linkDelay > 0 && age < linkDelay * 1000L && MinecraftThreatDetector.matchesUrlOrIp(message)) {
+        if (linkDelay > 0 && age < linkDelay * 1000L && postsLink(message, allowedUrls)) {
             return new Verdict(Kind.NEWCOMER_LINK, remaining(linkDelay * 1000L - age));
         }
         int slow = slowSeconds;
         if (slow > 0) {
             long[] wait = new long[1];
             lastChat.compute(player, (id, last) -> {
-                if (last != null && now - last < slow * 1000L) {
+                if (last != null && waiting(last, now, slow)) {
                     wait[0] = slow * 1000L - (now - last);
                     return last;
                 }
@@ -84,8 +114,32 @@ public final class RaidControls {
         return Verdict.ALLOWED;
     }
 
-    public void forget(UUID player) {
-        lastChat.remove(player);
+    /**
+     * A player left. Their slow-mode wait is kept until it has run out, so leaving and rejoining does not
+     * reset it; waits that have run out are dropped here, at most once per slow-mode interval.
+     */
+    public void forget(UUID player, long now) {
+        int slow = slowSeconds;
+        lastChat.computeIfPresent(player, (id, last) -> slow > 0 && waiting(last, now, slow) ? last : null);
+        if (slow > 0 && !waiting(lastSweep, now, slow)) {
+            lastSweep = now;
+            lastChat.values().removeIf(last -> !waiting(last, now, slow));
+        }
+    }
+
+    /** How many players' last messages are remembered. */
+    int waits() {
+        return lastChat.size();
+    }
+
+    /** A clock set back must hold nobody for the size of the step: a time from the future has run out. */
+    private static boolean waiting(long last, long now, int slowSeconds) {
+        return now >= last && now - last < slowSeconds * 1000L;
+    }
+
+    private static boolean postsLink(String message, List<String> allowedUrls) {
+        return message != null && MinecraftThreatDetector.matchesUrlOrIp(
+                ServerAdDetector.mask(message.toLowerCase(Locale.ROOT), allowedUrls));
     }
 
     private static int remaining(long millis) {

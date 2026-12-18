@@ -215,6 +215,7 @@ status:
   actions: "{#muted}Bir engellemeden sonra: {#text}{value}"
   alerts: "{#muted}Yetkili bildirimleri: {#text}{value}"
   discord: "{#muted}Discord uyarıları: {#text}{value}"
+  raid: "{#muted}Baskın araçları: {#text}{value}"
   cloud: "{#muted}Bulut: {#text}{value}"
   cloud-no-key: "{#muted}Bulut: {#text}anahtar yok{#muted}. Ücretsiz bulut denetimleri için {#brand}/nmod trial{#muted} çalıştırın."
   cloud-no-key-staff: "{#muted}Bulut: {#text}anahtar yok{#muted}."
@@ -242,6 +243,9 @@ status:
   cloud-busy: "{#muted}Başlangıçtan beri bulutun denetlemeye vakit bulamadığı mesajlar (sohbet çok hızlıydı): {#text}{count}"
   cloud-player-share: "{#muted}Başlangıçtan beri yalnızca yerel kurallarla denetlenen mesajlar, çünkü oyuncuları bugünkü ücretsiz denetimlerin dörtte birini kullanmıştı: {#text}{count}"
   value:
+    raid-on: "sohbet {lock}, yavaş mod {slow}, yeni oyuncu beklemesi: konuşma {chat}, bağlantı {link}"
+    raid-locked: "kilitli"
+    raid-open: "açık"
     alerts-preview: "açık, mesajla birlikte"
     alerts-hidden: "açık, mesaj gizli"
     server-ads-on: "engelleniyor"
@@ -336,24 +340,26 @@ mute:
   told-unmuted: "{prefix} {#safe}Yeniden yazabilirsiniz."
 
 raid:
-  disabled: "{prefix} {#muted}Baskın araçları kapalı. config.yml içinde {#brand}moderation.raid.enabled{#muted} değerini true yap, sonra {#brand}/{label} reload{#muted} çalıştır."
+  disabled: "{prefix} {#muted}Baskın araçları kapalı. config.yml içinde {#brand}moderation.raid.enabled{#muted} değerini true yap, sonra {#brand}/{label} reload{#muted} çalıştır. Açıkken yeni oyuncular konuşmak için {#text}{chat}{#muted}, bağlantı göndermek için {#text}{link}{#muted} bekler; kaldırmak için değeri 0 yap."
   lock:
     usage: "{prefix} {#muted}{#brand}/{label} lock{#muted}, {#brand}/{label} lock on{#muted} veya {#brand}/{label} lock off{#muted} kullan."
     "on": "{prefix} {#risk}Sohbet kilitli. {#muted}Yalnızca ekip konuşabilir. {#brand}/{label} lock off{#muted} açar."
     "off": "{prefix} {#safe}Sohbet yeniden açık."
+    already: "{prefix} {#muted}Sohbet zaten kilitli. {#brand}/{label} lock off{#muted} açar."
   slow:
-    usage: "{prefix} {#muted}{#brand}/{label} slow <saniye>{#muted} (1 ile {max} arası) veya {#brand}/{label} slow off{#muted} kullan."
-    "on": "{prefix} {#review}Yavaş mod: mesajlar arası {#text}{seconds}{#review} saniye."
+    usage: "{prefix} {#muted}{#brand}/{label} slow <süre>{#muted} (örneğin 5 veya 1m, en fazla {max}) veya {#brand}/{label} slow off{#muted} kullan."
+    "on": "{prefix} {#review}Yavaş mod: mesajlar arası {#text}{duration}{#review}."
     "off": "{prefix} {#safe}Yavaş mod kapalı."
   mute:
     usage: "{prefix} {#muted}{#brand}/{label} cases mute <id> <id> [süre]{#muted} kullan, en fazla {max} vaka, örneğin 10m."
     none: "{prefix} {#muted}Bu vakalarda susturulacak oyuncu yok."
     done: "{prefix} {#safe}{#text}{count}{#safe} oyuncu {#text}{duration}{#safe} susturuldu: {#text}{players}{#safe}."
+    unknown: "{prefix} {#risk}Böyle bir vaka yok: {#text}{ids}{#risk}."
   blocked:
     locked: "{prefix} {#muted}Sohbet şu an kilitli. Yalnızca ekip."
-    slow: "{prefix} {#muted}Yavaş mod açık. {#text}{seconds}{#muted} saniye bekle."
-    newcomer_chat: "{prefix} {#muted}Yeni oyuncular {#text}{seconds}{#muted} saniye sonra konuşabilir."
-    newcomer_link: "{prefix} {#muted}Yeni oyuncular {#text}{seconds}{#muted} saniye sonra bağlantı gönderebilir."
+    slow: "{prefix} {#muted}Yavaş mod açık. {#text}{duration}{#muted} bekle."
+    newcomer_chat: "{prefix} {#muted}Yeni oyuncular {#text}{duration}{#muted} sonra konuşabilir."
+    newcomer_link: "{prefix} {#muted}Yeni oyuncular {#text}{duration}{#muted} sonra bağlantı gönderebilir."
 
 notice:
   chat: "{prefix} {#muted}Mesajınız gönderilmedi. {why}"

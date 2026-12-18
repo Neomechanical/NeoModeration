@@ -2,6 +2,7 @@ package com.neomechanical.neomoderation.listener;
 
 import com.neomechanical.neomoderation.NeoModerationPlugin;
 import com.neomechanical.neomoderation.Permissions;
+import com.neomechanical.neomoderation.commands.subcommands.RaidView;
 import com.neomechanical.neomoderation.commands.TrialPromptSupport;
 import com.neomechanical.neomoderation.config.OfflineModerationSettings;
 import com.neomechanical.neomoderation.messages.DateText;
@@ -66,6 +67,9 @@ public final class AdminJoinListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
+        if (player.hasPermission(Permissions.MODERATE)) {
+            plugin.runForEntity(player, () -> RaidView.tellWhatIsOn(plugin, player));
+        }
         if (!player.hasPermission(Permissions.ADMIN)) {
             return;
         }

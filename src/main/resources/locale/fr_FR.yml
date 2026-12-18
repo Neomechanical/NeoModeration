@@ -215,6 +215,7 @@ status:
   actions: "{#muted}Après un blocage : {#text}{value}"
   alerts: "{#muted}Alertes à l'équipe : {#text}{value}"
   discord: "{#muted}Alertes Discord : {#text}{value}"
+  raid: "{#muted}Outils anti-raid : {#text}{value}"
   cloud: "{#muted}Cloud : {#text}{value}"
   cloud-no-key: "{#muted}Cloud : {#text}pas de clé{#muted}. Lancez {#brand}/nmod trial{#muted} pour des vérifications cloud gratuites."
   cloud-no-key-staff: "{#muted}Cloud : {#text}pas de clé{#muted}."
@@ -242,6 +243,9 @@ status:
   cloud-busy: "{#muted}Messages que le cloud n'a pas eu le temps de vérifier depuis le démarrage (le chat allait trop vite) : {#text}{count}"
   cloud-player-share: "{#muted}Messages vérifiés par les seules règles locales depuis le démarrage, car leur joueur avait utilisé un quart des vérifications gratuites du jour : {#text}{count}"
   value:
+    raid-on: "chat {lock}, mode lent {slow}, attente des nouveaux joueurs : parler {chat}, liens {link}"
+    raid-locked: "verrouillé"
+    raid-open: "ouvert"
     alerts-preview: "activées, avec le message"
     alerts-hidden: "activées, message masqué"
     server-ads-on: "bloquées"
@@ -336,24 +340,26 @@ mute:
   told-unmuted: "{prefix} {#safe}Vous pouvez de nouveau parler."
 
 raid:
-  disabled: "{prefix} {#muted}Les outils anti-raid sont désactivés. Mets {#brand}moderation.raid.enabled{#muted} à true dans config.yml, puis lance {#brand}/{label} reload{#muted}."
+  disabled: "{prefix} {#muted}Les outils anti-raid sont désactivés. Mets {#brand}moderation.raid.enabled{#muted} à true dans config.yml, puis lance {#brand}/{label} reload{#muted}. Avec eux, les nouveaux joueurs attendent {#text}{chat}{#muted} pour parler et {#text}{link}{#muted} pour envoyer un lien ; mets une valeur à 0 pour la retirer."
   lock:
     usage: "{prefix} {#muted}Utilise {#brand}/{label} lock{#muted}, {#brand}/{label} lock on{#muted} ou {#brand}/{label} lock off{#muted}."
     "on": "{prefix} {#risk}Le chat est verrouillé. {#muted}Seule l'équipe peut parler. {#brand}/{label} lock off{#muted} le rouvre."
     "off": "{prefix} {#safe}Le chat est de nouveau ouvert."
+    already: "{prefix} {#muted}Le chat est déjà verrouillé. {#brand}/{label} lock off{#muted} le rouvre."
   slow:
-    usage: "{prefix} {#muted}Utilise {#brand}/{label} slow <secondes>{#muted} (de 1 à {max}) ou {#brand}/{label} slow off{#muted}."
-    "on": "{prefix} {#review}Mode lent : {#text}{seconds}{#review} secondes entre les messages."
+    usage: "{prefix} {#muted}Utilise {#brand}/{label} slow <durée>{#muted}, par exemple 5 ou 1m (jusqu'à {max}), ou {#brand}/{label} slow off{#muted}."
+    "on": "{prefix} {#review}Mode lent : {#text}{duration}{#review} entre les messages."
     "off": "{prefix} {#safe}Le mode lent est désactivé."
   mute:
     usage: "{prefix} {#muted}Utilise {#brand}/{label} cases mute <id> <id> [durée]{#muted}, jusqu'à {max} cas, par exemple 10m."
     none: "{prefix} {#muted}Ces cas ne nomment aucun joueur à rendre muet."
     done: "{prefix} {#safe}{#text}{count}{#safe} rendus muets pendant {#text}{duration}{#safe} : {#text}{players}{#safe}."
+    unknown: "{prefix} {#risk}Ce cas n'existe pas : {#text}{ids}{#risk}."
   blocked:
     locked: "{prefix} {#muted}Le chat est verrouillé pour le moment. Équipe seulement."
-    slow: "{prefix} {#muted}Le mode lent est actif. Attends {#text}{seconds}{#muted} secondes."
-    newcomer_chat: "{prefix} {#muted}Les nouveaux joueurs pourront parler dans {#text}{seconds}{#muted} secondes."
-    newcomer_link: "{prefix} {#muted}Les nouveaux joueurs pourront envoyer des liens dans {#text}{seconds}{#muted} secondes."
+    slow: "{prefix} {#muted}Le mode lent est actif. Attends {#text}{duration}{#muted}."
+    newcomer_chat: "{prefix} {#muted}Les nouveaux joueurs pourront parler dans {#text}{duration}{#muted}."
+    newcomer_link: "{prefix} {#muted}Les nouveaux joueurs pourront envoyer des liens dans {#text}{duration}{#muted}."
 
 notice:
   chat: "{prefix} {#muted}Votre message n'a pas été envoyé. {why}"

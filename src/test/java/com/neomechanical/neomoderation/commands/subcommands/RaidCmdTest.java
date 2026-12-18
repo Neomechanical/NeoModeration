@@ -54,32 +54,109 @@ class RaidCmdTest {
     }
 
     @Test
-    void lockTogglesAndTakesOnOrOff() {
+    void aBareLockOnlyLocksSoTwoModeratorsDoNotReopenChat() {
         NeoModerationPlugin plugin = plugin(true);
         LockCmd lock = new LockCmd(plugin);
         lock.execute(staff, "nmod", new String[]{"lock"});
         assertTrue(raid.locked());
-        lock.execute(staff, "nmod", new String[]{"lock", "off"});
-        assertFalse(raid.locked());
+        lock.execute(staff, "nmod", new String[]{"lock"});
+        assertTrue(raid.locked(), "the second moderator's lock must not open chat");
+        assertTrue(TestPlugin.transcript(staff).contains("Chat is already locked. /nmod lock off opens it."));
         lock.execute(staff, "nmod", new String[]{"lock", "on"});
         assertTrue(raid.locked());
+        lock.execute(staff, "nmod", new String[]{"lock", "off"});
+        assertFalse(raid.locked());
         lock.execute(staff, "nmod", new String[]{"lock", "maybe"});
-        assertTrue(raid.locked());
+        assertFalse(raid.locked());
         assertTrue(TestPlugin.transcript(staff).contains("Use /nmod lock"));
     }
 
     @Test
-    void slowSetsSecondsAndRefusesNonsense() {
+    void offWorksWhileTheSwitchIsOffSoNothingCanStickOn() {
+        raid.setLocked(true);
+        raid.setSlowSeconds(30);
+        NeoModerationPlugin plugin = plugin(false);
+        new LockCmd(plugin).execute(staff, "nmod", new String[]{"lock", "off"});
+        new SlowCmd(plugin).execute(staff, "nmod", new String[]{"slow", "off"});
+
+        assertFalse(raid.locked());
+        assertEquals(0, raid.slowSeconds());
+        assertFalse(TestPlugin.transcript(staff).contains("Raid tools are off"));
+    }
+
+    @Test
+    void theOffMessageNamesTheNewPlayerWaitsThatStartWithTheSwitch() {
+        new LockCmd(plugin(false)).execute(staff, "nmod", new String[]{"lock"});
+
+        assertTrue(TestPlugin.transcript(staff).contains(
+                "That also makes new players wait 30s to chat and 5m to post a link; set either to 0 to skip it."),
+                TestPlugin.transcript(staff));
+    }
+
+    @Test
+    void slowTakesSecondsOrAUnitAndRefusesNonsense() {
         NeoModerationPlugin plugin = plugin(true);
         SlowCmd slow = new SlowCmd(plugin);
         slow.execute(staff, "nmod", new String[]{"slow", "10"});
         assertEquals(10, raid.slowSeconds());
         slow.execute(staff, "nmod", new String[]{"slow", "abc"});
         slow.execute(staff, "nmod", new String[]{"slow", "99999"});
+        slow.execute(staff, "nmod", new String[]{"slow", "2h"});
+        slow.execute(staff, "nmod", new String[]{"slow"});
         assertEquals(10, raid.slowSeconds());
+        assertTrue(TestPlugin.transcript(staff).contains("Use /nmod slow <time>, such as 5 or 1m (up to 1h), or /nmod slow off."));
+        slow.execute(staff, "nmod", new String[]{"slow", "1m"});
+        assertEquals(60, raid.slowSeconds());
         slow.execute(staff, "nmod", new String[]{"slow", "off"});
         assertEquals(0, raid.slowSeconds());
-        assertTrue(TestPlugin.transcript(staff).contains("Slow mode: 10 seconds between messages."));
+        assertTrue(TestPlugin.transcript(staff).contains("Slow mode: 10s between messages."));
+        assertTrue(TestPlugin.transcript(staff).contains("Slow mode: 1m between messages."));
+    }
+
+    @Test
+    void statusSaysWhatIsRunning() {
+        RaidView.sendStatus(plugin(false), staff);
+        assertTrue(TestPlugin.transcript(staff).contains("Raid tools: off"), TestPlugin.transcript(staff));
+
+        raid.setLocked(true);
+        raid.setSlowSeconds(5);
+        RaidView.sendStatus(plugin(true), staff);
+        assertTrue(TestPlugin.transcript(staff).contains(
+                "Raid tools: chat locked, slow mode 5s, new-player chat wait 30s, link wait 5m"),
+                TestPlugin.transcript(staff));
+    }
+
+    @Test
+    void staffWhoJoinAreToldALockOrSlowModeIsOn() {
+        Player mod = TestPlugin.player("Alex", "en_us");
+        RaidView.tellWhatIsOn(plugin(true), mod);
+        assertEquals(List.of(), TestPlugin.lines(mod), "nothing running, nothing said");
+
+        raid.setLocked(true);
+        raid.setSlowSeconds(5);
+        RaidView.tellWhatIsOn(plugin(true), mod);
+        assertEquals(List.of(
+                "[NeoMod] Chat is locked. Only staff can speak. Run /nmod lock off to open it.",
+                "[NeoMod] Slow mode: 5s between messages."), TestPlugin.lines(mod));
+
+        Player other = TestPlugin.player("Sam", "en_us");
+        RaidView.tellWhatIsOn(plugin(false), other);
+        assertEquals(List.of(), TestPlugin.lines(other), "with the tools off a lock does nothing, so nothing is said");
+    }
+
+    @Test
+    void casesMuteNamesTheIdsItCouldNotFind() {
+        NeoModerationPlugin plugin = plugin(true);
+        UUID a = UUID.randomUUID();
+        CaseLog log = plugin.caseLog();
+        when(log.byId(1)).thenReturn(Optional.of(row(1, a, "Ann")));
+        when(log.byId(7)).thenReturn(Optional.empty());
+        when(log.byId(9)).thenReturn(Optional.empty());
+
+        new CasesCmd(plugin).execute(staff, "nmod", new String[]{"cases", "mute", "1", "7", "9"});
+
+        verify(mutes, times(1)).mute(a, MuteCmd.DEFAULT_SECONDS);
+        assertEquals("[NeoMod] No such case: #7, #9.", TestPlugin.lines(staff).get(0));
     }
 
     @Test

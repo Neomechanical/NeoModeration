@@ -88,7 +88,7 @@ class SurfaceModerationListenerTest {
         listener.onCommand(staffMe);
 
         verify(me).setCancelled(true);
-        verify(plugin.messages()).send(raider, "raid.blocked.locked", Map.of("seconds", "0"));
+        verify(plugin.messages()).send(raider, "raid.blocked.locked", Map.of("duration", "0s"));
         verify(spawn, never()).setCancelled(true);
         verify(staffMe, never()).setCancelled(true);
     }

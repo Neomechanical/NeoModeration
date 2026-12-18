@@ -94,10 +94,10 @@ public final class ChatModerationProcessor {
         ModerationSettings settings = plugin.settings();
         // Staff who run the lock can still speak through it.
         RaidControls.Verdict raidVerdict = player.hasPermission(Permissions.MODERATE) ? RaidControls.Verdict.ALLOWED
-                : raid.check(player.getUniqueId(), message, settings.raid(), player.getFirstPlayed(), System.currentTimeMillis());
+                : raid.check(player.getUniqueId(), message, settings.raid(), settings.offline().allowedUrls(),
+                        player.getFirstPlayed(), System.currentTimeMillis());
         if (raidVerdict.blocked()) {
-            plugin.messages().send(player, "raid.blocked." + raidVerdict.kind().name().toLowerCase(Locale.ROOT),
-                    Map.of("seconds", String.valueOf(raidVerdict.seconds())));
+            plugin.messages().send(player, raidVerdict.messageKey(), raidVerdict.messageValues());
             return ChatDecision.block();
         }
         if (!settings.enabled() || !settings.scanAsyncChat()) {
@@ -200,7 +200,7 @@ public final class ChatModerationProcessor {
     /** Drops what is held for a player who left, such as the fragments of a split message. */
     public void forget(UUID player) {
         splitMessageWindow.clear(player);
-        raid.forget(player);
+        raid.forget(player, System.currentTimeMillis());
     }
 
     private static ChatDecision toDecision(DetectionHandler.Disposition effective, String censored) {

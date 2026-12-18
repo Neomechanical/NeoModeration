@@ -228,6 +228,9 @@ public final class NeoModerationPlugin extends JavaPlugin {
                 cloud.settingsLoaded(cloudBefore, settings.api(), resetCloud);
             }
             applyCaseRetention(false);
+            if (!settings.raid().enabled()) {
+                raidControls.clear();  // a lock or slow mode must not come back when the tools are switched on again
+            }
             if (joinNotices != null) {
                 joinNotices.settingsLoaded();
             }

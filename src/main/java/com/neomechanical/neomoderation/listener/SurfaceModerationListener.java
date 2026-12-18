@@ -156,13 +156,14 @@ public final class SurfaceModerationListener implements Listener {
                     DurationParser.remaining(plugin.muteService().remainingSeconds(player.getUniqueId()))));
             return;
         }
-        if ((scanned || sendsMessage(command, parts)) && !player.hasPermission(Permissions.MODERATE)) {
+        if (settings.raid().enabled() && (scanned || sendsMessage(command, parts))
+                && !player.hasPermission(Permissions.MODERATE)) {
             RaidControls.Verdict raidVerdict = plugin.raid().check(player.getUniqueId(), event.getMessage(),
-                    settings.raid(), player.getFirstPlayed(), System.currentTimeMillis());
+                    settings.raid(), settings.offline().allowedUrls(), player.getFirstPlayed(),
+                    System.currentTimeMillis());
             if (raidVerdict.blocked()) {
                 event.setCancelled(true);
-                plugin.messages().send(player, "raid.blocked." + raidVerdict.kind().name().toLowerCase(Locale.ROOT),
-                        Map.of("seconds", String.valueOf(raidVerdict.seconds())));
+                plugin.messages().send(player, raidVerdict.messageKey(), raidVerdict.messageValues());
                 return;
             }
         }
