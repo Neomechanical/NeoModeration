@@ -6,7 +6,7 @@ NeoModeration by Neomechanical moderates chat and map art on Minecraft servers. 
 
 ## Setup
 
-1. Drop `NeoModeration-1.8.0.jar` into `plugins/` and restart.
+1. Drop `NeoModeration-1.9.0.jar` into `plugins/` and restart.
 2. Run `/nmod test badword`. It shows "Local rules: caught" and "Result: blocked". The preview never blocks or punishes anyone. It checks content rules; message rate, repeats and split messages need live chat.
 3. Optional: for cloud moderation, `/nmod trial` explains the free cloud checks and `/nmod trial start` turns them on: up to 2,000 chat messages and 2,160 map pictures a day, with no account and no end date. It first says what the checks send, how their decisions work and which terms starting accepts.
 
@@ -111,9 +111,11 @@ Aliases: `/neomod`, `/nmod`, `/neomoderation`.
 
 Messages ship in English (`en_US`), Spanish (`es_ES`), French (`fr_FR`), German (`de_DE`), Portuguese (`pt_BR`) and Turkish (`tr_TR`). `locale` in `config.yml` sets the console's language, and with `perPlayerLanguage: true` (the default) each player reads messages in their own game language. Edit any text in `plugins/NeoModeration/locale/`; updates replace only the texts you never edited.
 
-## Join notice and feedback line
+## Join notice and one-time lines for admins
 
-`joinNotice` in `config.yml` sends a notice of your own in chat when a player joins. It is off by default; set `enabled: true` and `text`, and choose `everyJoin: true` or a repeat of `intervalDays` days (30 by default). With a repeat in days, each player's UUID and the time they last saw it are kept until it is due again; with `everyJoin` nothing is kept. `opsFeedbackAsk: false` turns off the four lines (one sentence and three links: follow, star, review) shown once per install, at least 7 days after it was installed, to someone with the `neomoderation.admin` permission.
+`joinNotice` in `config.yml` sends a notice of your own in chat when a player joins. It is off by default; set `enabled: true` and `text`, and choose `everyJoin: true` or a repeat of `intervalDays` days (30 by default). With a repeat in days, each player's UUID and the time they last saw it are kept until it is due again; with `everyJoin` nothing is kept.
+
+Someone with the `neomoderation.admin` permission may see two more things on joining, each once per install and never on the same join. After 7 days: one sentence and three links (follow, star, review). After 3 days, without a cloud key and once the local rules have caught 10 chat messages: how many they caught, what the free cloud checks add and send, and a button that explains them. It turns nothing on. `opsFeedbackAsk: false` in `config.yml` turns both off. On a server upgraded from 1.8.0 or older, add that line to the file yourself.
 
 ## Compatibility
 

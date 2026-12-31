@@ -270,4 +270,16 @@ class InstallTelemetryTest {
         assertEquals("10k_to_50k", InstallTelemetry.chatMessagesPerDay(10_000, 24 * hour));
         assertEquals("50k_plus", InstallTelemetry.chatMessagesPerDay(50_000, 24 * hour));
     }
+
+    @Test
+    void theOfferChartCountsTheCloudLineShownOnProofBesideThePlanOffers() {
+        assertEquals("none", InstallTelemetry.planOffer(false, false, false));
+        assertEquals("free_offer", InstallTelemetry.planOffer(true, false, false));
+        assertEquals("come_back", InstallTelemetry.planOffer(false, true, false));
+        assertEquals("both", InstallTelemetry.planOffer(true, true, false));
+        assertEquals("proof", InstallTelemetry.planOffer(false, false, true));
+        assertEquals("proof_free_offer", InstallTelemetry.planOffer(true, false, true));
+        assertEquals("proof_come_back", InstallTelemetry.planOffer(false, true, true));
+        assertEquals("proof_both", InstallTelemetry.planOffer(true, true, true));
+    }
 }

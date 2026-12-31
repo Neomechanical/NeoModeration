@@ -254,6 +254,26 @@ public final class CaseLog implements AutoCloseable {
         }
     }
 
+    /**
+     * How many chat messages the local rules caught, among the cases still kept; -1 without SQLite. Leaves out cloud
+     * decisions, cases staff dismissed as false alarms, and capitals, which only arrive in lower case.
+     */
+    public long countChatCaughtLocally() {
+        if (connection == null) {
+            return -1L;
+        }
+        synchronized (lock) {
+            try (Statement query = connection.createStatement();
+                 ResultSet rows = query.executeQuery("SELECT COUNT(*) FROM cases WHERE surface = 'chat'"
+                         + " AND status <> 'dismissed' AND reason <> '" + SpamDetector.CAPS + "'"
+                         + " AND reason NOT LIKE 'platform%'")) {
+                return rows.next() ? rows.getLong(1) : 0L;
+            } catch (SQLException ignored) {
+                return -1L;
+            }
+        }
+    }
+
     /** How many cases were ever written. Never touches SQLite, so any thread may ask (bStats asks on the server thread). */
     public long totalCount() {
         return total.get();

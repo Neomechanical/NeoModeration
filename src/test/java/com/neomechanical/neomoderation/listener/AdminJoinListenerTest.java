@@ -385,4 +385,111 @@ class AdminJoinListenerTest {
         assertTrue(TestPlugin.lines(old).get(0).contains("Using NeoModeration?"));
         assertEquals(List.of(), TestPlugin.lines(again));
     }
+
+    private static final List<String> CLOUD_ON_PROOF = List.of(
+            "[NeoMod] NeoModeration has caught 12 chat messages here. Free cloud checks also read what a message "
+                    + "means, for insults and threats a word list misses.",
+            "  They send chat messages and map pictures over HTTPS to Neomechanical, with the player's name and UUID. "
+                    + "Nothing is on until you start them. You see this once.",
+            "  [Free cloud checks]");
+
+    private File cloudOfferMarker() {
+        return new File(tempDir.toFile(), AdminJoinListener.CLOUD_OFFER_MARKER_FILE);
+    }
+
+    /** An install past its welcome card, {@code days} old, whose local rules caught {@code caught} chat messages. */
+    private NeoModerationPlugin provenPlugin(boolean enabled, String apiKey, boolean ask, int days, long caught)
+            throws Exception {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("moderation.enabled", enabled);
+        config.set("moderation.api.apiKey", apiKey);
+        config.set("opsFeedbackAsk", ask);
+        NeoModerationPlugin plugin = TestPlugin.with(config);
+        when(plugin.getDataFolder()).thenReturn(tempDir.toFile());
+        when(plugin.caseLog().countChatCaughtLocally()).thenReturn(caught);
+        marker().createNewFile();
+        java.nio.file.Files.writeString(tempDir.resolve(".first-start"),
+                java.time.LocalDate.now(java.time.ZoneOffset.UTC).minusDays(days).toString());
+        return plugin;
+    }
+
+    private void assertNoCloudOffer(NeoModerationPlugin plugin, String why) {
+        Player admin = player(true);
+        join(new AdminJoinListener(plugin), admin);
+        assertEquals(List.of(), TestPlugin.lines(admin), why);
+        assertFalse(cloudOfferMarker().exists(), why);
+    }
+
+    @Test
+    void anAdminSeesWhatTheLocalRulesCaughtAndTheFreeCloudChecksOncePerInstall() throws Exception {
+        NeoModerationPlugin plugin = provenPlugin(true, "", true, 3, 12);
+        Player regular = player(false);
+        Player admin = player(true);
+        Player later = player(true);
+
+        join(new AdminJoinListener(plugin), regular);
+        join(new AdminJoinListener(plugin), admin);
+        join(new AdminJoinListener(plugin), later);
+
+        assertEquals(List.of(), TestPlugin.lines(regular));
+        assertEquals(CLOUD_ON_PROOF, TestPlugin.lines(admin));
+        assertEquals(List.of(), TestPlugin.lines(later), "once per install, even after a restart");
+        assertTrue(cloudOfferMarker().exists());
+        assertEquals("", plugin.getConfig().getString("moderation.api.apiKey"), "nothing is switched on");
+    }
+
+    @Test
+    void theCloudLineWaitsForThreeDaysAndTenCaughtMessages() throws Exception {
+        assertNoCloudOffer(provenPlugin(true, "", true, 2, 12), "two days old");
+        assertNoCloudOffer(provenPlugin(true, "", true, 3, 9), "nine caught");
+        assertNoCloudOffer(provenPlugin(true, "", true, 3, -1), "no case history to count");
+
+        Player admin = player(true);
+        join(new AdminJoinListener(provenPlugin(true, "", true, 3, 10)), admin);
+        assertEquals(3, TestPlugin.lines(admin).size(), "three days and ten caught are enough");
+    }
+
+    @Test
+    void theCloudLineStaysAwayWithAKeyWithModerationOffAndWithTheSwitchOff() throws Exception {
+        assertNoCloudOffer(provenPlugin(true, "nm_live_12345", true, 3, 12), "a server with a key");
+        assertNoCloudOffer(provenPlugin(false, "", true, 3, 12), "moderation is off");
+        assertNoCloudOffer(provenPlugin(true, "", false, 3, 12), "opsFeedbackAsk is false");
+    }
+
+    @Test
+    void theWelcomeCardTheCloudLineAndTheFeedbackLineEachTakeTheirOwnJoin() throws Exception {
+        NeoModerationPlugin plugin = provenPlugin(true, "", true, 8, 12);
+        assertTrue(marker().delete());
+        Player first = player(true);
+        Player second = player(true);
+        Player third = player(true);
+        Player fourth = player(true);
+
+        AdminJoinListener listener = new AdminJoinListener(plugin);
+        join(listener, first);
+        join(listener, second);
+        join(listener, third);
+        join(listener, fourth);
+
+        assertEquals(WELCOME, TestPlugin.lines(first));
+        assertEquals(CLOUD_ON_PROOF, TestPlugin.lines(second));
+        assertEquals(4, TestPlugin.lines(third).size());
+        assertTrue(TestPlugin.lines(third).get(0).contains("Using NeoModeration?"));
+        assertEquals(List.of(), TestPlugin.lines(fourth));
+    }
+
+    @Test
+    void aCloudLineForAnAdminWhoLeftIsLeftForTheNextAdmin() throws Exception {
+        NeoModerationPlugin plugin = provenPlugin(true, "", true, 3, 12);
+        Player gone = player(true);
+        when(gone.isOnline()).thenReturn(false);
+        Player next = player(true);
+
+        join(new AdminJoinListener(plugin), gone);
+        assertFalse(cloudOfferMarker().exists(), "the marker is given back");
+        join(new AdminJoinListener(plugin), next);
+
+        assertEquals(List.of(), TestPlugin.lines(gone));
+        assertEquals(CLOUD_ON_PROOF, TestPlugin.lines(next));
+    }
 }

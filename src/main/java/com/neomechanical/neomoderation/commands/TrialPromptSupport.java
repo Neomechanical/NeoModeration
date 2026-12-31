@@ -90,8 +90,12 @@ public final class TrialPromptSupport {
                 || !plugin.settings().api().apiKey().isBlank()) {
             return;
         }
-        plugin.messages().sendMenu(sender, List.of(MenuRenderer.clickableLine(
-                plugin.messages().text(sender, "trial.cta-button"), "/nmod trial",
-                plugin.messages().text(sender, "trial.cta-hover"), MenuRenderer.ClickAction.RUN)));
+        plugin.messages().sendMenu(sender, List.of(trialButton(plugin.messages(), sender)));
+    }
+
+    /** The button that runs {@code /nmod trial}, which explains the free cloud checks and starts nothing. */
+    public static MenuRenderer.Line trialButton(MessageService messages, CommandSender reader) {
+        return MenuRenderer.clickableLine(messages.text(reader, "trial.cta-button"), "/nmod trial",
+                messages.text(reader, "trial.cta-hover"), MenuRenderer.ClickAction.RUN);
     }
 }

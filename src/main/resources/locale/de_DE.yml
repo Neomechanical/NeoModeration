@@ -183,6 +183,8 @@ trial:
   keep-hover: "{#muted}Öffnet {url}"
   cta-button: "  {#brand}[Kostenlose Cloud-Prüfungen]"
   cta-hover: "{#muted}Führt /nmod trial aus. Kein Konto nötig."
+  proof-title: "{prefix} {#muted}NeoModeration hat hier {#text}{count}{#muted} Chatnachrichten erwischt. Kostenlose Cloud-Prüfungen lesen auch, was eine Nachricht bedeutet, und suchen so Beleidigungen und Drohungen, die eine Wortliste übersieht."
+  proof-sends: "  {#muted}Sie senden Chatnachrichten und Kartenbilder per HTTPS an Neomechanical, mit Name und UUID des Spielers. Nichts ist an, bis du sie startest. Du siehst das nur einmal."
 
 cloud-plan:
   console-trial-ended: "Der kostenlose Cloud-Test endete am {date}. Die lokalen Regeln laufen weiter. Um die Cloud-Prüfungen zu behalten, erstelle ein kostenloses Konto unter {url}, lege einen Schlüssel an und führe /nmod setup <Schlüssel> aus."

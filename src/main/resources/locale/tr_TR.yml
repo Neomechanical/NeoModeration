@@ -183,6 +183,8 @@ trial:
   keep-hover: "{#muted}{url} adresini açar"
   cta-button: "  {#brand}[Ücretsiz bulut denetimleri]"
   cta-hover: "{#muted}/nmod trial çalıştırır. Hesap gerekmez."
+  proof-title: "{prefix} {#muted}NeoModeration burada {#text}{count}{#muted} sohbet mesajı yakaladı. Ücretsiz bulut denetimleri bir mesajın ne anlama geldiğini de okur; kelime listesinin kaçırdığı hakaret ve tehditleri arar."
+  proof-sends: "  {#muted}Sohbet mesajlarını ve harita resimlerini, oyuncunun adı ve UUID'si ile HTTPS üzerinden Neomechanical'a gönderirler. Siz başlatana kadar hiçbir şey açılmaz. Bunu yalnızca bir kez görürsünüz."
 
 cloud-plan:
   console-trial-ended: "Ücretsiz bulut denemesi {date} tarihinde bitti. Yerel kurallar çalışmaya devam ediyor. Bulut denetimlerini korumak için {url} adresinde ücretsiz bir hesap açın, bir anahtar oluşturun ve /nmod setup <anahtar> çalıştırın."

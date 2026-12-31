@@ -182,6 +182,8 @@ trial:
   keep-hover: "{#muted}Opens {url}"
   cta-button: "  {#brand}[Free cloud checks]"
   cta-hover: "{#muted}Runs /nmod trial. No account needed."
+  proof-title: "{prefix} {#muted}NeoModeration has caught {#text}{count}{#muted} chat messages here. Free cloud checks also read what a message means, for insults and threats a word list misses."
+  proof-sends: "  {#muted}They send chat messages and map pictures over HTTPS to Neomechanical, with the player's name and UUID. Nothing is on until you start them. You see this once."
 
 cloud-plan:
   console-trial-ended: "The free cloud trial ended on {date}. Local rules still run. To keep cloud checks, create a free account at {url}, then a key, and run /nmod setup <key>."

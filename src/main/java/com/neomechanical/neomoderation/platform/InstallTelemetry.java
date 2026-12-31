@@ -138,13 +138,16 @@ public final class InstallTelemetry {
 
     /**
      * Which of the free plan's offers this install has shown an admin (the join notices' markers): none, free_offer
-     * (a running trial asked to move), come_back (an ended trial offered the way back) or both.
+     * (a running trial asked to move), come_back (an ended trial offered the way back) or both. An install that saw the
+     * free cloud checks beside what its local rules caught reads proof, or proof_ before the offer it saw later.
      */
-    public static String planOffer(boolean freeOfferShown, boolean comeBackShown) {
-        if (freeOfferShown && comeBackShown) {
-            return "both";
+    public static String planOffer(boolean freeOfferShown, boolean comeBackShown, boolean proofShown) {
+        String plan = freeOfferShown && comeBackShown ? "both"
+                : freeOfferShown ? "free_offer" : comeBackShown ? "come_back" : "none";
+        if (!proofShown) {
+            return plan;
         }
-        return freeOfferShown ? "free_offer" : comeBackShown ? "come_back" : "none";
+        return plan.equals("none") ? "proof" : "proof_" + plan;
     }
 
     /**

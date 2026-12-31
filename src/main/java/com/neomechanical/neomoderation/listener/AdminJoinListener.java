@@ -37,9 +37,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *   <li>once per admin per server start, a line when a newer release exists;</li>
  *   <li>once each, a line when the cloud trial is about to end, has ended or has
  *   used its credits ({@link CloudPlanNotices});</li>
+ *   <li>once per install, while it has no cloud key, what the local rules caught here and the button that explains
+ *   the free cloud checks, once the install is {@link #CLOUD_OFFER_MIN_INSTALL_DAYS} days old and they caught
+ *   {@link #CLOUD_OFFER_MIN_CAUGHT} messages; it switches nothing on, and {@code opsFeedbackAsk: false} turns it
+ *   off;</li>
  *   <li>once per install, a line with three links to follow, star or review the plugin, unless
- *   {@code opsFeedbackAsk} is false; never on a join that shows the welcome card, and only once the install
- *   is {@link #FEEDBACK_MIN_INSTALL_DAYS} days old (an install of unknown age counts as old).</li>
+ *   {@code opsFeedbackAsk} is false; never on a join that shows the welcome card or the cloud line, and only once
+ *   the install is {@link #FEEDBACK_MIN_INSTALL_DAYS} days old (an install of unknown age counts as old).</li>
  * </ul>
  */
 public final class AdminJoinListener implements Listener {
@@ -47,6 +51,10 @@ public final class AdminJoinListener implements Listener {
     public static final String MARKER_FILE = ".admin-welcomed";
     /** Kept once the one-time follow, star and review line was shown on this install. */
     public static final String FEEDBACK_MARKER_FILE = ".ops-feedback-asked";
+    /** Kept once an admin saw what the local rules caught beside the free cloud checks. */
+    public static final String CLOUD_OFFER_MARKER_FILE = ".cloud-offered-on-proof";
+    static final int CLOUD_OFFER_MIN_INSTALL_DAYS = 3;
+    static final int CLOUD_OFFER_MIN_CAUGHT = 10;
     /** The review ask waits until the plugin has run this many days, so it never meets the welcome card. */
     static final int FEEDBACK_MIN_INSTALL_DAYS = 7;
     static final String MODRINTH_URL = "https://modrinth.com/plugin/neomoderation";
@@ -81,11 +89,11 @@ public final class AdminJoinListener implements Listener {
         boolean cardDue = !welcomed.get() && plugin.settings().enabled() && plugin.settings().api().apiKey().isBlank()
                 && !new File(dataFolder, MARKER_FILE).exists();
         if (!cardDue && plugin.settings().enabled() && plugin.settings().opsFeedbackAsk()) {
+            // One line a join: the feedback line waits for the next join when this one shows the cloud line.
             plugin.runAsync(() -> {
-                if (InstallAge.atLeastDaysOld(dataFolder, InstallAge.todayUtc(), FEEDBACK_MIN_INSTALL_DAYS)
-                        && claimMarker(dataFolder, FEEDBACK_MARKER_FILE)) {
-                    showOnce(player, () -> showFeedbackAsk(player),
-                            () -> plugin.runAsync(() -> new File(dataFolder, FEEDBACK_MARKER_FILE).delete()));
+                if (!offerCloudOnProof(player, dataFolder)
+                        && InstallAge.atLeastDaysOld(dataFolder, InstallAge.todayUtc(), FEEDBACK_MIN_INSTALL_DAYS)) {
+                    claimAndShow(player, dataFolder, FEEDBACK_MARKER_FILE, () -> showFeedbackAsk(player));
                 }
             });
         }
@@ -118,6 +126,29 @@ public final class AdminJoinListener implements Listener {
                 }));
             }
         });
+    }
+
+    /**
+     * Off the main thread. Shows what the local rules caught and the free cloud checks' button, once per install, and
+     * says whether this join shows it. Without a case history there is no count to show, so nothing is said.
+     */
+    private boolean offerCloudOnProof(Player player, File dataFolder) {
+        if (!plugin.settings().api().apiKey().isBlank() || new File(dataFolder, CLOUD_OFFER_MARKER_FILE).exists()
+                || !InstallAge.atLeastDaysOld(dataFolder, InstallAge.todayUtc(), CLOUD_OFFER_MIN_INSTALL_DAYS)) {
+            return false;
+        }
+        long caught = plugin.caseLog().countChatCaughtLocally();
+        return caught >= CLOUD_OFFER_MIN_CAUGHT
+                && claimAndShow(player, dataFolder, CLOUD_OFFER_MARKER_FILE, () -> showCloudOffer(player, caught));
+    }
+
+    /** Off the main thread. {@link #showOnce} for the one join that claims {@code marker}; false when it was taken. */
+    private boolean claimAndShow(Player player, File dataFolder, String marker, Runnable show) {
+        if (!claimMarker(dataFolder, marker)) {
+            return false;
+        }
+        showOnce(player, show, () -> plugin.runAsync(() -> new File(dataFolder, marker).delete()));
+        return true;
     }
 
     /**
@@ -209,9 +240,16 @@ public final class AdminJoinListener implements Listener {
         }
         lines.add(MenuRenderer.clickableLine(messages.text(player, "welcome.surfaces-btn"), "/nmod surface",
                 messages.text(player, "welcome.surfaces-hover"), MenuRenderer.ClickAction.RUN));
-        lines.add(MenuRenderer.clickableLine(messages.text(player, "trial.cta-button"), "/nmod trial",
-                messages.text(player, "trial.cta-hover"), MenuRenderer.ClickAction.RUN));
+        lines.add(TrialPromptSupport.trialButton(messages, player));
         messages.sendMenu(player, lines);
+    }
+
+    /** What the local rules caught, what the cloud checks add and send, and the button that explains them. */
+    private void showCloudOffer(Player player, long caught) {
+        MessageService messages = plugin.messages();
+        messages.send(player, "trial.proof-title", Map.of("count", String.valueOf(caught)));
+        messages.send(player, "trial.proof-sends");
+        messages.sendMenu(player, List.of(TrialPromptSupport.trialButton(messages, player)));
     }
 
     /** One line and three links, never rewarded and shown once per install; {@code opsFeedbackAsk: false} turns it off. */
