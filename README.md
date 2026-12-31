@@ -8,7 +8,7 @@ NeoModeration by Neomechanical moderates chat and map art on Minecraft servers. 
 
 1. Drop `NeoModeration-1.8.0.jar` into `plugins/` and restart.
 2. Run `/nmod test badword`. It shows "Local rules: caught" and "Result: blocked". The preview never blocks or punishes anyone. It checks content rules; message rate, repeats and split messages need live chat.
-3. Optional: for cloud moderation, start free cloud checks. They need no account. `/nmod trial` first says what they send, how their decisions work and which terms starting accepts, then offers a button (or `/nmod trial start` in the console) to begin. Where the free plan is open, your server gets a set number of cloud checks and map pictures a day, with no end date. Otherwise it gets a 14-day trial, which can move to the free plan once that opens.
+3. Optional: for cloud moderation, `/nmod trial` explains the free cloud checks and `/nmod trial start` turns them on: up to 2,000 chat messages and 2,160 map pictures a day, with no account and no end date. It first says what the checks send, how their decisions work and which terms starting accepts.
 
 ```text
 /nmod trial
@@ -172,7 +172,7 @@ moderation:
 - Without a key or a Discord webhook, local rules and anti-spam run and no chat or map content leaves your server. bStats reports technical metrics and aggregate buckets: configuration, cloud state, detections, the detection rate and chat messages a day, how many words are allowed, and the share of online players in another language; it sends no chat, player names or API keys. Turn reporting off in `plugins/bStats/config.yml`.
 - With a key, checked chat is sent to `https://api.neomechanical.com/v1/events` with `no_store` retention and training turned off. Details: [PRIVACY.md](PRIVACY.md).
 - Cloud failures and a busy cloud follow `moderation.chat.failOpen` (true by default). In cloud enforce mode, fail-closed blocks that message without strikes, mutes or other punishment. In cloud monitor mode it goes through; local rules still run.
-- In cloud monitor mode (the trial's default) a message goes through at once and is checked in the background. In enforce mode it waits for the answer, at most 2.5 seconds. Eight cloud requests run at once with a short queue behind them. Map checks run two at a time and never check the same map twice at once.
+- In cloud monitor mode (where free cloud checks start) a message goes through at once and is checked in the background. In enforce mode it waits for the answer, at most 2.5 seconds. Eight cloud requests run at once with a short queue behind them. Map checks run two at a time and never check the same map twice at once.
 - Keys and webhook URLs typed into `/nmod setup`, `/nmod key set` and `/nmod discord` are kept out of the server log.
 - Edit `plugins/NeoModeration/config.yml` for advanced options.
 

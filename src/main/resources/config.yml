@@ -205,8 +205,8 @@ moderation:
     allowedUrls: []
 
   # ---- Cloud moderation (requires a Neomechanical API key) -----------------
-  # Run "/nmod trial" in-game or from the console for a free 14-day cloud
-  # trial; it needs no account. Or sign up at
+  # Run "/nmod trial" in-game or from the console for free daily cloud
+  # checks; they need no account and have no end date. Or sign up at
   # https://neomechanical.com/signup?src=neomoderation, create a key with
   # events:write and usage:read, then run:  /nmod setup <apiKey>
   # Check the key and credits with /nmod doctor. If credits run out, add more
