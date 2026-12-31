@@ -1,4 +1,4 @@
-# Fingerprints of every de_DE text bundled from 1.2.2 to 1.8.0, from git history.
+# Fingerprints of every de_DE text bundled from 1.2.2 to 1.9.0, from git history.
 # An on-disk text matching one of these was never edited by the server, so an update may replace it.
 # Written by the release tooling; never edit by hand.
 action.add-usage	8b9f6b75934e20cf,d79cc2d37151682d
@@ -46,6 +46,7 @@ cases.button.dismiss	c4e93d45384effa9
 cases.button.dismiss-hover	54af099383ea6e7b
 cases.button.history	4e70d8a56db39b17
 cases.button.history-hover	069d8777ba743f0a
+cases.button.import	59294a75eae1339b
 cases.button.mute	4d95ca6610bf81ce
 cases.button.mute-hover	ff625f711efa2970
 cases.button.open-hover	ef4573fb5d22b3c8
@@ -240,6 +241,10 @@ error.no-permission	a8d1109233d2ab30,d8183e063ac65241
 error.player-unknown	95edc92ab2db1052
 error.rule-too-long	34d2e5c0a1f9da84,91bafe7740ab142d
 error.unknown-command	f90cefcae366268b
+feedback.hangar-btn	ca597fd34714bde7
+feedback.modrinth-btn	cf3d4b0a60b3ed8b
+feedback.spigot-btn	5dcc3d4cea3951dc
+feedback.title	5b236b4e03d56e55,b32845358e41930e
 format.date	0e00d7c7a36910e4
 help.dashboard	355a5134209bd226,5c671bc83285a686
 help.desc.action	37b55e9eca15800f,4ad192d0e266cece
@@ -250,7 +255,9 @@ help.desc.discord	8fee919e2f7e6eca
 help.desc.doctor	486332366b5c0f57,d5e08c87a90d5148
 help.desc.false	d101ee0a6d3d859a
 help.desc.help	e1325e3ffa9c7225
+help.desc.import	59294a75eae1339b
 help.desc.key	7801e45b3edee862,b3918e943edf1186
+help.desc.lock	d9a91df6c02b7059
 help.desc.mode	9b9a54ab10c806d8,fdaf4109766c22f9
 help.desc.mute	8c1f18971eafe914
 help.desc.off	031a2ac539a4209c
@@ -259,6 +266,7 @@ help.desc.preset	af64363e01b05546,c895283d2b4bd3e9
 help.desc.privacy	36fdacf8c40a3b23
 help.desc.reload	0a3a8bcc526f2159,318fc37df2b9d7f4
 help.desc.setup	7271a9a672936621,839af3012c1daccc
+help.desc.slow	7c29463cb5295555
 help.desc.status	7950c888cc1231cb,ccb6b39ce791bf63
 help.desc.surface	474bcc9391b97e96,af42420b96dd4ff1
 help.desc.test	0e050157032189f7,7402d023da8164e2
@@ -288,7 +296,9 @@ help.usage.cloudmode	4a371650a534318a
 help.usage.discord	57973a52a267b546
 help.usage.doctor	230b9a589eddd53b
 help.usage.false	a01e0d4dc382b2c5
+help.usage.import	87e10d249d980763
 help.usage.key	ec98108610692ced
+help.usage.lock	14c6236418a42917
 help.usage.mode	f7c636637849c2c6
 help.usage.mute	38dda05dfc369cd4
 help.usage.off	a01e0d4dc382b2c5
@@ -297,6 +307,7 @@ help.usage.preset	d6b69d72970bf75b
 help.usage.privacy	9d7ba26ace4a07f7
 help.usage.reload	caa55280304a444a
 help.usage.setup	010d99e28d04c962,a5b7f62313ef07a6
+help.usage.slow	0cdbaac42bd78131
 help.usage.status	ecbef73636dcbbc0
 help.usage.surface	70c92960c25b5a88
 help.usage.test	24f8e0575c95aebe
@@ -306,6 +317,20 @@ help.usage.unmute	47ff268af4afcc92
 help.usage.url	0a56dfeb72db63da
 help.usage.usage	dbdca0ddb6b326aa
 help.usage.word	ecd203b400a2072d
+import.done	ee9dcf055789457b,f0814c5d7bf261c4
+import.no-folder	6fef463c342236d1
+import.none-found	3c053b550c07d82f
+import.not-yaml	8eaf2ae236964a5b
+import.nothing-new	07b763a5cf380077
+import.preview	30213a2008bdb99b,f9803edc2660dbd5
+import.preview-exceptions	be85c2d9f827d838
+import.preview-left-out	14d7594ce71e81e1
+import.preview-more	e1e97704817edc93
+import.preview-words	0db28641cf032641
+import.too-large	682edc551aea2e64
+import.unreadable	f031401be9706efc,fa313f8eb16ad988
+import.usage	2a237e78d7742caf
+join-notice.text	ac0b8fe090603d4d
 key.cleared	289854f74b2c90ff,3402eb4d3fe001f1
 key.saved	5c8987a971cfbaaa,edcbf7834d55fa6d
 key.usage	62c20484fcb7a4ea,7d21c3ccc9a09286
@@ -379,6 +404,22 @@ privacy.policy-open	f9ddc1d9875d4e3a
 privacy.retention	a0c18aa77f3509f0,a40920b093cadd5b
 privacy.timeout	7b71ea9cdc36e0a7,a2948dc906f98837
 privacy.title	73efe96869ba6dee,9825b8e7627f0332
+raid.blocked.locked	77b3c40017bee27b
+raid.blocked.newcomer_chat	d27dc01ca6f37bed,d6ada13976b15433
+raid.blocked.newcomer_link	26dc01e299899e1e,d73c1b3073b1cf54
+raid.blocked.slow	3f77fae0a4dc22f1,e64abe021990a722
+raid.disabled	237e79a351a8092e,2cc8214d8c78c25a
+raid.lock.already	90efbec93cc8ec3d
+raid.lock.off	3010359bb18164a8
+raid.lock.on	6bb90ce32c4e46f4
+raid.lock.usage	a1c03bb9f9491fdc
+raid.mute.done	853c910daa5d883d
+raid.mute.none	a9a27b9eb0647f96
+raid.mute.unknown	01aaa4062a2e339d
+raid.mute.usage	01c09dde18da3553
+raid.slow.off	9e982f3327994b2c
+raid.slow.on	7ec4c7d56e5116cb,83eca2c72a7a1cd4
+raid.slow.usage	b9dd6981ac59054e,bf94b056187704a0
 reason.any-link	63dd4cd581cc65aa
 reason.cloud	51a3b98715cdff87
 reason.cloud-plain	bce9be39030731ad
@@ -484,6 +525,7 @@ status.local	96bba28a5cd1f9f6
 status.mode	c5ba6acb25b67a37
 status.packs	9fca6f05dd043c27
 status.player-language	d271954886a2cba4
+status.raid	e2272237a782b0c1
 status.rules	1a8e848811add14a,9dcbb190ede137b0,a16013ca760d8009
 status.server-ads	eaf44e3e168bcc91
 status.surfaces	aa77dae3ce86bc46
@@ -497,6 +539,9 @@ status.value.local-monitor	1e06e579e3dd0cef
 status.value.local-surfaces-only	032e05e9987b30ec
 status.value.player-language-off	3a9c9dcf246efb01
 status.value.player-language-on	d0186ed3104d9ce5
+status.value.raid-locked	4a76d6a798907e69
+status.value.raid-on	db4678ad3f51210b
+status.value.raid-open	9a80891df52590c2
 status.value.server-ads-off	cee957ae419cb1d1
 status.value.server-ads-on	3b0cc74af19de181
 status.value.surfaces-off	ef637385cadb5989
@@ -606,6 +651,8 @@ trial.keep-in-game	0f83b628ce6019c2,fdc9e797f46ba553
 trial.lifetime-limit	911a4854b0173de0
 trial.moderation-off	e4537103ea4d1d38
 trial.pending	894e42f03b0785c5,f4f059a337f4e1df,fcd2b58b89a372f1
+trial.proof-sends	97c0623879252352
+trial.proof-title	f31712111273a41b
 trial.rate-limited	5c5e2b294612e35c,875147ceddeb414c
 trial.refused-already_back	033e687cb3575b54
 trial.refused-already_free_plan	6933942a20b0e6c8
