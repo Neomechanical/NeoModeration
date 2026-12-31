@@ -1,4 +1,10 @@
-NeoModeration by Neomechanical filters Minecraft chat. It blocks swearing, slurs, scam links, ads for other servers and spam as soon as it is installed, with no account or API key.
+NeoModeration by Neomechanical is a free chat filter for Minecraft servers.
+
+- Blocks swearing, slurs, scam links, ads for other servers and spam as soon as it is installed.
+- The filter is free and runs on your server, with no account or API key.
+- Optional AI checks read chat and map art, free up to 2,000 messages a day with no end date.
+
+![A staff alert: NeoModeration blocks a server ad and tells staff why](https://raw.githubusercontent.com/Neomechanical/NeoModeration/main/assets/screenshots/staff-alert-close.png)
 
 ## What a new install does
 
@@ -35,13 +41,14 @@ To have local rules alert staff without blocking, run `/nmod mode monitor`.
 
 The Neomechanical Moderation API's AI models can read each chat message for its meaning, in eight categories: sexual content, hate, harassment, violence, scams, spam, illicit activity and self-harm. It can also check map art when a player holds a filled map, puts one in an item frame or right-clicks one there, up to 30 new pictures per player an hour.
 
-- `/nmod trial` explains what a free 14-day trial sends, and `/nmod trial start` starts it. It needs no account, and each server can start one trial.
+- `/nmod trial` explains the free cloud checks and `/nmod trial start` turns them on: up to 2,000 chat messages and 2,160 map pictures a day, with no account and no end date.
+- When the day's free checks are used up, your local rules carry on until 00:00 UTC.
 - To use your own workspace, create a Neomechanical account (see Links below), create an API key with the `events:write` and `usage:read` scopes, and run `/nmod setup <key>`.
 - Cloud decisions only alert staff until you run `/nmod cloudmode enforce`, and while they only alert, chat never waits for them. In enforce mode a flagged map is taken from the player holding it, and one hanging in an item frame is taken down.
 - `/nmod preset family`, `community` or `minimal` sets how strict each category is.
 - If the cloud cannot be reached, chat goes through and local rules keep running. Chat waits at most 2.5 seconds for a cloud answer.
 - Each check sends one message, or one map image, with the player's name and UUID to `api.neomechanical.com` over HTTPS. Earlier messages are never sent. `/nmod privacy` shows what your settings send.
-- Cloud checks use credits, and `/nmod usage` shows how many are left.
+- With your own workspace key, checks use that workspace's plan or credits, and `/nmod usage` shows what is left.
 
 ## Privacy and metrics
 

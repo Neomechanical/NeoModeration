@@ -3,7 +3,6 @@ package com.neomechanical.neomoderation.listing;
 import com.neomechanical.neomoderation.NeoModerationPlugin;
 import com.neomechanical.neomoderation.commands.NeoModerationCommand;
 import com.neomechanical.neomoderation.moderation.ChatModerationCoordinator;
-import com.neomechanical.neomoderation.moderation.TrialClient;
 import org.bukkit.Server;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -282,10 +281,10 @@ class ListingCopyTest {
         assertEquals(categories, named.group(2).split(", | and ").length,
                 "the copy must name each of config.yml's cloud categories: " + named.group(2));
 
-        Field trialDays = TrialClient.class.getDeclaredField("TRIAL_DAYS");
-        trialDays.setAccessible(true);
-        assertTrue(text.contains("free " + trialDays.getInt(null) + "-day trial"),
-                "the copy must give TrialClient.TRIAL_DAYS as the trial length");
+        // The free plan's daily allowance is the server's; it is only ever raised, so the copy says "up to".
+        assertTrue(text.contains("up to 2,000 chat messages and 2,160 map pictures a day, with no account and no end date."),
+                "the copy must give the free cloud checks' daily allowance");
+        assertFalse(text.contains("-day trial"), "the free cloud checks have no end date; the copy must not offer a trial");
     }
 
     /** The words of a Markdown page, without its markup or its pictures (a store with no gallery shows one in the page). */
