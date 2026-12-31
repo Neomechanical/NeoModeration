@@ -64,6 +64,20 @@ class FilterImporterTest {
     }
 
     @Test
+    void listsInsideAListAreNoWordsAndCannotFillTheMemory(@org.junit.jupiter.api.io.TempDir Path temp)
+            throws IOException {
+        Path folder = Files.createDirectory(temp.resolve("Nested"));
+        StringBuilder nested = new StringBuilder("a0: &a0 [zork, zork]\n");
+        for (int i = 1; i <= 30; i++) {
+            nested.append("a").append(i).append(": &a").append(i).append(" [*a").append(i - 1).append(", *a").append(i - 1).append("]\n");
+        }
+        Files.writeString(folder.resolve("bomb.yml"), nested + "banned-words: [*a30, grue]\n");
+        Files.writeString(folder.resolve("loop.yml"), "banned-words: &loop [*loop, frob]\n");
+
+        assertEquals(List.of("grue", "frob"), new FilterImporter(temp).read(folder).bannedWords());
+    }
+
+    @Test
     void aBareWhitelistCountsOnlyAtTheTopOrUnderASectionAboutWords(@org.junit.jupiter.api.io.TempDir Path temp)
             throws IOException {
         Path folder = Files.createDirectory(temp.resolve("Other"));

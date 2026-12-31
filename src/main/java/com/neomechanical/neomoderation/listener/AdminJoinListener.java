@@ -82,14 +82,16 @@ public final class AdminJoinListener implements Listener {
             return;
         }
         String newer = plugin.newerVersion();
-        if (newer != null && toldAboutUpdate.add(player.getUniqueId())) {
+        boolean tellsUpdate = newer != null && toldAboutUpdate.add(player.getUniqueId());
+        if (tellsUpdate) {
             plugin.runForEntity(player, () -> tellAboutUpdate(player, newer));
         }
         File dataFolder = plugin.getDataFolder();
         boolean cardDue = !welcomed.get() && plugin.settings().enabled() && plugin.settings().api().apiKey().isBlank()
                 && !new File(dataFolder, MARKER_FILE).exists();
-        if (!cardDue && plugin.settings().enabled() && plugin.settings().opsFeedbackAsk()) {
-            // One line a join: the feedback line waits for the next join when this one shows the cloud line.
+        if (!tellsUpdate && !cardDue && plugin.settings().enabled() && plugin.settings().opsFeedbackAsk()) {
+            // One line a join: the feedback line waits for the next join when this one shows the cloud line, and both wait
+            // for one without the update line.
             plugin.runAsync(() -> {
                 if (!offerCloudOnProof(player, dataFolder)
                         && InstallAge.atLeastDaysOld(dataFolder, InstallAge.todayUtc(), FEEDBACK_MIN_INSTALL_DAYS)) {

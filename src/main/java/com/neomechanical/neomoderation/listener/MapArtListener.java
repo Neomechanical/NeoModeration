@@ -53,7 +53,8 @@ public final class MapArtListener implements Listener {
     private static final String SURFACE = "map_art";
     /** The category a map that could not be checked is handled under, with {@code mapArt.failClosed} on. */
     static final String UNCHECKED = "unchecked";
-    private static final String FRAME_SURFACE = "map_frame";
+    /** A framed map somebody came across: its case names who found it, not who made it, so it never mutes. */
+    public static final String FRAME_SURFACE = "map_frame";
     /** Who the cloud is told showed a map that was already hanging: the frame, not whoever clicked it. */
     private static final String FRAME_ACTOR = "item_frame";
     private static final long HOUR_MS = 3_600_000L;

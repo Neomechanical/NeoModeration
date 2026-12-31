@@ -190,6 +190,7 @@ class RaidControlsTest {
     @Test
     void theProcessorLocksChatForEveryoneWithoutBypassAndTellsThem() {
         YamlConfiguration config = new YamlConfiguration();
+        config.set("moderation.enabled", true);
         config.set("moderation.raid.enabled", true);
         NeoModerationPlugin plugin = TestPlugin.with(config);
         Player member = TestPlugin.player("Steve", "en_us");
@@ -212,6 +213,7 @@ class RaidControlsTest {
     @Test
     void aModeratorWithoutBypassStillSpeaksThroughALock() {
         YamlConfiguration config = new YamlConfiguration();
+        config.set("moderation.enabled", true);
         config.set("moderation.raid.enabled", true);
         NeoModerationPlugin plugin = TestPlugin.with(config);
         Player mod = TestPlugin.player("Alex", "en_us");
@@ -228,6 +230,21 @@ class RaidControlsTest {
     void theProcessorLetsEveryoneChatWhileTheSwitchIsOff() {
         NeoModerationPlugin plugin = TestPlugin.with(new YamlConfiguration());
         Player member = TestPlugin.player("Steve", "en_us");
+        raid.setLocked(true);
+        ChatModerationProcessor processor = new ChatModerationProcessor(plugin, plugin.coordinator(),
+                mock(PlayerMuteService.class), new SpamDetector(), mock(DetectionHandler.class), raid);
+
+        assertEquals(ChatDecision.allow(), processor.handleChat(member, "hello", true));
+    }
+
+    @Test
+    void nothingHoldsChatBackWhileModerationIsSwitchedOff() {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("moderation.raid.enabled", true);
+        config.set("moderation.enabled", false);
+        NeoModerationPlugin plugin = TestPlugin.with(config);
+        Player member = TestPlugin.player("Steve", "en_us");
+        when(member.getFirstPlayed()).thenReturn(LONG_AGO);
         raid.setLocked(true);
         ChatModerationProcessor processor = new ChatModerationProcessor(plugin, plugin.coordinator(),
                 mock(PlayerMuteService.class), new SpamDetector(), mock(DetectionHandler.class), raid);

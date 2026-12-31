@@ -7,6 +7,7 @@ import com.neomechanical.neomoderation.messages.MenuRenderer;
 import com.neomechanical.neomoderation.messages.MessageService;
 import com.neomechanical.neomoderation.moderation.CaseLog;
 import com.neomechanical.neomoderation.commands.DurationParser;
+import com.neomechanical.neomoderation.listener.MapArtListener;
 import org.bukkit.command.CommandSender;
 
 import java.util.ArrayList;
@@ -150,6 +151,10 @@ public class CasesCmd implements SubCommand {
             List<String> unknown = new ArrayList<>();
             for (Long id : ids) {
                 plugin.caseLog().byId(id).ifPresentOrElse(row -> {
+                    if (MapArtListener.FRAME_SURFACE.equals(row.surface())) {
+                        // The case names the player who came across the framed map, who did nothing.
+                        return;
+                    }
                     try {
                         targets.putIfAbsent(UUID.fromString(row.uuid()), row.player());
                     } catch (IllegalArgumentException | NullPointerException noPlayer) {
