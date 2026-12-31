@@ -1,12 +1,8 @@
 # Gallery screenshots and banner (NeoModeration#19)
 
-Status: drafts for the owner's look. Nothing is uploaded. Modrinth's wording is in `summary-modrinth.txt` (256
-characters at most) and Hangar's own summary is `summary-hangar.txt` (120 at most); both are covered by
-`ListingCopyTest`. SpigotMC and the shared summary stay `summary.txt` (100 at most). Upload with the owner's own
-accounts on his yes.
-
-The store banner is not drawn here: it is made as a style frame in neomechanical-media, approved by the owner, and
-its approved export comes into this folder through the media sync.
+Modrinth's wording is in `summary-modrinth.txt` (256 characters at most) and Hangar's own summary is
+`summary-hangar.txt` (120 at most); both are covered by `ListingCopyTest`. SpigotMC and the shared summary use
+`summary.txt` (100 at most).
 
 ## Screenshots still to take
 
