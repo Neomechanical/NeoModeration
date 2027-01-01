@@ -25,18 +25,21 @@ To show `****` in place of a bad word: `/nmod surface chat censor`.
 
 - An alert in chat with who, what and why, and in Discord with `/nmod discord`.
 - Everything it caught in `/nmod cases`, with buttons to mute the player or allow the word.
-- Nobody is muted, kicked or banned until you set up `/nmod action`.
+- Nobody is muted, kicked or banned until you set `/nmod action`.
 - Checks for signs, books, item names and private messages, off until you turn them on in `/nmod surface`.
+- `/nmod lock` and `/nmod slow` for raids, off until you turn them on in `config.yml`.
+
+Coming from another chat filter? `/nmod import PLUGIN` copies its words across once you confirm.
 
 ## Optional AI checks
 
-`/nmod ai start` also catches insults and threats with no swear word, free for up to 2,000 chat messages and 2,160 map pictures a day, with no account and no end date. It only alerts your staff until you run `/nmod cloudmode enforce`. Each message goes to Neomechanical with the player's name and UUID. Without this or a Discord webhook, no chat leaves your server; bStats gets only counts and settings.
+`/nmod ai start` also catches insults and threats with no swear word, free for up to 2,000 chat messages and 2,160 map pictures a day, with no account and no end date. It only alerts your staff until you run `/nmod cloudmode enforce`. Each message goes to Neomechanical with the player's name and UUID. Without this or Discord alerts, no chat leaves your server; bStats gets only counts and settings.
 
 Need more? Run `/nmod ai status` in game and press "Keep cloud moderation".
 
 ## Versions
 
-Minecraft 1.18.2 to 26.4.1 on Paper (26.4.1 is still a Paper beta). Also tested on Spigot, Purpur and Folia 1.21.11. Messages and word lists are in English, Spanish, French, German, Portuguese and Turkish.
+Minecraft 1.18.2 to 26.4.1 on Paper (26.4.1 is still a beta), and Spigot, Purpur and Folia 1.21.11. Messages and word lists are in English, Spanish, French, German, Portuguese and Turkish.
 
 ## Links
 

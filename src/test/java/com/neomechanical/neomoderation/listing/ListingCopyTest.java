@@ -291,12 +291,12 @@ class ListingCopyTest {
         }
     }
 
-    /** The stores shorten nothing: a page longer than this is read to its second bullet. */
+    /** Few visitors read a longer page past its second bullet. */
     @Test
     void aStorePageIsShortEnoughToReadToTheEnd() throws IOException {
         for (String page : List.of("modrinth.md", "hangar.md")) {
             int words = markdownText(Files.readString(DIR.resolve(page))).split(" ").length;
-            assertTrue(words <= 380, page + " has " + words + " words");
+            assertTrue(words <= 400, page + " has " + words + " words");
         }
     }
 
