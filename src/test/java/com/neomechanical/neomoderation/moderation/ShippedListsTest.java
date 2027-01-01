@@ -173,6 +173,8 @@ class ShippedListsTest {
             "en: bad word = badword",
             "en: go ok = gook",
             "en: gg go ok = gook",
+            "en: pen is = penis",
+            "en: pen i is = penis",
             "en: put a = puta",
             "en: put as = putas",
             "en: put to = puto",

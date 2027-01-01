@@ -29,7 +29,9 @@ class HelpCmdTest {
     private static List<String> help(Map<String, SubCommand> commands, boolean permitted, String... args) {
         CommandSender sender = mock(CommandSender.class);
         when(sender.hasPermission(anyString())).thenReturn(permitted);
-        new HelpCmd(TestPlugin.with(new YamlConfiguration()), commands).execute(sender, "nmod", args);
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("moderation.enabled", true);
+        new HelpCmd(TestPlugin.with(config), commands).execute(sender, "nmod", args);
         return TestPlugin.lines(sender);
     }
 

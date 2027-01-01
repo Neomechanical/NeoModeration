@@ -5,7 +5,7 @@ main: com.neomechanical.neomoderation.NeoModerationPlugin
 load: POSTWORLD
 authors:
   - Neomechanical
-website: https://neomechanical.com/docs/use-cases/minecraft
+website: https://github.com/Neomechanical/NeoModeration#setup
 prefix: NeoModeration
 api-version: 1.18
 folia-supported: true

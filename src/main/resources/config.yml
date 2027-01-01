@@ -100,8 +100,8 @@ moderation:
     # listed word ("put a torch here"), and for the language packs' words so do
     # the player's own language's. A word written with a space, such as
     # "ass hole", is caught however it is spaced.
-    # Inflections are listed explicitly. "badword" is kept so the documented
-    # check /nmod test badword works.
+    # Inflections are listed explicitly. "badword" is a harmless word for
+    # trying the filter: /nmod test badword.
     bannedWords:
       - "badword"
       - "fuck"
@@ -393,7 +393,7 @@ moderation:
     # holding it back (false).
     failOpen: true
     # Replace locally matched words and links with **** instead of blocking the
-    # whole message. Censored messages still count strikes and alert staff,
+    # whole message. In game: /nmod surface chat censor (or block). Censored messages still count strikes and alert staff,
     # but skip the actions above. Cloud decisions are never censored: they
     # block or alert, as cloudMode says.
     censorLocalDetections: false

@@ -1,67 +1,61 @@
-NeoModeration by Neomechanical is a free chat filter for Minecraft servers.
-[LIST]
-[*]Blocks swearing, slurs, scam links, ads for other servers and spam as soon as it is installed.
-[*]The filter is free and runs on your server, with no account or API key.
-[*]Optional AI checks read chat and map art, free up to 2,000 messages a day with no end date.
-[/LIST]
+NeoModeration by Neomechanical is a free chat filter for Minecraft servers. It stops swearing, slurs, server ads, scam links and spam from the first start, with no account.
 
-[B]What a new install does[/B]
-[LIST]
-[*]Blocks messages that contain a word from starter lists of swear words and slurs: English, plus the Spanish, French, German, Portuguese or Turkish list that matches [FONT=Courier New]locale[/FONT] in [FONT=Courier New]config.yml[/FONT] ([FONT=Courier New]languagePacks[/FONT] turns on more). A word only matches from the start of a word to the end of one, so "assignment" and "Scunthorpe" stay clean, and so do everyday words that together spell a listed word, as in "put a torch here". A word one language uses every day, such as French "retard" (late), passes on servers in that language, and for players writing in it if you allow that.
-[*]Also matches common disguises of a listed word: spaced, punctuated or stretched letters, accents, look-alike letters, leetspeak such as [FONT=Courier New]b4dw0rd[/FONT], and words split across rapid short messages.
-[*]Blocks ads for other Minecraft servers: public IP addresses, addresses with a port, [FONT=Courier New]play.[/FONT] and [FONT=Courier New]mc.[/FONT] style addresses, free hosts such as [FONT=Courier New]aternos.me[/FONT], and "join myserver.net". Ordinary links stay. Let your own server's address through with [FONT=Courier New]/nmod allow url[/FONT].
-[*]Blocks a starter list of IP-grabber and scam links, including ones written with [FONT=Courier New](dot)[/FONT] or [FONT=Courier New][.][/FONT].
-[*]Blocks spam: message floods, the same message again and again and long runs of one character. Messages in capitals go out in lower case.
-[*]Tells the player why a message was stopped, in their own game language.
-[*]Alerts staff with the [FONT=Courier New]neomoderation.notify[/FONT] permission (operators by default), showing the player, the message, the reason and the action taken. Staff who may open cases can click an alert for that player's history. During a raid, alerts pause, then one line says how many staff missed.
-[*]Lets moderators with [FONT=Courier New]neomoderation.moderate[/FONT] use cases, mutes and tests while settings stay with admins.
-[*]Logs each detection as a case on your server. [FONT=Courier New]/nmod cases[/FONT] lists them; open one to resolve or dismiss it, allow the word or mute the player. The log leaves out the message text unless you turn it on.
-[/LIST]
-A new install never mutes, kicks or bans a player or clears chat. Review the starter lists for your server and change them with [FONT=Courier New]/nmod word[/FONT], [FONT=Courier New]/nmod url[/FONT] and [FONT=Courier New]/nmod allow[/FONT].
+[URL='https://bstats.org/plugin/bukkit/NeoModeration/32542']About 95 servers run it[/URL].
 
-[B]First check[/B]
+[SIZE=5][B]Install[/B][/SIZE]
+
 [LIST=1]
-[*]Put the jar in [FONT=Courier New]plugins/[/FONT] and restart the server.
-[*]Run [FONT=Courier New]/nmod test badword[/FONT]. The preview shows the starter rule flagging and blocking the word, and it never acts on a player.
-[*]Run [FONT=Courier New]/nmod doctor[/FONT] to check your setup.
-[/LIST]
-To have local rules alert staff without blocking, run [FONT=Courier New]/nmod mode monitor[/FONT].
-
-[B]Options, all off on a new install[/B]
-[LIST]
-[*]Star out matched words and links and let the rest of the message through ([FONT=Courier New]moderation.chat.censorLocalDetections[/FONT] in [FONT=Courier New]config.yml[/FONT]).
-[*]Block every link and server IP address, including ones written with [FONT=Courier New](dot)[/FONT] or [FONT=Courier New][.][/FONT] ([FONT=Courier New]moderation.offline.blockAnyUrl[/FONT]).
-[*]Check signs, books, anvil renames and chat commands such as [FONT=Courier New]/msg[/FONT] and [FONT=Courier New]/me[/FONT] with [FONT=Courier New]/nmod surface[/FONT]. Each can monitor, censor or block. Command checks also catch a player who sends those commands too fast.
-[*]Send detection alerts to a Discord staff channel with [FONT=Courier New]/nmod discord[/FONT], and check the webhook with [FONT=Courier New]/nmod discord test[/FONT].
-[*]Add actions after a block with [FONT=Courier New]/nmod action[/FONT]: clear chat, mute, kick or ban. Mutes need no other plugin and cover private messages too ([FONT=Courier New]/msg[/FONT], [FONT=Courier New]/tell[/FONT], [FONT=Courier New]/r[/FONT], [FONT=Courier New]/me[/FONT], [FONT=Courier New]/mail[/FONT] and their aliases), and [FONT=Courier New]/nmod mute[/FONT] mutes a player by hand.
-[*]Add a strike for each blocked or starred-out message and act when a player reaches a set count ([FONT=Courier New]moderation.strikes[/FONT]).
+[*]Put the jar in [FONT=Courier New]plugins/[/FONT] and restart. It needs Java 17 or newer.
+[*]Type a swear word in chat. It is stopped and you are told why.
+[*]Run [FONT=Courier New]/nmod allow url add play.yourserver.net[/FONT] so players can share your own address.
 [/LIST]
 
-[B]Optional cloud checks[/B]
-The Neomechanical Moderation API's AI models can read each chat message for its meaning, in eight categories: sexual content, hate, harassment, violence, scams, spam, illicit activity and self-harm. It can also check map art when a player holds a filled map, puts one in an item frame or right-clicks one there, up to 30 new pictures per player an hour.
+A rank with the [FONT=Courier New]*[/FONT] permission skips the filter: test with [FONT=Courier New]/nmod test[/FONT] or a normal player.
+
+[SIZE=5][B]What it stops[/B][/SIZE]
+
 [LIST]
-[*][FONT=Courier New]/nmod trial[/FONT] explains the free cloud checks and [FONT=Courier New]/nmod trial start[/FONT] turns them on: up to 2,000 chat messages and 2,160 map pictures a day, with no account and no end date.
-[*]When the day's free checks are used up, your local rules carry on until 00:00 UTC.
-[*]To use your own workspace, [URL='https://neomechanical.com/signup?src=neomoderation_spigot']create an account[/URL], create an API key with the [FONT=Courier New]events:write[/FONT] and [FONT=Courier New]usage:read[/FONT] scopes, and run [FONT=Courier New]/nmod setup <key>[/FONT].
-[*]Cloud decisions only alert staff until you run [FONT=Courier New]/nmod cloudmode enforce[/FONT], and while they only alert, chat never waits for them. In enforce mode a flagged map is taken from the player holding it, and one hanging in an item frame is taken down.
-[*][FONT=Courier New]/nmod preset family[/FONT], [FONT=Courier New]community[/FONT] or [FONT=Courier New]minimal[/FONT] sets how strict each category is.
-[*]If the cloud cannot be reached, chat goes through and local rules keep running. Chat waits at most 2.5 seconds for a cloud answer.
-[*]Each check sends one message, or one map image, with the player's name and UUID to [FONT=Courier New]api.neomechanical.com[/FONT] over HTTPS. Earlier messages are never sent. [FONT=Courier New]/nmod privacy[/FONT] shows what your settings send.
-[*]With your own workspace key, checks use that workspace's plan or credits, and [FONT=Courier New]/nmod usage[/FONT] shows what is left.
+[*]Swearing and slurs, also written [FONT=Courier New]b4dw0rd[/FONT] or [FONT=Courier New]b a d w o r d[/FONT]. "Assignment" stays clean.
+[*]Ads for other servers: IP addresses, [FONT=Courier New]play.[/FONT] addresses and [FONT=Courier New]join myserver.net[/FONT].
+[*]Scam and IP-grabber links. Discord invites pass until you run [FONT=Courier New]/nmod url add discord.gg[/FONT].
+[*]Spam: floods, repeats and [FONT=Courier New]aaaaaaaaaa[/FONT]. Messages in capitals go out in lower case.
 [/LIST]
 
-[B]Privacy and metrics[/B]
-Without an API key or a Discord webhook, no chat or map content leaves your server. NeoModeration sends technical metrics to bStats, which hold no chat, player names or API keys. Turn them off in [FONT=Courier New]plugins/bStats/config.yml[/FONT]. Once at startup, NeoModeration asks GitHub whether a newer version exists. Turn that off with [FONT=Courier New]updateCheck[/FONT] in [FONT=Courier New]config.yml[/FONT].
+To show [FONT=Courier New]****[/FONT] in place of a bad word: [FONT=Courier New]/nmod surface chat censor[/FONT].
 
-[B]Compatibility[/B]
-NeoModeration runs on Spigot, Paper and Purpur, Minecraft 1.18.2 to 26.3, and on Folia. Release checks run on Paper 1.18.2, 1.19.4, 1.20.6, 1.21.11, 26.1.2, 26.2 and 26.3, on Folia 1.21.11, on Spigot 1.21.11 and on Purpur 1.21.11. In-game messages are in English, Spanish, French, German, Portuguese or Turkish, and each player reads them in their own game language.
+[SIZE=5][B]What your staff get[/B][/SIZE]
 
-[B]Links[/B]
 [LIST]
-[*][URL='https://neomechanical.com/docs/use-cases/minecraft?src=neomoderation_spigot']Minecraft guide[/URL]
-[*][URL='https://github.com/Neomechanical/NeoModeration']Source code[/URL]
+[*]An alert in chat with who, what and why, and in Discord with [FONT=Courier New]/nmod discord[/FONT].
+[*]Everything it caught in [FONT=Courier New]/nmod cases[/FONT], with buttons to mute the player or allow the word.
+[*]Nobody is muted, kicked or banned until you set that up with [FONT=Courier New]/nmod action[/FONT].
+[*]Checks for signs, books, item names and private messages, once you turn them on with [FONT=Courier New]/nmod surface[/FONT].
+[/LIST]
+
+[SIZE=5][B]Optional AI checks[/B][/SIZE]
+
+[FONT=Courier New]/nmod ai start[/FONT] also catches insults and threats with no swear word, free for up to 2,000 chat messages and 2,160 map pictures a day, with no account and no end date. Each message goes to Neomechanical with the player's name and UUID. It only alerts your staff until you run [FONT=Courier New]/nmod cloudmode enforce[/FONT].
+
+Need more? Run [FONT=Courier New]/nmod ai status[/FONT] in game and press "Keep cloud moderation" to add an account and keep your free checks.
+
+[SIZE=5][B]Privacy[/B][/SIZE]
+
+Without the AI checks or a Discord webhook, no chat leaves your server. bStats gets counts and settings, with no chat or player names.
+
+[SIZE=5][B]Versions[/B][/SIZE]
+
+Minecraft 1.18.2 to 26.3 on Paper. Also tested on Spigot, Purpur and Folia 1.21.11. Messages and word lists are in English, Spanish, French, German, Portuguese and Turkish.
+
+[SIZE=5][B]Links[/B][/SIZE]
+
+[LIST]
+[*][URL='https://github.com/Neomechanical/NeoModeration#setup']Setup guide[/URL]
+[*][URL='https://neomechanical.com/docs/use-cases/minecraft?src=neomoderation_spigot']How the AI checks work[/URL]
+[*][URL='https://discord.gg/cxvHAQRJPk']Ask a question on Discord[/URL]
 [*][URL='https://github.com/Neomechanical/NeoModeration/issues']Report a problem[/URL]
+[*][URL='https://github.com/Neomechanical/NeoModeration']Source code[/URL]
 [/LIST]
 
-[B]Hosting partner[/B]
+[SIZE=5][B]Hosting partner[/B][/SIZE]
+
 Need a server host? [URL='https://realisticnode.com/neomoderation']RealisticNode[/URL] hosts Minecraft servers; the code NEOMODERATION takes 10% off. We earn a share if you buy through this link.

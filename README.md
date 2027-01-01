@@ -1,37 +1,37 @@
 # NeoModeration
 
-NeoModeration by Neomechanical moderates chat and map art on Minecraft servers. Starter lists of swear words and slurs, scam-link rules, server-ad blocking and anti-spam run on your server with no account. A new install blocks what those rules match, tells the player why, alerts staff and logs a case. It never mutes, kicks or bans anyone unless you set that up. Optional Neomechanical cloud checks read chat for its meaning and check map art.
+NeoModeration by Neomechanical is a free chat filter for Minecraft servers. It stops swearing, slurs, server ads, scam links and spam from the first start, with no account and no other plugin. A blocked message is not sent, the player is told why, staff get an alert and it is kept as a case. Nobody is muted, kicked or banned until you set that up.
 
-`/nmod test <message>` previews a decision without acting on anyone. Run `/nmod mode monitor` to have local rules alert staff without blocking. Cloud decisions start in monitor mode even while local rules block; turn cloud blocking on with `/nmod cloudmode enforce` once you have watched them. `/nmod privacy` shows what your settings send ([privacy details](PRIVACY.md)).
+Optional AI checks also read what a message means and look at map art. They are free up to 2,000 chat messages and 2,160 map pictures a day, with no account and no end date.
+
+[About 95 servers run it](https://bstats.org/plugin/bukkit/NeoModeration/32542), as counted by bStats.
 
 ## Setup
 
-1. Drop `NeoModeration-1.9.0.jar` into `plugins/` and restart.
-2. Run `/nmod test badword`. It shows "Local rules: caught" and "Result: blocked". The preview never blocks or punishes anyone. It checks content rules; message rate, repeats and split messages need live chat.
-3. Optional: for cloud moderation, `/nmod ai` explains the free cloud checks and `/nmod ai start` turns them on: up to 2,000 chat messages and 2,160 map pictures a day, with no account and no end date. It first says what the checks send, how their decisions work and which terms starting accepts.
+1. Put `NeoModeration-1.9.1.jar` in `plugins/` and restart. It needs Java 17 or newer.
+2. Type a swear word in chat. It is stopped and you are told why.
+3. Run `/nmod allow url add play.yourserver.net` so players can share your own address.
 
-```text
-/nmod ai
-```
+If your rank has the `*` permission, you skip the filter: test with `/nmod test <message>` or from a normal player's account. `/nmod test` tries any message without sending it, and never punishes anyone. It does not count messages, so spam limits need real chat.
 
-Or connect an existing workspace key:
+Good to know:
 
-```text
-/nmod setup YOUR_KEY
-```
+- `/nmod mode monitor` tells staff without blocking anything. `/nmod mode enforce` blocks again.
+- `/nmod surface chat censor` shows `****` in place of a bad word and lets the rest of the message through. `/nmod surface chat block` holds the whole message back again.
+- Discord invites pass until you run `/nmod url add discord.gg`. Then let your own through with `/nmod allow url add discord.gg/yours`. An invite written as `discord.com/invite` needs its own line: `/nmod url add discord.com/invite`.
+- `/nmod doctor` lists every setting that needs attention.
 
-4. Run `/nmod doctor` to check the key, the connection and your credits. If credits run out, it links to the [billing page](https://neomechanical.com/billing?src=neomoderation_credits). Then run `/nmod test hello` to check a real cloud request.
-5. Watch the cloud's decisions in staff alerts. When you trust them, let them block:
+## AI checks
 
-```text
-/nmod cloudmode enforce
-```
+A word list cannot read meaning. Harassment and threats in plain words, encouragement to self-harm, scams with no banned word and abuse in other languages all pass one. The Neomechanical Moderation API's AI models read each message in eight categories: sexual content, hate, harassment, violence, scams, spam, illicit activity and self-harm.
 
-## Why add cloud moderation?
+1. `/nmod ai` says what the checks send, how their decisions work and which terms starting accepts. `/nmod ai start` turns them on.
+2. At first they only alert staff, so you can see what they would stop. When you trust them, run `/nmod cloudmode enforce`.
+3. `/nmod ai status` shows today's checks. When they are used up, the word lists carry on alone until 00:00 UTC (or, with `moderation.chat.failOpen: false`, chat waits for the checks). Each player can use at most a quarter of the day's checks.
 
-The local rules catch listed words, links and server ads, including spaced-out, accented and look-alike spellings. What they cannot do is read meaning. Harassment and threats in plain words, encouragement to self-harm, scams that never use a banned word, sexual talk and abuse in languages without a word pack all pass a word list. The cloud reads each message for its meaning in eight categories and checks map art.
+To check more than that, run `/nmod ai status` in game and press [Keep cloud moderation]. It puts the plan in a free account, keeps your free checks, and lets you pay for the ones past them.
 
-Free cloud checks run on your own chat, and their decisions only alert staff until you turn blocking on, so you can judge them before they block anything. On the free plan, `/nmod status` shows today's checks. When they are used up, local rules carry on alone until 00:00 UTC (or, with `moderation.chat.failOpen: false`, chat waits for them), and each player can use at most a quarter of the day's checks. Keep the plan in a free account (`/nmod ai status` in game) to keep checking past the daily limit on credits. [How the cloud checks Minecraft chat](https://neomechanical.com/docs/use-cases/minecraft?src=neomoderation_github).
+If you already have a Neomechanical account, connect its key with `/nmod setup YOUR_KEY`. That key replaces the free checks a server has. `/nmod doctor` checks the key, the connection and your credits, and links to the [billing page](https://neomechanical.com/billing?src=neomoderation_credits) if they run out. [How the AI checks Minecraft chat](https://neomechanical.com/docs/use-cases/minecraft?src=neomoderation_github).
 
 ## What runs without a key
 
@@ -40,9 +40,9 @@ Free cloud checks run on your own chat, and their decisions only alert staff unt
 - IP grabbers and fake giveaway links from a starter list are blocked, including ones written with `(dot)` or `[.]`.
 - Anti-spam blocks message floods, the same message again, character floods and command floods, and lets messages in capitals through in lower case. Spam is only blocked; your actions stay for abuse. Tune it under `moderation.spam`.
 - Players whose message, sign, book, item name or command is stopped are told why, in their own game language (`moderation.tellPlayers`).
-- `moderation.chat.censorLocalDetections: true` stars out matched words and lets the rest of the message through.
+- `/nmod surface chat censor` (`moderation.chat.censorLocalDetections: true`) stars out matched words and lets the rest of the message through.
 - Strikes are off on a new install. Turn them on under `moderation.strikes` to act when a player reaches a set count.
-- `/nmod surface` shows a clickable menu to check signs, books, item names and commands, each set to off, monitor, censor or block (all off by default).
+- `/nmod surface` shows a clickable menu: stars or a block in chat, and whether to check signs, books, item names and commands, each set to off, monitor, censor or block (all off by default).
 - `/nmod cases [player]` lists detections from a local SQLite log. Open one to resolve or dismiss it, allow the word or mute the player.
 
 ## Staff tools
@@ -52,7 +52,6 @@ Free cloud checks run on your own chat, and their decisions only alert staff unt
 - `/nmod mute <player> [duration]` and `/nmod unmute <player>` mute a player by hand, with no other plugin. A mute covers public chat, private messages (`/msg`, `/tell`, `/r` and any alias the server has for them, such as EssentialsX's `/m`), `/me`, sending `/mail`, `/teammsg`, mcMMO party chat and the rest of `scannedCommands`. Channel chat other plugins add, such as TownyChat's, is not covered.
 - `/nmod allow word|url add <value>` fixes a false positive at once. Allowed phrases and links always win.
 - `/nmod preset family|community|minimal` sets how strict the cloud is without touching local rules or actions. Each category also takes its own threshold (0.05 to 0.99) in `config.yml`.
-- `/nmod doctor` lists every setting that needs attention.
 - Raid tools are off until you set `moderation.raid.enabled: true`. Then `/nmod lock` stops chat for everyone but staff until `/nmod lock off`, `/nmod slow <time>` lets each player chat once per that long, `/nmod cases mute <id> <id> ...` mutes the players behind those cases, and new players wait before they can chat (`newcomerChatDelaySeconds`, 30) and post a link (`newcomerLinkDelaySeconds`, 300); set either wait to 0 to skip it. `/nmod status` and a line to staff on join say when a lock or slow mode is on. Both end at restart.
 - Moderators with `neomoderation.moderate` get help, status, test, privacy, cases, mute, unmute, lock and slow; settings and the cloud key stay with `neomoderation.admin`.
 
@@ -78,8 +77,8 @@ Mute durations: `30s`, `5m`, `1h`, `1d` (or bare seconds), up to 30 days. Kick a
 
 | Command | What it does |
 |---------|----------------|
-| `/nmod help [2]` | The clickable command menu |
-| `/nmod ai [start\|status\|free]` | Explain free cloud checks and start them, see how they are going, or move a running trial to the free plan |
+| `/nmod help [2\|3]` | The clickable command menu |
+| `/nmod ai [start\|status\|free]` | Explain the free AI checks and start them, see how they are going, or move a running trial to the free plan (`/nmod trial` still works) |
 | `/nmod setup <key>` | Save a cloud API key; check it with `/nmod doctor` |
 | `/nmod status` | What is protected right now |
 | `/nmod mode [monitor\|enforce]` | Show or switch local rules between alerting and blocking |
@@ -97,6 +96,7 @@ Mute durations: `30s`, `5m`, `1h`, `1d` (or bare seconds), up to 30 days. Kick a
 | `/nmod url add\|remove\|list [value]` | Manage blocked links |
 | `/nmod allow word\|url add\|remove\|list [value]` | Manage exceptions (they always win) |
 | `/nmod action <list\|add\|remove\|reset>` | Actions after a block (`clear`, `mute`, `kick`, `ban`) |
+| `/nmod surface chat <censor\|block>` | In chat: stars instead of the word, or block the message |
 | `/nmod surface [sign\|book\|anvil\|command\|all] [off\|monitor\|censor\|block]` | Check signs, books, item names and commands |
 | `/nmod import <plugin> [confirm]` | Bring another chat filter's word lists across (shows what it would add first; never an exception that would let a banned word through) |
 | `/nmod usage` | Cloud credits, limits and requests |
@@ -119,20 +119,10 @@ Someone with the `neomoderation.admin` permission may see two more things on joi
 
 ## Compatibility
 
-Supports Spigot, Paper and Purpur on Minecraft 1.18.2 through the current
-Paper releases, 26.2 and 26.3, and Folia. Every check runs before each release,
-with a game client chatting on each server: Paper 1.18.2, 1.19.4, 1.20.6, 1.21.11,
-26.1.2, 26.2 and 26.3, Folia 1.21.11, Spigot 1.21.11 and Purpur 1.21.11. A blocked line never
-reaches chat and leaves a case, the kick action runs, capitals arrive in lower
-case and "bad'word" is caught. A French player's "quel retard ce train" is
-blocked by default. Once the server trusts players' game languages it passes,
-and so does a Swedish player's "slut på järn". An operator gets the staff alert, a muted
-player's `/msg` is refused and an operator's menus arrive. On 26.2 and 26.3 the test players join through
-ViaBackwards, because the test client speaks up to 26.1.
+Minecraft 1.18.2 to 26.3 on Paper, and Spigot, Purpur and Folia, which are tested on 1.21.11.
 
-Paper marks the whole `1.x` line end-of-life as of 2026-06-15 and supports 26.2
-and 26.3 today. NeoModeration runs on both schemes because it compiles against
-the stable Bukkit API and reaches newer Paper and Folia APIs reflectively.
+NeoModeration compiles against the stable Bukkit API and reaches newer Paper and Folia APIs when they are there, so
+one jar covers every version.
 
 ## Map-art checks
 
