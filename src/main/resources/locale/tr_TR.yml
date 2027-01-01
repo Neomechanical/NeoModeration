@@ -31,7 +31,7 @@ label:
 
 error:
   no-permission: "{prefix} {#muted}NeoModeration'ı kullanma izniniz yok."
-  no-api-key: "{prefix} {#muted}Bunun için bir bulut anahtarı gerekir. Ücretsiz bulut denetimleri için {#brand}/nmod ai{#muted} çalıştırın veya {#brand}{url}{#muted} adresinde bir anahtar oluşturup {#brand}/nmod setup <anahtar>{#muted} çalıştırın."
+  no-api-key: "{prefix} {#muted}Bunun için bir bulut anahtarı gerekir. Ücretsiz yapay zekâ denetimleri için {#brand}/nmod ai{#muted} çalıştırın veya {#brand}{url}{#muted} adresinde bir anahtar oluşturup {#brand}/nmod setup <anahtar>{#muted} çalıştırın."
   api-key-too-long: "{prefix} {#risk}Bu anahtar {max} karakterden uzun."
   rule-too-long: "{prefix} {#risk}Bu, {max} karakterden uzun."
   player-unknown: "{prefix} {#risk}{#text}{player}{#risk} adlı bir oyuncu burada hiç oynamadı."
@@ -41,8 +41,14 @@ error:
 help:
   footer: "{#faint}&m                                        "
   dashboard: "{#brand}&lNeoModeration{#faint} {version}{#muted}. Yerel kurallar: {#text}{mode}{#muted}, bulut: {#text}{cloud}{#muted}, başlangıçtan beri {#text}{total}{#muted} yakalama"
-  hint: "{#faint}Çalıştırmak ya da sohbet kutunuza koymak için bir komuta tıklayın. Ne yaptığını görmek için üzerine gelin."
+  summary: "{#brand}NeoModeration {version}{#muted}: {#text}{mode}{#muted}. Açılıştan beri yakalanan: {#text}{total}"
+  hint: "{#faint}Kullanmak için bir komuta tıklayın. Daha fazlasını okumak için üzerine gelin."
   hint-console: "{#faint}Çalıştırmak için bu komutlardan birini yazın."
+  pages: "{#faint}Sayfa {page}/{pages}. Kullanmak için bir komuta tıklayın. "
+  pages-console: "{#faint}Sayfa {page}/{pages}. {#muted}Devamı: {#brand}{command}"
+  more: "{#brand}[Diğer komutlar]"
+  next: "{#brand}[Sonraki sayfa]"
+  first: "{#brand}[İlk sayfa]"
   entry-usage: "  {#brand}{usage}"
   entry-desc: "  {#muted}{desc}"
   entry-hover: "{#brand}{usage}\n{#muted}{desc}"
@@ -74,7 +80,7 @@ help:
     "on": "/nmod on"
     "off": "/nmod off"
   desc:
-    ai: "ücretsiz bulut denetimleri ne yapar"
+    ai: "hakaret ve tehdide ücretsiz yapay zekâ"
     setup: "bir bulut anahtarı bağla"
     status: "şu anda neler korunuyor"
     mode: "engelle ya da yalnızca yetkililere bildir"
@@ -84,9 +90,9 @@ help:
     allow: "her zaman geçerli istisnalar"
     import: "başka bir filtrenin kelimelerini al"
     action: "bir engellemeden sonra ne olur"
-    surface: "tabelalar, kitaplar, eşya adları ve komutlar"
+    surface: "sohbette yıldız; tabela, kitap, ad"
     discord: "uyarıları bir Discord kanalına gönder"
-    test: "bir mesajı güvenle dene"
+    test: "istediğin mesajı güvenle dene"
     doctor: "kurulum sorunlarını bul"
     cases: "neyin, kimde yakalandığı"
     mute: "bir oyuncuyu bir süre sustur"
@@ -102,27 +108,29 @@ help:
     "off": "moderasyonu kapat"
 
 setup:
-  usage: "{prefix} {#muted}{#brand}{url}{#muted} adresinden aldığınız anahtarla {#brand}/{label} setup <anahtar>{#muted} çalıştırın veya ücretsiz bulut denetimleri için {#brand}/{label} ai{#muted} çalıştırın."
+  usage: "{prefix} {#muted}{#brand}{url}{#muted} adresinden aldığınız anahtarla {#brand}/{label} setup <anahtar>{#muted} çalıştırın veya ücretsiz yapay zekâ denetimleri için {#brand}/{label} ai{#muted} çalıştırın."
   done: "{prefix} {#safe}Anahtar kaydedildi. {#muted}{#brand}/nmod doctor{#muted} ile denetleyin, sonra {#brand}/nmod test hello{#muted} çalıştırın."
 
 key:
   usage: "{prefix} {#muted}{#brand}/{label} key set <anahtar>{#muted} ya da {#brand}/{label} key clear{#muted} kullanın."
   saved: "{prefix} {#safe}Anahtar kaydedildi. {#muted}{#brand}/nmod doctor{#muted} ile denetleyin."
+  replaces-free: "{prefix} {#review}Henüz kaydedilmedi: bu anahtar, sunucunun ücretsiz denetimlerinin yerini alır. {#muted}Yine de kullanmak için {#brand}/{label} {command} <anahtar> confirm{#muted} çalıştırın."
+  keep-free: "{prefix} {#muted}Daha fazla denetlemek ve ücretsiz denetimleri korumak için oyunda {#brand}/{label} ai status{#muted} çalıştırın ve {#brand}[Bulut moderasyonunu koru]{#muted} düğmesine tıklayın."
   cleared: "{prefix} {#muted}Anahtar kaldırıldı. Artık yalnızca yerel kurallar çalışıyor."
 
 trial:
   pending: "{prefix} {#muted}Bulut denetimleri zaten başlatılıyor. Bitmesini bekleyin."
-  explain-title: "{prefix} {#brand}Ücretsiz bulut denetimleri{#muted}, hesap gerekmez."
+  explain-title: "{prefix} {#brand}Ücretsiz yapay zekâ denetimleri{#muted} bir mesajın ne anlama geldiğini okur; kelime listesinin kaçırdığı hakaret ve tehditleri arar. Hesap gerekmez."
   explain-sends: "  {#muted}Her sohbet mesajı ve harita resmi, denetlenmek üzere oyuncunun adı ve UUID'si ile Neomechanical'a gider. Mesajlar ve resimler saklanmaz ve eğitim için kullanılmaz."
-  explain-monitor: "  {#muted}Bulut kararları, siz {#brand}/nmod cloudmode enforce{#muted} çalıştırana kadar yalnızca yetkililere bildirilir. Kelime listeleriniz şimdiki gibi çalışmaya devam eder."
+  explain-monitor: "  {#muted}Siz {#brand}/nmod cloudmode enforce{#muted} çalıştırana kadar yalnızca yetkililere bildirirler. Kelime listeleriniz şimdiki gibi çalışmaya devam eder."
   explain-terms: "  {#muted}Başlatmak, {#brand}{terms}{#muted} adresindeki koşulları kabul etmek demektir. {#brand}{privacy}{#muted} adresindeki gizlilik politikası mesajların nasıl işlendiğini açıklar."
-  start-button: "  {#brand}[Ücretsiz bulut denetimlerini başlat]"
+  start-button: "  {#brand}[Ücretsiz yapay zekâ denetimlerini başlat]"
   start-hover: "{#muted}{command} çalıştırır"
   start-console: "  {#muted}Başlatmak için {#brand}{command}{#muted} çalıştırın."
   configuration-changed: "{prefix} {#review}Bulut denetimleri başlarken bulut ayarları değişti, bu yüzden sizinkiler korundu. {#muted}Görmek için {#brand}/nmod ai{#muted} çalıştırın."
-  requesting: "{prefix} {#muted}Ücretsiz bulut denetimleri başlatılıyor..."
+  requesting: "{prefix} {#muted}Ücretsiz yapay zekâ denetimleri başlatılıyor..."
   activated: "{prefix} {#safe}Bulut denemeniz {#text}{expires}{#safe} tarihine kadar açık."
-  free-activated: "{prefix} {#safe}Ücretsiz bulut denetimleri açık: günde {#text}{dailyChecks}{#safe} denetim ve {#text}{dailyImages}{#safe} harita resmi, bitiş tarihi olmadan."
+  free-activated: "{prefix} {#safe}Ücretsiz yapay zekâ denetimleri açık: günde {#text}{dailyChecks}{#safe} denetim ve {#text}{dailyImages}{#safe} harita resmi, bitiş tarihi olmadan."
   busy-retrying: "{prefix} {#review}Neomechanical meşgul. {#muted}{#text}{seconds}{#muted} saniye sonra yeniden denenecek..."
   busy: "{prefix} {#risk}Neomechanical şu anda meşgul. {#muted}Birkaç dakika sonra {#brand}/nmod ai start{#muted} komutunu yeniden çalıştırın."
   lifetime-limit: "{prefix} {#risk}Bu ağ ücretsiz bulut başlatma hakkını kullandı. {#muted}Anahtar için {#brand}{url}{#muted} adresinde ücretsiz bir hesap açın, sonra {#brand}/nmod setup <anahtar>{#muted} çalıştırın."
@@ -155,7 +163,7 @@ trial:
     forbidden: "deneme hizmeti bu kurulumu kabul etmedi"
     key-rejected: "anahtar reddedildi"
     invalid-endpoint: "moderation.api.endpoint geçerli bir adres değil"
-  status-no-key: "{prefix} {#muted}Henüz bulut anahtarı yok. Ücretsiz bulut denetimleri için {#brand}/nmod ai{#muted} çalıştırın."
+  status-no-key: "{prefix} {#muted}Henüz bulut anahtarı yok. Ücretsiz yapay zekâ denetimleri için {#brand}/nmod ai{#muted} çalıştırın."
   status-checking: "{prefix} {#muted}Bulut planı kontrol ediliyor..."
   status-active: "{prefix} {#safe}Bulut denemesi {#text}{expires}{#safe} tarihine kadar. {#muted}Kalan gün: {#text}{days}"
   status-caught: "{prefix} {#muted}Deneme boyunca bulutun yakaladığı: {#text}{count}"
@@ -175,9 +183,9 @@ trial:
   keep-in-game: "  {#muted}Bir hesapta korumak için oyunda {#brand}/nmod ai status{#muted} çalıştırın ve {#brand}[Bulut moderasyonunu koru]{#muted} düğmesine tıklayın. Bağlantıyı ilk açan ona sahip olur, bu yüzden bağlantı sunucu günlüğünde hiç görünmez."
   create-account-button: "  {#brand}[Ücretsiz hesap aç]"
   keep-hover: "{#muted}{url} adresini açar"
-  cta-button: "  {#brand}[Ücretsiz bulut denetimleri]"
+  cta-button: "  {#brand}[Ücretsiz yapay zekâ denetimleri]"
   cta-hover: "{#muted}/nmod ai çalıştırır. Hesap gerekmez."
-  proof-title: "{prefix} {#muted}NeoModeration burada {#text}{count}{#muted} sohbet mesajı yakaladı. Ücretsiz bulut denetimleri bir mesajın ne anlama geldiğini de okur; kelime listesinin kaçırdığı hakaret ve tehditleri arar."
+  proof-title: "{prefix} {#muted}NeoModeration burada {#text}{count}{#muted} sohbet mesajı yakaladı. Ücretsiz yapay zekâ denetimleri bir mesajın ne anlama geldiğini de okur; kelime listesinin kaçırdığı hakaret ve tehditleri arar."
   proof-sends: "  {#muted}Sohbet mesajlarını ve harita resimlerini, oyuncunun adı ve UUID'si ile HTTPS üzerinden Neomechanical'a gönderirler. Siz başlatana kadar hiçbir şey açılmaz. Bunu yalnızca bir kez görürsünüz."
 
 cloud-plan:
@@ -215,7 +223,7 @@ status:
   discord: "{#muted}Discord uyarıları: {#text}{value}"
   raid: "{#muted}Baskın araçları: {#text}{value}"
   cloud: "{#muted}Bulut: {#text}{value}"
-  cloud-no-key: "{#muted}Bulut: {#text}anahtar yok{#muted}. Ücretsiz bulut denetimleri için {#brand}/nmod ai{#muted} çalıştırın."
+  cloud-no-key: "{#muted}Bulut: {#text}anahtar yok{#muted}. Ücretsiz yapay zekâ denetimleri için {#brand}/nmod ai{#muted} çalıştırın."
   cloud-no-key-staff: "{#muted}Bulut: {#text}anahtar yok{#muted}."
   cloud-unverified: "{#muted}Son bulut denetimi: {#text}başlangıçtan beri yok{#muted}. {#brand}/nmod test hello{#muted} çalıştırın."
   cloud-ready: "{#muted}Son bulut denetimi: {#safe}çalıştı{#muted}."
@@ -437,8 +445,9 @@ alert:
   still-paused-all: "{prefix} {#muted}Çok fazla bildirim olduğu için bildirimler hâlâ duraklatılmış durumda. Son beş dakikada kaçırılan: {#text}{count}{#muted}, oyuncu sayısı: {#text}{players}"
 
 surface:
-  title: "{prefix} {#muted}Yerel kuralların geçerli olduğu yerler. Değiştirmek için bir ayara tıklayın."
-  title-console: "{prefix} {#muted}Yerel kuralların geçerli olduğu yerler."
+  title: "{prefix} {#muted}Engellenen bir kelimeye ne olacağı. Değiştirmek için bir ayara tıklayın."
+  title-console: "{prefix} {#muted}Engellenen bir kelimeye ne olacağı."
+  chat-row-monitor: "  {#text}Sohbet{#muted}: yalnızca yetkililere bildiriliyor. Engellemek için {#brand}/nmod mode enforce{#muted} çalıştırın."
   chat-row-off: "  {#text}Sohbet{#muted}: denetlenmiyor (moderation.chat.scanAsyncChat)"
   row: "  {#text}{surface}{#muted}: "
   button: "{#faint}[{#muted}{mode}{#faint}] "
@@ -447,8 +456,11 @@ surface:
   all-row: "  {#text}Dördü birden{#muted}: "
   commands: "  {#muted}Denetlenen komutlar: {#text}{commands}"
   usage: "{prefix} {#muted}{#brand}/{label} surface <chat|sign|book|anvil|command|all> <off|monitor|censor|block>{#muted} kullanın."
+  chat-usage: "{prefix} {#muted}{#brand}/{label} surface chat <censor|block>{#muted} kullanın. Yalnızca yetkililere bildirmek için {#brand}/{label} mode monitor{#muted} çalıştırın."
   updated: "{prefix} {#safe}{surface}: {mode}."
+  chat-stars-note: "{prefix} {#muted}Oyuncular, satırın yanındaki işaretin üzerine gelerek aslını hâlâ okuyabilir. Tamamen gizlemek için {#brand}/{label} surface chat block{#muted} çalıştırın."
   name:
+    chat: "Sohbet"
     sign: "Tabelalar"
     book: "Kitaplar"
     anvil: "Eşya adları"
@@ -527,7 +539,7 @@ test:
   cloud-free-busy: "  {#muted}Bulut: {#review}meşgul {#faint}({ms} ms){#muted}. Biraz sonra yeniden deneyin."
   cloud-free-plan-bug: "  {#muted}Bulut: {#risk}ücretsiz plan tarafından reddedildi{#muted}, bu sürümde bir hata. {#brand}{url}{#muted} adresinden bildirin."
   cloud-skipped-local: "  {#muted}Bulut: {#faint}sorulmadı, yerel kurallar zaten yakaladı"
-  cloud-skipped-key: "  {#muted}Bulut: {#faint}anahtar yok. {#muted}Ücretsiz bulut denetimleri için {#brand}/nmod ai{#muted} çalıştırın."
+  cloud-skipped-key: "  {#muted}Bulut: {#faint}anahtar yok. {#muted}Ücretsiz yapay zekâ denetimleri için {#brand}/nmod ai{#muted} çalıştırın."
   cloud-skipped-key-staff: "  {#muted}Bulut: {#faint}anahtar yok."
   cloud-skipped-categories: "  {#muted}Bulut: {#faint}bütün kategoriler kapalı"
   cloud-skipped-circuit: "  {#muted}Bulut: {#faint}hatalardan sonra duraklatıldı. {#brand}/nmod reload{#muted} hemen yeniden dener."
@@ -568,8 +580,10 @@ doctor:
     credits: "Krediler"
     cloud-plan: "Bulut planı"
     player-languages: "Oyuncuların dilleri"
+    you: "Kendi sohbetiniz"
   detail:
     "on": "açık"
+    you-skip: "filtrelenmiyor, çünkü neomoderation.bypass izniniz var (* izni bunu da kapsar)"
     "off": "kapalı, /nmod on çalıştırın"
     local-none: "denetlenecek bir şey yok"
     local-monitor: "yalnızca yetkililere bildiriyor; engellemek için /nmod mode enforce çalıştırın"
@@ -739,14 +753,18 @@ discord:
 
 chat:
   cloud-unavailable: "{prefix} {#muted}Mesajınız gönderilmedi: sohbet filtresi yanıt vermiyor. Birazdan yeniden deneyin."
+  you-skip: "{prefix} {#muted}Filtre bunu diğer oyuncularda yakalar. {#text}neomoderation.bypass{#muted} izniniz olduğu için siz atlanıyorsunuz ({#text}*{#muted} izni bunu da kapsar)."
 
 welcome:
   title: "{prefix} {#muted}NeoModeration küfürleri, hakaretleri, dolandırıcılık bağlantılarını, sunucu reklamlarını ve spamı engeller. Siz ayarlamadıkça kimseyi susturmaz ya da sunucudan atmaz."
   surfaces-btn: "  {#brand}[Tabelaları, kitapları ve komutları da denetle]"
   surfaces-hover: "{#muted}/nmod surface çalıştırır"
   test-btn: "  {#brand}[Bir mesaj dene]"
+  type-hover: "{#muted}Ardından herhangi bir mesaj yazın. Hiçbir şey gönderilmez ve kimse cezalandırılmaz."
   ads-btn: "  {#brand}[Oyuncuların sunucunun adresini paylaşmasına izin ver]"
   ads-hover: "{#muted}Sohbetinize /nmod allow url add yazar. Ardından sunucunuzun adresini yazın."
+  invites-btn: "  {#brand}[Discord davetlerini de engelle]"
+  invites-hover: "{#muted}/nmod url add discord.gg çalıştırır. Kendi davetinize /nmod allow url add discord.gg/yours ile izin verin"
 
 feedback:
   title: "{prefix} {#muted}NeoModeration kullanıyor musunuz? Bir takip, yıldız ya da yorum, başka sunucuların onu bulmasına yardımcı olur. Bunu yalnızca bir kez görürsünüz."
@@ -763,6 +781,10 @@ update:
   hover: "{#muted}{url} adresini açar"
 
 startup:
+  shipped: "NeoModeration {version} açık. Küfür ve hakaretleri ({words} kelime), dolandırıcılık bağlantılarını ({urls}), başka sunucu reklamlarını ve spamı engeller."
+  shipped-after: "Engellenen mesaj gönderilmez. /nmod action ile ayarlamadıkça kimse susturulmaz, atılmaz ya da yasaklanmaz."
+  shipped-try: "Çalıştığını görün: sunucuya girin ve sohbete bir küfür yazın."
+  own-address: "Kendi adresiniz başka bir sunucunun reklamı sayılıp engellenebilir. Buradan şununla izin verin: nmod allow url add play.yourserver.net"
   enabled: "NeoModeration {version} çalışıyor."
   disabled: "Moderasyon config.yml içinde kapalı, bu yüzden hiçbir şey denetlenmiyor. Açmak için moderation.enabled değerini true yapın."
   local-none: "Yerel kurallar: denetlenecek bir şey yok."
@@ -779,7 +801,7 @@ startup:
   item-cloud-text: "bulut sohbet denetimi (kategori: {count})"
   item-maps: "bulut harita resmi denetimi"
   item-nothing: "hiçbiri, bütün denetimler config.yml içinde kapalı"
-  missing-cloud: "bulut denetimleri (anahtar yok; ücretsiz bulut denetimleri için /nmod ai çalıştırın)"
+  missing-cloud: "ücretsiz yapay zekâ denetimleri (ne yaptıklarını görmek için /nmod ai çalıştırın)"
   missing-cloud-off: "bulut denetimleri (bütün kategoriler ve harita resimleri kapalı)"
   missing-spam: "spam koruması"
   missing-rules: "kelime ve bağlantı kuralları"

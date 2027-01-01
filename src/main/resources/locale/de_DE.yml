@@ -31,7 +31,7 @@ label:
 
 error:
   no-permission: "{prefix} {#muted}Du darfst NeoModeration nicht verwenden."
-  no-api-key: "{prefix} {#muted}Dafür braucht es einen Cloud-Schlüssel. Führe {#brand}/nmod ai{#muted} für kostenlose Cloud-Prüfungen aus, oder erstelle unter {#brand}{url}{#muted} einen Schlüssel und führe {#brand}/nmod setup <Schlüssel>{#muted} aus."
+  no-api-key: "{prefix} {#muted}Dafür braucht es einen Cloud-Schlüssel. Führe {#brand}/nmod ai{#muted} für kostenlose KI-Prüfungen aus, oder erstelle unter {#brand}{url}{#muted} einen Schlüssel und führe {#brand}/nmod setup <Schlüssel>{#muted} aus."
   api-key-too-long: "{prefix} {#risk}Dieser Schlüssel ist länger als {max} Zeichen."
   rule-too-long: "{prefix} {#risk}Das ist länger als {max} Zeichen."
   player-unknown: "{prefix} {#risk}Ein Spieler namens {#text}{player}{#risk} war noch nie hier."
@@ -41,8 +41,14 @@ error:
 help:
   footer: "{#faint}&m                                        "
   dashboard: "{#brand}&lNeoModeration{#faint} {version}{#muted}: lokale Regeln {#text}{mode}{#muted}, Cloud {#text}{cloud}{#muted}, {#text}{total}{#muted} Treffer seit dem Start"
-  hint: "{#faint}Klicke auf einen Befehl, um ihn auszuführen oder in dein Chatfeld zu setzen. Fahre darüber, um zu sehen, was er tut."
+  summary: "{#brand}NeoModeration {version}{#muted}: {#text}{mode}{#muted}. Treffer seit dem Start: {#text}{total}"
+  hint: "{#faint}Klicke auf einen Befehl, um ihn zu nutzen. Fahre darüber, um mehr zu lesen."
   hint-console: "{#faint}Tippe einen dieser Befehle ein, um ihn auszuführen."
+  pages: "{#faint}Seite {page} von {pages}. Klicke auf einen Befehl, um ihn zu nutzen. "
+  pages-console: "{#faint}Seite {page} von {pages}. {#muted}Mehr: {#brand}{command}"
+  more: "{#brand}[Mehr Befehle]"
+  next: "{#brand}[Nächste Seite]"
+  first: "{#brand}[Erste Seite]"
   entry-usage: "  {#brand}{usage}"
   entry-desc: "  {#muted}{desc}"
   entry-hover: "{#brand}{usage}\n{#muted}{desc}"
@@ -74,7 +80,7 @@ help:
     "on": "/nmod on"
     "off": "/nmod off"
   desc:
-    ai: "was kostenlose Cloud-Prüfungen machen"
+    ai: "kostenlose KI gegen Beleidigung und Drohung"
     setup: "einen Cloud-Schlüssel verbinden"
     status: "was gerade geschützt ist"
     mode: "blockieren oder nur ans Team melden"
@@ -84,9 +90,9 @@ help:
     allow: "Ausnahmen, die immer gelten"
     import: "Wörter aus einem anderen Filter holen"
     action: "was nach einer Blockierung passiert"
-    surface: "Schilder, Bücher, Item-Namen und Befehle"
+    surface: "Sterne im Chat; Schilder, Bücher, Namen"
     discord: "Hinweise in einen Discord-Kanal senden"
-    test: "eine Nachricht gefahrlos ausprobieren"
+    test: "jede Nachricht gefahrlos ausprobieren"
     doctor: "Einrichtungsprobleme finden"
     cases: "was erkannt wurde und bei wem"
     mute: "einen Spieler eine Weile stummschalten"
@@ -102,27 +108,29 @@ help:
     "off": "die Moderation ausschalten"
 
 setup:
-  usage: "{prefix} {#muted}Führe {#brand}/{label} setup <Schlüssel>{#muted} mit einem Schlüssel von {#brand}{url}{#muted} aus, oder {#brand}/{label} ai{#muted} für kostenlose Cloud-Prüfungen."
+  usage: "{prefix} {#muted}Führe {#brand}/{label} setup <Schlüssel>{#muted} mit einem Schlüssel von {#brand}{url}{#muted} aus, oder {#brand}/{label} ai{#muted} für kostenlose KI-Prüfungen."
   done: "{prefix} {#safe}Schlüssel gespeichert. {#muted}Prüfe ihn mit {#brand}/nmod doctor{#muted}, dann mit {#brand}/nmod test hello{#muted}."
 
 key:
   usage: "{prefix} {#muted}Nutze {#brand}/{label} key set <Schlüssel>{#muted} oder {#brand}/{label} key clear{#muted}."
   saved: "{prefix} {#safe}Schlüssel gespeichert. {#muted}Prüfe ihn mit {#brand}/nmod doctor{#muted}."
+  replaces-free: "{prefix} {#review}Noch nicht gespeichert: Dieser Schlüssel würde die kostenlosen Prüfungen dieses Servers ersetzen. {#muted}Um ihn trotzdem zu nutzen, führe {#brand}/{label} {command} <Schlüssel> confirm{#muted} aus."
+  keep-free: "{prefix} {#muted}Um mehr zu prüfen und die kostenlosen Prüfungen zu behalten, führe im Spiel {#brand}/{label} ai status{#muted} aus und klicke auf {#brand}[Cloud-Moderation behalten]{#muted}."
   cleared: "{prefix} {#muted}Schlüssel entfernt. Jetzt laufen nur noch die lokalen Regeln."
 
 trial:
   pending: "{prefix} {#muted}Die Cloud-Prüfungen starten bereits. Warte, bis sie fertig sind."
-  explain-title: "{prefix} {#brand}Kostenlose Cloud-Prüfungen{#muted}, ohne Konto."
+  explain-title: "{prefix} {#brand}Kostenlose KI-Prüfungen{#muted} lesen, was eine Nachricht bedeutet, und finden Beleidigungen und Drohungen, die eine Wortliste übersieht. Kein Konto nötig."
   explain-sends: "  {#muted}Jede Chatnachricht und jedes Kartenbild geht mit Name und UUID des Spielers zur Prüfung an Neomechanical. Nachrichten und Bilder werden weder gespeichert noch zum Training verwendet."
-  explain-monitor: "  {#muted}Cloud-Entscheidungen melden sich nur beim Team, bis du {#brand}/nmod cloudmode enforce{#muted} ausführst. Deine Wortlisten arbeiten weiter wie bisher."
+  explain-monitor: "  {#muted}Sie melden sich nur beim Team, bis du {#brand}/nmod cloudmode enforce{#muted} ausführst. Deine Wortlisten arbeiten weiter wie bisher."
   explain-terms: "  {#muted}Mit dem Start akzeptierst du die Bedingungen unter {#brand}{terms}{#muted}. Die Datenschutzerklärung unter {#brand}{privacy}{#muted} sagt, wie Nachrichten behandelt werden."
-  start-button: "  {#brand}[Kostenlose Cloud-Prüfungen starten]"
+  start-button: "  {#brand}[Kostenlose KI-Prüfungen starten]"
   start-hover: "{#muted}Führt {command} aus"
   start-console: "  {#muted}Führe {#brand}{command}{#muted} aus, um ihn zu starten."
   configuration-changed: "{prefix} {#review}Die Cloud-Einstellungen haben sich geändert, während die Cloud-Prüfungen starteten, deshalb bleiben deine. {#muted}Mit {#brand}/nmod ai{#muted} siehst du sie."
-  requesting: "{prefix} {#muted}Kostenlose Cloud-Prüfungen starten..."
+  requesting: "{prefix} {#muted}Kostenlose KI-Prüfungen starten..."
   activated: "{prefix} {#safe}Dein Cloud-Test läuft bis zum {#text}{expires}{#safe}."
-  free-activated: "{prefix} {#safe}Kostenlose Cloud-Prüfungen sind an: {#text}{dailyChecks}{#safe} Prüfungen und {#text}{dailyImages}{#safe} Kartenbilder am Tag, ohne Enddatum."
+  free-activated: "{prefix} {#safe}Kostenlose KI-Prüfungen sind an: {#text}{dailyChecks}{#safe} Prüfungen und {#text}{dailyImages}{#safe} Kartenbilder am Tag, ohne Enddatum."
   busy-retrying: "{prefix} {#review}Neomechanical ist ausgelastet. {#muted}Neuer Versuch in {#text}{seconds}{#muted} Sekunden..."
   busy: "{prefix} {#risk}Neomechanical ist gerade ausgelastet. {#muted}Führe {#brand}/nmod ai start{#muted} in ein paar Minuten noch einmal aus."
   lifetime-limit: "{prefix} {#risk}Dieses Netzwerk hat seine kostenlosen Cloud-Starts aufgebraucht. {#muted}Erstelle unter {#brand}{url}{#muted} ein kostenloses Konto für einen Schlüssel und führe dann {#brand}/nmod setup <Schlüssel>{#muted} aus."
@@ -155,7 +163,7 @@ trial:
     forbidden: "der Testdienst hat diese Installation nicht angenommen"
     key-rejected: "der Schlüssel wurde abgelehnt"
     invalid-endpoint: "moderation.api.endpoint ist keine gültige Adresse"
-  status-no-key: "{prefix} {#muted}Noch kein Cloud-Schlüssel. Führe {#brand}/nmod ai{#muted} für kostenlose Cloud-Prüfungen aus."
+  status-no-key: "{prefix} {#muted}Noch kein Cloud-Schlüssel. Führe {#brand}/nmod ai{#muted} für kostenlose KI-Prüfungen aus."
   status-checking: "{prefix} {#muted}Der Cloud-Tarif wird geprüft..."
   status-active: "{prefix} {#safe}Cloud-Test bis zum {#text}{expires}{#safe}. {#muted}Tage übrig: {#text}{days}"
   status-caught: "{prefix} {#muted}Während des Tests von der Cloud erkannt: {#text}{count}"
@@ -175,9 +183,9 @@ trial:
   keep-in-game: "  {#muted}Um ihn in einem Konto zu behalten, führe im Spiel {#brand}/nmod ai status{#muted} aus und klicke auf {#brand}[Cloud-Moderation behalten]{#muted}. Wer den Link zuerst öffnet, dem gehört er, deshalb steht der Link nie im Server-Log."
   create-account-button: "  {#brand}[Kostenloses Konto erstellen]"
   keep-hover: "{#muted}Öffnet {url}"
-  cta-button: "  {#brand}[Kostenlose Cloud-Prüfungen]"
+  cta-button: "  {#brand}[Kostenlose KI-Prüfungen]"
   cta-hover: "{#muted}Führt /nmod ai aus. Kein Konto nötig."
-  proof-title: "{prefix} {#muted}NeoModeration hat hier {#text}{count}{#muted} Chatnachrichten erwischt. Kostenlose Cloud-Prüfungen lesen auch, was eine Nachricht bedeutet, und suchen so Beleidigungen und Drohungen, die eine Wortliste übersieht."
+  proof-title: "{prefix} {#muted}NeoModeration hat hier {#text}{count}{#muted} Chatnachrichten erwischt. Kostenlose KI-Prüfungen lesen auch, was eine Nachricht bedeutet, und suchen so Beleidigungen und Drohungen, die eine Wortliste übersieht."
   proof-sends: "  {#muted}Sie senden Chatnachrichten und Kartenbilder per HTTPS an Neomechanical, mit Name und UUID des Spielers. Nichts ist an, bis du sie startest. Du siehst das nur einmal."
 
 cloud-plan:
@@ -215,7 +223,7 @@ status:
   discord: "{#muted}Discord-Hinweise: {#text}{value}"
   raid: "{#muted}Raid-Werkzeuge: {#text}{value}"
   cloud: "{#muted}Cloud: {#text}{value}"
-  cloud-no-key: "{#muted}Cloud: {#text}kein Schlüssel{#muted}. Führe {#brand}/nmod ai{#muted} für kostenlose Cloud-Prüfungen aus."
+  cloud-no-key: "{#muted}Cloud: {#text}kein Schlüssel{#muted}. Führe {#brand}/nmod ai{#muted} für kostenlose KI-Prüfungen aus."
   cloud-no-key-staff: "{#muted}Cloud: {#text}kein Schlüssel{#muted}."
   cloud-unverified: "{#muted}Letzte Cloud-Prüfung: {#text}keine seit dem Start{#muted}. Führe {#brand}/nmod test hello{#muted} aus."
   cloud-ready: "{#muted}Letzte Cloud-Prüfung: {#safe}hat geklappt{#muted}."
@@ -437,8 +445,9 @@ alert:
   still-paused-all: "{prefix} {#muted}Hinweise pausieren weiter, weil es zu viele sind. In den letzten fünf Minuten verpasst: {#text}{count}{#muted}, Spieler: {#text}{players}"
 
 surface:
-  title: "{prefix} {#muted}Wo die lokalen Regeln gelten. Klicke auf eine Einstellung, um sie zu ändern."
-  title-console: "{prefix} {#muted}Wo die lokalen Regeln gelten."
+  title: "{prefix} {#muted}Was mit einem blockierten Wort passiert. Klicke auf eine Einstellung, um sie zu ändern."
+  title-console: "{prefix} {#muted}Was mit einem blockierten Wort passiert."
+  chat-row-monitor: "  {#text}Chat{#muted}: meldet nur ans Team. Zum Blockieren {#brand}/nmod mode enforce{#muted} ausführen."
   chat-row-off: "  {#text}Chat{#muted}: nicht geprüft (moderation.chat.scanAsyncChat)"
   row: "  {#text}{surface}{#muted}: "
   button: "{#faint}[{#muted}{mode}{#faint}] "
@@ -447,8 +456,11 @@ surface:
   all-row: "  {#text}Alle vier{#muted}: "
   commands: "  {#muted}Geprüfte Befehle: {#text}{commands}"
   usage: "{prefix} {#muted}Nutze {#brand}/{label} surface <chat|sign|book|anvil|command|all> <off|monitor|censor|block>{#muted}."
+  chat-usage: "{prefix} {#muted}Nutze {#brand}/{label} surface chat <censor|block>{#muted}. Um nur ans Team zu melden, führe {#brand}/{label} mode monitor{#muted} aus."
   updated: "{prefix} {#safe}{surface}: {mode}."
+  chat-stars-note: "{prefix} {#muted}Spieler können das Original noch lesen, indem sie auf die Markierung neben der Zeile zeigen. Um es ganz zu verbergen, führe {#brand}/{label} surface chat block{#muted} aus."
   name:
+    chat: "Chat"
     sign: "Schilder"
     book: "Bücher"
     anvil: "Item-Namen"
@@ -527,7 +539,7 @@ test:
   cloud-free-busy: "  {#muted}Cloud: {#review}ausgelastet {#faint}({ms} ms){#muted}. Versuche es gleich noch einmal."
   cloud-free-plan-bug: "  {#muted}Cloud: {#risk}vom kostenlosen Tarif abgelehnt{#muted}, ein Fehler in dieser Version. Melde ihn unter {#brand}{url}{#muted}."
   cloud-skipped-local: "  {#muted}Cloud: {#faint}nicht gefragt, die lokalen Regeln haben es schon erkannt"
-  cloud-skipped-key: "  {#muted}Cloud: {#faint}kein Schlüssel. {#muted}Führe {#brand}/nmod ai{#muted} für kostenlose Cloud-Prüfungen aus."
+  cloud-skipped-key: "  {#muted}Cloud: {#faint}kein Schlüssel. {#muted}Führe {#brand}/nmod ai{#muted} für kostenlose KI-Prüfungen aus."
   cloud-skipped-key-staff: "  {#muted}Cloud: {#faint}kein Schlüssel."
   cloud-skipped-categories: "  {#muted}Cloud: {#faint}alle Kategorien sind aus"
   cloud-skipped-circuit: "  {#muted}Cloud: {#faint}nach Fehlern pausiert. {#brand}/nmod reload{#muted} versucht es sofort erneut."
@@ -568,8 +580,10 @@ doctor:
     credits: "Guthaben"
     cloud-plan: "Cloud-Tarif"
     player-languages: "Sprachen der Spieler"
+    you: "Dein eigener Chat"
   detail:
     "on": "an"
+    you-skip: "nicht gefiltert, weil du neomoderation.bypass hast (ein *-Recht schließt es ein)"
     "off": "aus, führe /nmod on aus"
     local-none: "nichts zu prüfen"
     local-monitor: "nur melden; mit /nmod mode enforce wird blockiert"
@@ -739,14 +753,18 @@ discord:
 
 chat:
   cloud-unavailable: "{prefix} {#muted}Deine Nachricht wurde nicht gesendet: Der Chatfilter antwortet nicht. Versuch es gleich noch einmal."
+  you-skip: "{prefix} {#muted}Bei anderen Spielern greift der Filter hier. Du wirst übersprungen, weil du {#text}neomoderation.bypass{#muted} hast (ein {#text}*{#muted}-Recht schließt es ein)."
 
 welcome:
   title: "{prefix} {#muted}NeoModeration blockiert Schimpfwörter, Beleidigungen, Betrugslinks, Serverwerbung und Spam. Es schaltet niemanden stumm und kickt niemanden, solange du das nicht einrichtest."
   surfaces-btn: "  {#brand}[Auch Schilder, Bücher und Befehle prüfen]"
   surfaces-hover: "{#muted}Führt /nmod surface aus"
   test-btn: "  {#brand}[Eine Nachricht ausprobieren]"
+  type-hover: "{#muted}Tippe dahinter eine beliebige Nachricht. Nichts wird gesendet und niemand wird bestraft."
   ads-btn: "  {#brand}[Spieler die Adresse deines Servers teilen lassen]"
   ads-hover: "{#muted}Schreibt /nmod allow url add in deinen Chat. Tippe danach die Adresse deines Servers."
+  invites-btn: "  {#brand}[Auch Discord-Einladungen blockieren]"
+  invites-hover: "{#muted}Führt /nmod url add discord.gg aus. Deine eigene Einladung erlaubst du mit /nmod allow url add discord.gg/yours"
 
 feedback:
   title: "{prefix} {#muted}Du nutzt NeoModeration? Ein Follow, ein Stern oder eine Bewertung hilft anderen Servern, es zu finden. Du siehst das nur einmal."
@@ -763,6 +781,10 @@ update:
   hover: "{#muted}Öffnet {url}"
 
 startup:
+  shipped: "NeoModeration {version} ist an. Es blockiert Schimpfwörter und Beleidigungen ({words} Wörter), Betrugslinks ({urls}), Werbung für andere Server und Spam."
+  shipped-after: "Eine blockierte Nachricht wird nicht gesendet. Niemand wird stummgeschaltet, gekickt oder gebannt, bis du das mit /nmod action einrichtest."
+  shipped-try: "So siehst du es: Tritt bei und schreib ein Schimpfwort in den Chat."
+  own-address: "Deine eigene Adresse kann als Werbung für einen anderen Server gestoppt werden. Erlaube sie hier mit: nmod allow url add play.yourserver.net"
   enabled: "NeoModeration {version} läuft."
   disabled: "Die Moderation ist in config.yml aus, also wird nichts geprüft. Setze moderation.enabled auf true, um sie einzuschalten."
   local-none: "Lokale Regeln: nichts zu prüfen."
@@ -779,7 +801,7 @@ startup:
   item-cloud-text: "Cloud-Chatprüfungen (Kategorien: {count})"
   item-maps: "Cloud-Prüfungen von Kartenbildern"
   item-nothing: "nichts, jede Prüfung ist in config.yml aus"
-  missing-cloud: "Cloud-Prüfungen (kein Schlüssel; /nmod ai startet kostenlose Cloud-Prüfungen)"
+  missing-cloud: "kostenlose KI-Prüfungen (/nmod ai zeigt, was sie machen)"
   missing-cloud-off: "Cloud-Prüfungen (alle Kategorien und Kartenbilder sind aus)"
   missing-spam: "Anti-Spam"
   missing-rules: "Wort- und Link-Regeln"
