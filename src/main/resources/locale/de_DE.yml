@@ -102,7 +102,7 @@ help:
     "off": "die Moderation ausschalten"
 
 setup:
-  usage: "{prefix} {#muted}Führe {#brand}/{label} setup <Schlüssel>{#muted} mit einem Schlüssel von {#brand}{url}{#muted} aus, oder {#brand}/{label} trial{#muted} für kostenlose Cloud-Prüfungen."
+  usage: "{prefix} {#muted}Führe {#brand}/{label} setup <Schlüssel>{#muted} mit einem Schlüssel von {#brand}{url}{#muted} aus, oder {#brand}/{label} ai{#muted} für kostenlose Cloud-Prüfungen."
   done: "{prefix} {#safe}Schlüssel gespeichert. {#muted}Prüfe ihn mit {#brand}/nmod doctor{#muted}, dann mit {#brand}/nmod test hello{#muted}."
 
 key:

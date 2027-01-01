@@ -102,7 +102,7 @@ help:
     "off": "desligar a moderação"
 
 setup:
-  usage: "{prefix} {#muted}Rode {#brand}/{label} setup <chave>{#muted} com uma chave de {#brand}{url}{#muted}, ou {#brand}/{label} trial{#muted} para verificações grátis na nuvem."
+  usage: "{prefix} {#muted}Rode {#brand}/{label} setup <chave>{#muted} com uma chave de {#brand}{url}{#muted}, ou {#brand}/{label} ai{#muted} para verificações grátis na nuvem."
   done: "{prefix} {#safe}Chave salva. {#muted}Confira com {#brand}/nmod doctor{#muted} e depois com {#brand}/nmod test hello{#muted}."
 
 key:

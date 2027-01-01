@@ -28,7 +28,7 @@ leaves your server**:
 
 ## What the cloud receives (only when you add an API key)
 
-When you start free cloud checks (`/nmod ai start`) or add a key
+When you start free AI checks (`/nmod ai start`) or add a key
 (`/nmod setup <apiKey>`), each checked chat message (or scanned map image) is
 sent over HTTPS to the configured endpoint (default
 `https://api.neomechanical.com/v1/events`). The request contains:
@@ -73,7 +73,7 @@ happened, the rule, what was done and, unless `includeMessage` is `false`, a
 short preview of the message. Nothing goes to Discord until you set a webhook;
 `/nmod discord off` stops it.
 
-## Starting free cloud checks
+## Starting free AI checks
 
 `/nmod ai start` sends Neomechanical a random install ID, the server
 software and version, and the date of the terms you accepted on its start screen.

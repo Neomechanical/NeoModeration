@@ -102,7 +102,7 @@ help:
     "off": "désactiver la modération"
 
 setup:
-  usage: "{prefix} {#muted}Lancez {#brand}/{label} setup <clé>{#muted} avec une clé de {#brand}{url}{#muted}, ou {#brand}/{label} trial{#muted} pour des vérifications cloud gratuites."
+  usage: "{prefix} {#muted}Lancez {#brand}/{label} setup <clé>{#muted} avec une clé de {#brand}{url}{#muted}, ou {#brand}/{label} ai{#muted} pour des vérifications cloud gratuites."
   done: "{prefix} {#safe}Clé enregistrée. {#muted}Vérifiez-la avec {#brand}/nmod doctor{#muted}, puis avec {#brand}/nmod test hello{#muted}."
 
 key:

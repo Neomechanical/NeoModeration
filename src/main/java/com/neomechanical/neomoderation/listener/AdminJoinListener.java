@@ -33,7 +33,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *
  * <ul>
  *   <li>once per install, while it has no cloud key, a card that says what is
- *   running and offers the two next steps (a marker file keeps it to once);</li>
+ *   running and offers the next steps (a marker file keeps it to once);</li>
  *   <li>once per admin per server start, a line when a newer release exists;</li>
  *   <li>once each, a line when the cloud trial is about to end, has ended or has
  *   used its credits ({@link CloudPlanNotices});</li>

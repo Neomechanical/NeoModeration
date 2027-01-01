@@ -115,11 +115,11 @@ Messages ship in English (`en_US`), Spanish (`es_ES`), French (`fr_FR`), German 
 
 `joinNotice` in `config.yml` sends a notice of your own in chat when a player joins. It is off by default; set `enabled: true` and `text`, and choose `everyJoin: true` or a repeat of `intervalDays` days (30 by default). With a repeat in days, each player's UUID and the time they last saw it are kept until it is due again; with `everyJoin` nothing is kept.
 
-Someone with the `neomoderation.admin` permission may see two more things on joining, each once per install and never on the same join. After 7 days: one sentence and three links (follow, star, review). After 3 days, without a cloud key and once the local rules have caught 10 chat messages: how many they caught, what the free cloud checks add and send, and a button that explains them. It turns nothing on. `opsFeedbackAsk: false` in `config.yml` turns both off. On a server upgraded from 1.8.0 or older, add that line to the file yourself.
+Someone with the `neomoderation.admin` permission may see two more things on joining, each once per install and never on the same join. After 7 days: one sentence and three links (follow, star, review). After 3 days, without a cloud key and once the local rules have caught 10 chat messages: how many they caught, what the free AI checks add and send, and a button that explains them. It turns nothing on. `opsFeedbackAsk: false` in `config.yml` turns both off. On a server upgraded from 1.8.0 or older, add that line to the file yourself.
 
 ## Compatibility
 
-Minecraft 1.18.2 to 26.3 on Paper, and Spigot, Purpur and Folia, which are tested on 1.21.11.
+Minecraft 1.18.2 to 26.4.1 on Paper (26.4.1 is still a Paper beta), and Spigot, Purpur and Folia, which are tested on 1.21.11.
 
 NeoModeration compiles against the stable Bukkit API and reaches newer Paper and Folia APIs when they are there, so
 one jar covers every version.
@@ -164,7 +164,7 @@ moderation:
 - Without a key or a Discord webhook, local rules and anti-spam run and no chat or map content leaves your server. bStats reports technical metrics and aggregate buckets: configuration, cloud state, detections, the detection rate and chat messages a day, how many words are allowed, and the share of online players in another language; it sends no chat, player names or API keys. Turn reporting off in `plugins/bStats/config.yml`.
 - With a key, checked chat is sent to `https://api.neomechanical.com/v1/events` with `no_store` retention and training turned off. Details: [PRIVACY.md](PRIVACY.md).
 - Cloud failures and a busy cloud follow `moderation.chat.failOpen` (true by default). In cloud enforce mode, fail-closed blocks that message without strikes, mutes or other punishment. In cloud monitor mode it goes through; local rules still run.
-- In cloud monitor mode (where free cloud checks start) a message goes through at once and is checked in the background. In enforce mode it waits for the answer, at most 2.5 seconds. Eight cloud requests run at once with a short queue behind them. Map checks run two at a time and never check the same map twice at once.
+- In cloud monitor mode (where the free AI checks start) a message goes through at once and is checked in the background. In enforce mode it waits for the answer, at most 2.5 seconds. Eight cloud requests run at once with a short queue behind them. Map checks run two at a time and never check the same map twice at once.
 - Keys and webhook URLs typed into `/nmod setup`, `/nmod key set` and `/nmod discord` are kept out of the server log.
 - Edit `plugins/NeoModeration/config.yml` for advanced options.
 

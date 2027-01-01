@@ -102,7 +102,7 @@ help:
     "off": "moderasyonu kapat"
 
 setup:
-  usage: "{prefix} {#muted}{#brand}{url}{#muted} adresinden aldığınız anahtarla {#brand}/{label} setup <anahtar>{#muted} çalıştırın veya ücretsiz bulut denetimleri için {#brand}/{label} trial{#muted} çalıştırın."
+  usage: "{prefix} {#muted}{#brand}{url}{#muted} adresinden aldığınız anahtarla {#brand}/{label} setup <anahtar>{#muted} çalıştırın veya ücretsiz bulut denetimleri için {#brand}/{label} ai{#muted} çalıştırın."
   done: "{prefix} {#safe}Anahtar kaydedildi. {#muted}{#brand}/nmod doctor{#muted} ile denetleyin, sonra {#brand}/nmod test hello{#muted} çalıştırın."
 
 key:

@@ -102,7 +102,7 @@ help:
     "off": "desactivar la moderación"
 
 setup:
-  usage: "{prefix} {#muted}Ejecuta {#brand}/{label} setup <clave>{#muted} con una clave de {#brand}{url}{#muted}, o {#brand}/{label} trial{#muted} para comprobaciones gratis en la nube."
+  usage: "{prefix} {#muted}Ejecuta {#brand}/{label} setup <clave>{#muted} con una clave de {#brand}{url}{#muted}, o {#brand}/{label} ai{#muted} para comprobaciones gratis en la nube."
   done: "{prefix} {#safe}Clave guardada. {#muted}Compruébala con {#brand}/nmod doctor{#muted} y luego con {#brand}/nmod test hello{#muted}."
 
 key:
