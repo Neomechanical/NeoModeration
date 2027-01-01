@@ -20,11 +20,11 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The server's free cloud plan, or its 14-day trial where the free plan is not open. {@code /nmod trial} says what
- * starting sends, how its decisions work and that starting accepts the terms, then offers {@code /nmod trial start};
+ * The server's free cloud plan, or a trial where the free plan is not open. {@code /nmod ai} says what
+ * starting sends, how its decisions work and that starting accepts the terms, then offers {@code /nmod ai start};
  * with a key set it shows how the plan is going (today's checks, or a trial's days left and what the cloud caught) and
- * the button that keeps it in an account, in game only (its link is a key to the plan). {@code /nmod trial free} moves
- * a running trial onto the free plan with the admin's yes, and {@code /nmod trial start} brings a trial that ran out
+ * the button that keeps it in an account, in game only (its link is a key to the plan). {@code /nmod ai free} moves
+ * a running trial onto the free plan with the admin's yes, and {@code /nmod ai start} brings a trial that ran out
  * back on the free plan, once.
  */
 public class TrialCmd implements SubCommand {
@@ -52,7 +52,13 @@ public class TrialCmd implements SubCommand {
 
     @Override
     public String getName() {
-        return "trial";
+        return "ai";
+    }
+
+    /** The command's name up to 1.9.0, when it started a 14-day trial; guides still give it. */
+    @Override
+    public List<String> getAliases() {
+        return List.of("trial");
     }
 
     @Override

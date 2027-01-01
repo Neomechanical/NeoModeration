@@ -8,10 +8,10 @@ NeoModeration by Neomechanical moderates chat and map art on Minecraft servers. 
 
 1. Drop `NeoModeration-1.9.0.jar` into `plugins/` and restart.
 2. Run `/nmod test badword`. It shows "Local rules: caught" and "Result: blocked". The preview never blocks or punishes anyone. It checks content rules; message rate, repeats and split messages need live chat.
-3. Optional: for cloud moderation, `/nmod trial` explains the free cloud checks and `/nmod trial start` turns them on: up to 2,000 chat messages and 2,160 map pictures a day, with no account and no end date. It first says what the checks send, how their decisions work and which terms starting accepts.
+3. Optional: for cloud moderation, `/nmod ai` explains the free cloud checks and `/nmod ai start` turns them on: up to 2,000 chat messages and 2,160 map pictures a day, with no account and no end date. It first says what the checks send, how their decisions work and which terms starting accepts.
 
 ```text
-/nmod trial
+/nmod ai
 ```
 
 Or connect an existing workspace key:
@@ -31,7 +31,7 @@ Or connect an existing workspace key:
 
 The local rules catch listed words, links and server ads, including spaced-out, accented and look-alike spellings. What they cannot do is read meaning. Harassment and threats in plain words, encouragement to self-harm, scams that never use a banned word, sexual talk and abuse in languages without a word pack all pass a word list. The cloud reads each message for its meaning in eight categories and checks map art.
 
-Free cloud checks run on your own chat, and their decisions only alert staff until you turn blocking on, so you can judge them before they block anything. On the free plan, `/nmod status` shows today's checks. When they are used up, local rules carry on alone until 00:00 UTC (or, with `moderation.chat.failOpen: false`, chat waits for them), and each player can use at most a quarter of the day's checks. Keep the plan in a free account (`/nmod trial status` in game) to keep checking past the daily limit on credits. [How the cloud checks Minecraft chat](https://neomechanical.com/docs/use-cases/minecraft?src=neomoderation_github).
+Free cloud checks run on your own chat, and their decisions only alert staff until you turn blocking on, so you can judge them before they block anything. On the free plan, `/nmod status` shows today's checks. When they are used up, local rules carry on alone until 00:00 UTC (or, with `moderation.chat.failOpen: false`, chat waits for them), and each player can use at most a quarter of the day's checks. Keep the plan in a free account (`/nmod ai status` in game) to keep checking past the daily limit on credits. [How the cloud checks Minecraft chat](https://neomechanical.com/docs/use-cases/minecraft?src=neomoderation_github).
 
 ## What runs without a key
 
@@ -79,7 +79,7 @@ Mute durations: `30s`, `5m`, `1h`, `1d` (or bare seconds), up to 30 days. Kick a
 | Command | What it does |
 |---------|----------------|
 | `/nmod help [2]` | The clickable command menu |
-| `/nmod trial [start\|status\|free]` | Explain free cloud checks and start them, see how they are going, or move a running trial to the free plan |
+| `/nmod ai [start\|status\|free]` | Explain free cloud checks and start them, see how they are going, or move a running trial to the free plan |
 | `/nmod setup <key>` | Save a cloud API key; check it with `/nmod doctor` |
 | `/nmod status` | What is protected right now |
 | `/nmod mode [monitor\|enforce]` | Show or switch local rules between alerting and blocking |

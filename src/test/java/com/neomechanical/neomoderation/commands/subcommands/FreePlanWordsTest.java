@@ -27,7 +27,7 @@ class FreePlanWordsTest {
 
     private static final String CLAIM = "https://neomechanical.com/signup?trial=v2.sig&src=neomoderation_trial";
 
-    private static TrialClient.TrialStatusResult free(int checksToday, boolean claimed, boolean pending) {
+    static TrialClient.TrialStatusResult free(int checksToday, boolean claimed, boolean pending) {
         FreePlan plan = new FreePlan(2000, checksToday, 300, 1, "2026-11-03T00:00:00Z", claimed, pending);
         return new TrialClient.TrialStatusResult(false, "free_plan", "", 0, claimed ? "" : CLAIM, "", plan, false);
     }
@@ -67,7 +67,7 @@ class FreePlanWordsTest {
         when(plugin.coordinator().freeChecksBackAt()).thenReturn(Optional.of(Instant.parse("2026-11-03T00:07:00Z")));
         List<String> status = run(new StatusCmd(plugin), plugin);
         assertTrue(status.contains("Cloud plan: free. Today's 2000 cloud checks are used up until 3 November 2026, "
-                + "00:00 UTC. Local rules still run. Run /nmod trial status to keep checking with an account."),
+                + "00:00 UTC. Local rules still run. Run /nmod ai status to keep checking with an account."),
                 String.join("\n", status));
         assertTrue(status.stream().noneMatch(line -> line.startsWith("Last cloud check")),
                 "the plan line already says it: " + status);

@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -32,32 +33,63 @@ class HelpCmdTest {
         return TestPlugin.lines(sender);
     }
 
-    @Test
-    void pageOneShowsDailyCommandsNotAdmin() {
-        List<String> lines = help(Map.of("trial", fake("trial"), "status", fake("status"), "key", fake("key")), true);
-
-        assertTrue(lines.contains("  /nmod trial  what free cloud checks do"), String.join("\n", lines));
-        assertTrue(lines.contains("  /nmod status  what is protected right now"), String.join("\n", lines));
-        assertFalse(lines.stream().anyMatch(line -> line.contains("/nmod key")));
-        assertTrue(lines.contains("Page 1 of 2. More: /nmod help 2"), String.join("\n", lines));
+    /** Every command the plugin registers, as the menu is given them. */
+    private static Map<String, SubCommand> everyCommand() {
+        Map<String, SubCommand> all = new HashMap<>();
+        for (String name : List.of("ai", "setup", "status", "mode", "preset", "word", "url", "allow", "action",
+                "surface", "test", "cases", "mute", "unmute", "doctor", "lock", "slow", "discord", "usage", "privacy",
+                "import", "key", "cloudmode", "reload", "on", "off")) {
+            all.put(name, fake(name));
+        }
+        return all;
     }
 
     @Test
-    void pageTwoShowsAdminCommands() {
-        List<String> lines = help(Map.of("status", fake("status"), "key", fake("key")), true, "2");
-
-        assertTrue(lines.stream().anyMatch(line -> line.contains("/nmod key")));
-        assertFalse(lines.stream().anyMatch(line -> line.contains("/nmod status")));
+    void theFirstPageIsTheTenLinesChatShows() {
+        assertEquals(List.of(
+                "NeoModeration test-version: blocking. Caught since startup: 0",
+                "  /nmod test  try any message safely",
+                "  /nmod word  banned words",
+                "  /nmod allow  exceptions that always win",
+                "  /nmod url  blocked links",
+                "  /nmod action  what happens after a block",
+                "  /nmod surface  stars in chat, and signs, books, names",
+                "  /nmod cases  what was caught, and by whom",
+                "  /nmod discord  send alerts to a Discord channel",
+                "Page 1 of 3. More: /nmod help 2"), help(everyCommand(), true));
     }
 
     @Test
-    void pageTwoReachedThroughDispatcherArgConvention() {
-        // NeoModerationCommand passes the full args array including the
-        // subcommand name, so "/nmod help 2" arrives as {"help", "2"}.
-        List<String> lines = help(Map.of("status", fake("status"), "key", fake("key")), true, "help", "2");
+    void everyCommandIsOnOnePageAndNoPageIsLongerThanChat() {
+        List<String> entries = new ArrayList<>();
+        for (String page : List.of("1", "2", "3")) {
+            // NeoModerationCommand passes the full args array, the subcommand's own name included.
+            List<String> lines = help(everyCommand(), true, "help", page);
+            assertTrue(lines.size() <= HelpCmd.LINES, page + ": " + lines);
+            lines.stream().filter(line -> line.startsWith("  /nmod ")).forEach(entries::add);
+        }
+        assertEquals(everyCommand().size(), entries.size(), String.join("\n", entries));
+        assertEquals(entries.size(), entries.stream().distinct().count(), String.join("\n", entries));
+        assertTrue(entries.stream().noneMatch(line -> line.contains("help.")), String.join("\n", entries));
+        assertTrue(entries.contains("  /nmod on  turn moderation on"), String.join("\n", entries));
+        assertEquals(help(everyCommand(), true, "3"), help(everyCommand(), true, "9"), "past the end is the last page");
+        assertTrue(help(everyCommand(), true, "3").contains("Page 3 of 3. More: /nmod help 1"));
+    }
 
-        assertTrue(lines.stream().anyMatch(line -> line.contains("/nmod key")));
-        assertFalse(lines.stream().anyMatch(line -> line.contains("/nmod status")));
+    @Test
+    void aTypoKeepsItsLineInView() {
+        List<String> lines = help(everyCommand(), true, "tset");
+
+        assertEquals(HelpCmd.LINES - 1, lines.size(), "the line above names the typo: " + lines);
+        assertTrue(lines.get(0).startsWith("  /nmod test"), lines.get(0));
+    }
+
+    @Test
+    void aShortListHasNoPages() {
+        List<String> lines = help(Map.of("test", fake("test"), "cases", fake("cases")), true);
+
+        assertEquals("Type one of these commands to run it.", lines.get(lines.size() - 1));
+        assertEquals(4, lines.size(), String.join("\n", lines));
     }
 
     @Test
@@ -65,20 +97,5 @@ class HelpCmdTest {
         List<String> lines = help(Map.of("status", fake("status")), false);
 
         assertFalse(lines.stream().anyMatch(line -> line.contains("/nmod status")));
-    }
-
-    @Test
-    void everyCommandInTheMenuHasItsOwnWords() {
-        Map<String, SubCommand> all = new HashMap<>();
-        for (String name : List.of("trial", "setup", "status", "mode", "preset", "word", "url", "allow", "action",
-                "surface", "test", "cases", "mute", "unmute", "doctor", "discord", "usage", "privacy", "key",
-                "cloudmode", "reload", "on", "off")) {
-            all.put(name, fake(name));
-        }
-        List<String> lines = new ArrayList<>(help(all, true));
-        lines.addAll(help(all, true, "2"));
-
-        assertTrue(lines.stream().noneMatch(line -> line.contains("help.")), String.join("\n", lines));
-        assertTrue(lines.contains("  /nmod on  turn moderation on"), String.join("\n", lines));
     }
 }

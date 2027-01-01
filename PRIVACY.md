@@ -28,7 +28,7 @@ leaves your server**:
 
 ## What the cloud receives (only when you add an API key)
 
-When you start free cloud checks (`/nmod trial start`) or add a key
+When you start free cloud checks (`/nmod ai start`) or add a key
 (`/nmod setup <apiKey>`), each checked chat message (or scanned map image) is
 sent over HTTPS to the configured endpoint (default
 `https://api.neomechanical.com/v1/events`). The request contains:
@@ -75,10 +75,10 @@ short preview of the message. Nothing goes to Discord until you set a webhook;
 
 ## Starting free cloud checks
 
-`/nmod trial start` sends Neomechanical a random install ID, the server
+`/nmod ai start` sends Neomechanical a random install ID, the server
 software and version, and the date of the terms you accepted on its start screen.
 The ID is kept in `plugins/NeoModeration/.install-id`, so each server gets one
-free plan or trial. `/nmod trial status` and `/nmod trial free` (which moves a
+free plan or trial. `/nmod ai status` and `/nmod ai free` (which moves a
 running trial to the free plan) send the key and the same install ID, so a free
 plan's sign-up link goes only to its own server. None of these carries anything
 about players.

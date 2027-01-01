@@ -43,6 +43,19 @@ public final class ConfigMigrations {
             "slut", "sluts", "nigger", "niggers", "nigga", "niggas", "faggot", "faggots", "retard",
             "retarded", "wanker", "twat", "kys");
 
+    /**
+     * The starter word list shipped from 1.7.0 to 1.9.0, which takes the place of the one above. Later releases start
+     * new installs with more words; a server that already runs adds those itself, so this list stays as it is.
+     */
+    static final List<String> STARTER_WORDS_1_7 = List.of(
+            "badword", "fuck", "fucks", "fucked", "fucking", "fuckin", "fuk", "fucker", "fuckers", "fck", "fcking",
+            "fvck", "fvcking", "phuck", "phucking", "motherfucker", "motherfuckers", "shit", "shits", "shitty",
+            "bullshit", "bitch", "bitches", "biatch", "cunt", "cunts", "asshole", "assholes", "bastard", "bastards",
+            "dickhead", "whore", "whores", "slut", "sluts", "nigger", "niggers", "nigga", "niggas", "niqqer", "niqqa",
+            "faggot", "faggots", "fag", "fags", "tranny", "trannies", "dyke", "dykes", "kike", "kikes", "paki",
+            "pakis", "gook", "gooks", "wet back", "wet backs", "beaner", "beaners", "retard", "retarded", "wanker",
+            "twat", "kys");
+
     /** One change made to config.yml: a {@code migrated.*} message key and its values. */
     public record Change(String key, Map<String, String> values) {
     }
@@ -62,11 +75,10 @@ public final class ConfigMigrations {
             return changes;
         }
         List<String> current = config.getStringList(WORDS_PATH);
-        List<String> shipped = bundled.getStringList(WORDS_PATH);
-        if (config.isSet(WORDS_PATH) && !shipped.isEmpty() && sameWords(current, STARTER_WORDS_1_5)) {
-            config.set(WORDS_PATH, shipped);
+        if (config.isSet(WORDS_PATH) && sameWords(current, STARTER_WORDS_1_5)) {
+            config.set(WORDS_PATH, STARTER_WORDS_1_7);
             changes.add(new Change("migrated.words",
-                    Map.of("count", String.valueOf(shipped.size() - current.size() + 1))));
+                    Map.of("count", String.valueOf(STARTER_WORDS_1_7.size() - current.size() + 1))));
         }
 
         // Settings 1.7.0 added. Missing means an earlier release wrote this file.

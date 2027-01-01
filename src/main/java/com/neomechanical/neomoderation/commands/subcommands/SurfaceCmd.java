@@ -3,6 +3,8 @@ package com.neomechanical.neomoderation.commands.subcommands;
 import com.neomechanical.neomoderation.NeoModerationPlugin;
 import com.neomechanical.neomoderation.commands.SubCommand;
 import com.neomechanical.neomoderation.config.ConfigPaths;
+import com.neomechanical.neomoderation.config.ModerationMode;
+import com.neomechanical.neomoderation.config.ModerationSettings;
 import com.neomechanical.neomoderation.config.SurfaceSettings;
 import com.neomechanical.neomoderation.messages.MenuRenderer;
 import com.neomechanical.neomoderation.messages.MessageService;
@@ -15,11 +17,18 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Where local rules apply beyond chat: signs, books, anvil renames and message
- * commands. Bare {@code /nmod surface} shows one row per surface with a
- * clickable button for each setting, the current one highlighted.
+ * What local rules do with a match in chat (stars, or block the message), and
+ * where else they apply: signs, books, anvil renames and message commands. Bare
+ * {@code /nmod surface} shows one row per surface with a clickable button for
+ * each setting, the current one highlighted.
  */
 public class SurfaceCmd implements SubCommand {
+    private static final String CHAT = "chat";
+    /**
+     * What a match in chat can get here. Chat has no "off" or "monitor" of its own: alerting only is
+     * {@code /nmod mode}, which signs, books and links follow too.
+     */
+    private static final List<String> CHAT_MODES = List.of("censor", "block");
 
     private final NeoModerationPlugin plugin;
 
@@ -46,6 +55,10 @@ public class SurfaceCmd implements SubCommand {
         }
         String target = args[1].trim().toLowerCase(Locale.ROOT);
         String mode = args.length == 3 ? args[2].trim().toLowerCase(Locale.ROOT) : "";
+        if (CHAT.equals(target)) {
+            setChat(sender, label, mode);
+            return;
+        }
         boolean validTarget = "all".equals(target) || SurfaceSettings.SURFACE_NAMES.contains(target);
         if (args.length != 3 || !validTarget || !SurfaceSettings.SurfaceMode.isValid(mode)) {
             messages.send(sender, "surface.usage", Map.of("label", label));
@@ -57,6 +70,20 @@ public class SurfaceCmd implements SubCommand {
             }
             return true;
         });
+        sayUpdated(sender, label, target, mode);
+    }
+
+    private void setChat(CommandSender sender, String label, String mode) {
+        if (!CHAT_MODES.contains(mode)) {
+            plugin.messages().send(sender, "surface.chat-usage", Map.of("label", label));
+            return;
+        }
+        plugin.setConfig(ConfigPaths.CHAT_CENSOR, "censor".equals(mode));
+        sayUpdated(sender, label, CHAT, mode);
+    }
+
+    private void sayUpdated(CommandSender sender, String label, String target, String mode) {
+        MessageService messages = plugin.messages();
         messages.send(sender, "surface.updated", Map.of(
                 "surface", messages.text(sender, "surface.name." + target),
                 "mode", messages.text(sender, "surface.mode." + mode)));
@@ -70,29 +97,45 @@ public class SurfaceCmd implements SubCommand {
         SurfaceSettings surfaces = plugin.settings().surfaces();
         List<MenuRenderer.Line> lines = new ArrayList<>();
         lines.add(MenuRenderer.text(messages.text(sender, "surface.title")));
-        lines.add(MenuRenderer.text(messages.text(sender,
-                plugin.settings().scanAsyncChat() ? "surface.chat-row" : "surface.chat-row-off")));
+        lines.add(chatRow(sender, label));
         for (String surface : SurfaceSettings.SURFACE_NAMES) {
-            String current = surfaces.modeFor(surface).name().toLowerCase(Locale.ROOT);
-            // The console cannot click a button, so it reads each surface's setting in words.
-            lines.add(row(sender, label, surface, "surface.row", current).forConsole(
-                    messages.format(sender, "surface.row", Map.of("surface", messages.text(sender, "surface.name." + surface)))
-                            + messages.text(sender, "surface.mode." + current)));
+            lines.add(settingRow(sender, label, surface, SurfaceSettings.MODE_NAMES,
+                    surfaces.modeFor(surface).name().toLowerCase(Locale.ROOT)));
         }
-        lines.add(row(sender, label, "all", "surface.all-row", null).forConsole(null));
+        lines.add(row(sender, label, "all", "surface.all-row", SurfaceSettings.MODE_NAMES, null).forConsole(null));
         lines.add(MenuRenderer.text(messages.format(sender, "surface.commands",
                 Map.of("commands", String.join(", ", surfaces.scannedCommands())))));
         lines.add(MenuRenderer.consoleOnly(messages.format(sender, "surface.usage", Map.of("label", label))));
         messages.sendMenu(sender, lines);
     }
 
-    private MenuRenderer.Line row(CommandSender sender, String label, String surface, String rowKey, String current) {
+    /** Chat's own setting, or why it does not apply: chat is not checked, or local rules only alert staff. */
+    private MenuRenderer.Line chatRow(CommandSender sender, String label) {
+        ModerationSettings settings = plugin.settings();
+        if (!settings.scanAsyncChat() || settings.mode() == ModerationMode.MONITOR) {
+            return MenuRenderer.text(plugin.messages().text(sender,
+                    settings.scanAsyncChat() ? "surface.chat-row-monitor" : "surface.chat-row-off"));
+        }
+        return settingRow(sender, label, CHAT, CHAT_MODES, settings.chatCensorLocal() ? "censor" : "block");
+    }
+
+    /** One surface's row; the console cannot click a button, so it reads the setting in words. */
+    private MenuRenderer.Line settingRow(CommandSender sender, String label, String surface, List<String> modes,
+                                         String current) {
+        MessageService messages = plugin.messages();
+        return row(sender, label, surface, "surface.row", modes, current).forConsole(
+                messages.format(sender, "surface.row", Map.of("surface", messages.text(sender, "surface.name." + surface)))
+                        + messages.text(sender, "surface.mode." + current));
+    }
+
+    private MenuRenderer.Line row(CommandSender sender, String label, String surface, String rowKey, List<String> modes,
+                                  String current) {
         MessageService messages = plugin.messages();
         String name = messages.text(sender, "surface.name." + surface);
         List<MenuRenderer.Button> parts = new ArrayList<>();
         parts.add(new MenuRenderer.Button(messages.format(sender, rowKey, Map.of("surface", name)), "", "",
                 MenuRenderer.ClickAction.NONE));
-        for (String mode : SurfaceSettings.MODE_NAMES) {
+        for (String mode : modes) {
             Map<String, String> values = Map.of("surface", name, "mode", messages.text(sender, "surface.mode." + mode));
             parts.add(new MenuRenderer.Button(
                     messages.format(sender, mode.equals(current) ? "surface.button-current" : "surface.button", values),
@@ -106,10 +149,11 @@ public class SurfaceCmd implements SubCommand {
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
         if (args.length == 2) {
-            return SubCommand.filterPrefix(args[1], "sign", "book", "anvil", "command", "all");
+            return SubCommand.filterPrefix(args[1], CHAT, "sign", "book", "anvil", "command", "all");
         }
         if (args.length == 3) {
-            return SubCommand.filterPrefix(args[2], "off", "monitor", "censor", "block");
+            return SubCommand.filterPrefix(args[2], CHAT.equalsIgnoreCase(args[1])
+                    ? CHAT_MODES.toArray(String[]::new) : new String[]{"off", "monitor", "censor", "block"});
         }
         return List.of();
     }

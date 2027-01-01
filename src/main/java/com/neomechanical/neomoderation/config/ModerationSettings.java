@@ -77,7 +77,7 @@ public record ModerationSettings(
                 StrikeSettings.from(config),
                 SurfaceSettings.from(config),
                 CaseSettings.from(config),
-                config.getBoolean("moderation.chat.censorLocalDetections", false),
+                config.getBoolean(ConfigPaths.CHAT_CENSOR, false),
                 config.getBoolean("moderation.tellPlayers", true),
                 JoinNoticeSettings.from(config),
                 config.getBoolean("opsFeedbackAsk", true),

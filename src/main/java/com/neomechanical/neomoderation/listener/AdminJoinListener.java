@@ -61,6 +61,9 @@ public final class AdminJoinListener implements Listener {
     static final String HANGAR_URL = "https://hangar.papermc.io/KyTDK/NeoModeration";
     static final String SPIGOT_URL = "https://www.spigotmc.org/resources/neomoderation.136721/";
 
+    /** What the card's invite button adds to the blocked links. */
+    static final String DISCORD_INVITES = "discord.gg";
+
     private final NeoModerationPlugin plugin;
     /** Set once the card was claimed or the marker was found; cleared only when it is given back. */
     private final AtomicBoolean welcomed = new AtomicBoolean(false);
@@ -232,13 +235,19 @@ public final class AdminJoinListener implements Listener {
         MessageService messages = plugin.messages();
         messages.send(player, "welcome.title");
         List<MenuRenderer.Line> lines = new ArrayList<>();
-        lines.add(MenuRenderer.clickableLine(messages.text(player, "welcome.test-btn"), "/nmod test badword",
-                messages.text(player, "welcome.test-hover"), MenuRenderer.ClickAction.RUN));
+        lines.add(MenuRenderer.clickableLine(messages.text(player, "welcome.test-btn"), "/nmod test ",
+                messages.text(player, "welcome.type-hover"), MenuRenderer.ClickAction.SUGGEST));
         OfflineModerationSettings offline = plugin.settings().offline();
         if (offline.blockServerAds() && offline.allowedUrls().isEmpty()) {
             // Ad blocking also stops players sharing this server's own address until it is allowed.
             lines.add(MenuRenderer.clickableLine(messages.text(player, "welcome.ads-btn"), "/nmod allow url add ",
                     messages.text(player, "welcome.ads-hover"), MenuRenderer.ClickAction.SUGGEST));
+        }
+        if (offline.enabled() && !offline.bannedUrls().contains(DISCORD_INVITES)) {
+            // Invites pass until the owner says otherwise: many servers share their own.
+            lines.add(MenuRenderer.clickableLine(messages.text(player, "welcome.invites-btn"),
+                    "/nmod url add " + DISCORD_INVITES, messages.text(player, "welcome.invites-hover"),
+                    MenuRenderer.ClickAction.RUN));
         }
         lines.add(MenuRenderer.clickableLine(messages.text(player, "welcome.surfaces-btn"), "/nmod surface",
                 messages.text(player, "welcome.surfaces-hover"), MenuRenderer.ClickAction.RUN));

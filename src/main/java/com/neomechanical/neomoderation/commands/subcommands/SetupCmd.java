@@ -46,11 +46,15 @@ public class SetupCmd implements SubCommand {
         if (apiKey == null) {
             return;
         }
+        boolean replacesFreeChecks = ApiKeyArgument.replacesFreeChecks(plugin, apiKey);
         plugin.editConfig(config -> {
             config.set(ConfigPaths.ENABLED, true);
             config.set(ConfigPaths.API_KEY, apiKey);
             return true;
         });
         plugin.messages().send(sender, "setup.done");
+        if (replacesFreeChecks) {
+            plugin.messages().send(sender, "key.replaced-free");
+        }
     }
 }

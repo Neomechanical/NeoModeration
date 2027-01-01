@@ -84,6 +84,11 @@ final class DoctorChecks {
         return checks;
     }
 
+    /** The reader's own chat is never checked: they hold {@code neomoderation.bypass}, often through {@code *}. */
+    static Check youSkip() {
+        return Check.of(Level.WARN, "you", "you-skip");
+    }
+
     static List<Check> cloudSetup(ModerationSettings settings, boolean callsAllowed, ModerationApiResult.Kind last,
                                   long busySkipped) {
         return cloudSetup(settings, callsAllowed, last, busySkipped, CloudPlanWatch.Snapshot.UNKNOWN,

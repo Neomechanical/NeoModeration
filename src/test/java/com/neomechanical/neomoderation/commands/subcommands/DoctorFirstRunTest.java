@@ -1,8 +1,10 @@
 package com.neomechanical.neomoderation.commands.subcommands;
 
+import com.neomechanical.neomoderation.Permissions;
 import com.neomechanical.neomoderation.testing.TestPlugin;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -10,6 +12,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class DoctorFirstRunTest {
     @Test
@@ -65,6 +68,21 @@ class DoctorFirstRunTest {
         assertTrue(transcript.contains("Fix Moderation: off, run /nmod on"), transcript);
         assertTrue(transcript.contains("Fix Discord alerts: the URL is not a Discord webhook"), transcript);
         assertFalse(transcript.contains("doctor."), transcript);
+    }
+
+    @Test
+    void anAdminWhoSkipsTheFilterIsToldSo() {
+        Player owner = TestPlugin.player("Owner", "en_us");
+        when(owner.hasPermission(Permissions.BYPASS)).thenReturn(true);
+        Player operator = TestPlugin.player("Operator", "en_us");
+        String line = "  Check Your own chat: not filtered, because you have neomoderation.bypass "
+                + "(a * permission includes it)";
+        for (Player player : List.of(owner, operator)) {
+            new DoctorCmd(TestPlugin.with(new YamlConfiguration())).execute(player, "nmod", new String[]{"doctor"});
+        }
+
+        assertTrue(TestPlugin.lines(owner).contains(line), String.join("\n", TestPlugin.lines(owner)));
+        assertFalse(TestPlugin.lines(operator).contains(line), String.join("\n", TestPlugin.lines(operator)));
     }
 
     private static List<String> doctor(YamlConfiguration config) {

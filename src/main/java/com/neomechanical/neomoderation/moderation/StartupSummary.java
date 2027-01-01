@@ -7,6 +7,7 @@ import com.neomechanical.neomoderation.messages.MessageService;
 import org.bukkit.command.CommandSender;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -24,13 +25,49 @@ public final class StartupSummary {
     public static List<String> lines(ModerationSettings settings, String version, MessageService messages,
                                      CommandSender console) {
         List<String> lines = new ArrayList<>();
-        lines.add(line(messages, console, "startup.enabled", Map.of("version", version)));
         if (!settings.enabled()) {
+            lines.add(line(messages, console, "startup.enabled", Map.of("version", version)));
             lines.add(line(messages, console, "startup.disabled", Map.of()));
             lines.add(line(messages, console, "startup.status", Map.of()));
             return lines;
         }
         ModerationCoverage coverage = ModerationCoverage.from(settings);
+        if (blocksAsShipped(settings, coverage)) {
+            Map<String, String> values = new HashMap<>(settings.offline().ruleCounts());
+            values.put("version", version);
+            lines.add(line(messages, console, "startup.shipped", values));
+            lines.add(line(messages, console, "startup.shipped-after", Map.of()));
+            lines.add(line(messages, console, "startup.shipped-try", Map.of()));
+        } else {
+            lines.add(line(messages, console, "startup.enabled", Map.of("version", version)));
+            lines.addAll(localAndCloud(settings, coverage, messages, console));
+        }
+        if (settings.mode() == ModerationMode.ENFORCE && coverage.localRules() && settings.offline().blockServerAds()
+                && settings.offline().allowedUrls().isEmpty()) {
+            // Ad blocking also stops players sharing this server's own address until it is allowed.
+            lines.add(line(messages, console, "startup.own-address", Map.of()));
+        }
+        List<String> inactive = inactive(settings, coverage, messages, console);
+        if (!inactive.isEmpty()) {
+            lines.add(line(messages, console, "startup.inactive", Map.of("list", String.join(", ", inactive))));
+        }
+        lines.add(line(messages, console, "startup.status", Map.of()));
+        return lines;
+    }
+
+    /** Local rules block in chat everything a new install blocks, nothing follows a block and no cloud check is on. */
+    private static boolean blocksAsShipped(ModerationSettings settings, ModerationCoverage coverage) {
+        return settings.mode() == ModerationMode.ENFORCE && settings.scanAsyncChat()
+                && coverage.chatSpam() && coverage.localRules() && settings.offline().blockServerAds()
+                && !settings.offline().effectiveWords().isEmpty() && !settings.offline().bannedUrls().isEmpty()
+                && !settings.chatCensorLocal() && settings.actions().isEmpty() && !settings.strikes().enabled()
+                && !coverage.hasCloudChecks();
+    }
+
+    /** What the local rules and the cloud do here, in any other set-up, and what runs. */
+    private static List<String> localAndCloud(ModerationSettings settings, ModerationCoverage coverage,
+                                              MessageService messages, CommandSender console) {
+        List<String> lines = new ArrayList<>();
         if (!coverage.hasLocalChecks()) {
             lines.add(line(messages, console, "startup.local-none", Map.of()));
         } else if (settings.mode() == ModerationMode.MONITOR) {
@@ -47,12 +84,7 @@ public final class StartupSummary {
         }
         lines.add(line(messages, console, "startup.active",
                 Map.of("list", String.join(", ", active(settings, coverage, messages, console)))));
-        List<String> inactive = inactive(settings, coverage, messages, console);
-        if (!inactive.isEmpty()) {
-            lines.add(line(messages, console, "startup.inactive", Map.of("list", String.join(", ", inactive))));
-        }
         lines.add(line(messages, console, "startup.try", Map.of()));
-        lines.add(line(messages, console, "startup.status", Map.of()));
         return lines;
     }
 

@@ -59,7 +59,7 @@ class ConfigMigrationsTest {
         assertEquals(List.of("migrated.words"), keys(changes));
         List<String> words = config.getStringList(ConfigMigrations.WORDS_PATH);
         assertFalse(words.contains("scam"), "players must be able to warn each other about a scam");
-        assertTrue(words.containsAll(List.of("badword", "fuck", "kys", "tranny")));
+        assertEquals(ConfigMigrations.STARTER_WORDS_1_7, words, "the words 1.9.1 added start with new installs only");
         assertEquals(String.valueOf(words.size() - ConfigMigrations.STARTER_WORDS_1_5.size() + 1),
                 changes.get(0).values().get("count"));
         assertTrue(ConfigMigrations.apply(config, false).isEmpty(), "a migrated list is not migrated again");

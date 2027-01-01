@@ -39,8 +39,12 @@ public class KeyCmd implements SubCommand {
         if (apiKey == null) {
             return;
         }
+        boolean replacesFreeChecks = ApiKeyArgument.replacesFreeChecks(plugin, apiKey);
         plugin.setConfig(ConfigPaths.API_KEY, apiKey);
         plugin.messages().send(sender, "key.saved");
+        if (replacesFreeChecks) {
+            plugin.messages().send(sender, "key.replaced-free");
+        }
     }
 
     @Override

@@ -1,6 +1,7 @@
 package com.neomechanical.neomoderation.commands.subcommands;
 
 import com.neomechanical.neomoderation.NeoModerationPlugin;
+import com.neomechanical.neomoderation.Permissions;
 import com.neomechanical.neomoderation.commands.SubCommand;
 import com.neomechanical.neomoderation.config.ModerationSettings;
 import com.neomechanical.neomoderation.messages.ActionText;
@@ -12,6 +13,7 @@ import com.neomechanical.neomoderation.moderation.NeoMechanicalUsageClient;
 import com.neomechanical.neomoderation.moderation.UsageSummary;
 import com.neomechanical.neomoderation.platform.GameLanguage;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 
 import java.util.HashMap;
 import java.util.List;
@@ -53,6 +55,9 @@ public class DoctorCmd implements SubCommand {
                 GameLanguage.ofOnlinePlayers(plugin.getServer()));
         if (languages != null) {
             render(sender, languages);
+        }
+        if (sender instanceof Player player && player.hasPermission(Permissions.BYPASS)) {
+            render(sender, DoctorChecks.youSkip());
         }
         CloudPlanWatch.Snapshot plan = plugin.cloudPlan().current();
         List<DoctorChecks.Check> cloud = DoctorChecks.cloudSetup(settings,

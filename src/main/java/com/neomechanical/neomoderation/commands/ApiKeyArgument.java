@@ -1,7 +1,9 @@
 package com.neomechanical.neomoderation.commands;
 
+import com.neomechanical.neomoderation.NeoModerationPlugin;
 import com.neomechanical.neomoderation.config.InputLimits;
 import com.neomechanical.neomoderation.messages.MessageService;
+import com.neomechanical.neomoderation.moderation.CloudPlanWatch;
 import org.bukkit.command.CommandSender;
 
 import java.util.Arrays;
@@ -28,5 +30,14 @@ public final class ApiKeyArgument {
             return null;
         }
         return apiKey;
+    }
+
+    /**
+     * Whether saving {@code apiKey} takes this server off its free plan: the plan's checks belong to the key they came
+     * with. Asked before the key is saved.
+     */
+    public static boolean replacesFreeChecks(NeoModerationPlugin plugin, String apiKey) {
+        return plugin.cloudPlan().current().state() == CloudPlanWatch.State.FREE_PLAN
+                && !apiKey.equals(plugin.settings().api().apiKey());
     }
 }
