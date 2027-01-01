@@ -26,7 +26,14 @@ updateCheck: true
 # Once per install, at least 7 days after it was installed, someone with the
 # neomoderation.admin permission who joins sees four lines: one sentence and
 # three links (follow NeoModeration on Modrinth, star it on Hangar, review it
-# on SpigotMC). Nothing is offered in return. Set to false to never show it.
+# on SpigotMC). Nothing is offered in return.
+#
+# Also once per install, on another join, while there is no cloud key: how many
+# chat messages the local rules have caught, and a button that explains the free
+# cloud checks. It needs an install at least 3 days old, 10 messages caught and
+# the case history on ("cases"). It turns nothing on.
+#
+# Set to false to never show either.
 opsFeedbackAsk: true
 
 # A notice in chat for every player who joins. Off by default; nothing changes

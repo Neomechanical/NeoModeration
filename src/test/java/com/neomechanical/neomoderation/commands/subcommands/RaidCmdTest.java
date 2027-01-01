@@ -1,6 +1,7 @@
 package com.neomechanical.neomoderation.commands.subcommands;
 
 import com.neomechanical.neomoderation.NeoModerationPlugin;
+import com.neomechanical.neomoderation.listener.MapArtListener;
 import com.neomechanical.neomoderation.moderation.CaseLog;
 import com.neomechanical.neomoderation.moderation.PlayerMuteService;
 import com.neomechanical.neomoderation.moderation.RaidControls;
@@ -178,6 +179,18 @@ class RaidCmdTest {
         verify(mutes, times(1)).mute(b, 3600);
         assertEquals(List.of("[NeoMod] Muted 2 for 1h: Ann, Bob."), TestPlugin.lines(staff));
         assertEquals(List.of("[NeoMod] You are muted for 1h."), TestPlugin.lines(ann));
+    }
+
+    @Test
+    void casesMuteLeavesAlonePlayersWhoOnlyCameAcrossAFramedMap() {
+        NeoModerationPlugin plugin = plugin(true);
+        UUID finder = UUID.randomUUID();
+        when(plugin.caseLog().byId(4)).thenReturn(Optional.of(new CaseLog.CaseRecord(4, 0L, finder.toString(), "Finn",
+                MapArtListener.FRAME_SURFACE, "map art", "BLOCK", "enforce", "", "open")));
+
+        new CasesCmd(plugin).execute(staff, "nmod", new String[]{"cases", "mute", "4"});
+
+        verify(mutes, never()).mute(any(), anyInt());
     }
 
     @Test

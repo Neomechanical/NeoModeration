@@ -51,6 +51,25 @@ class CaseLogTest {
     }
 
     @Test
+    void countsTheChatMessagesTheLocalRulesCaught() {
+        try (CaseLog log = CaseLog.open(tempDir.resolve("local.db"), Logger.getLogger("test"))) {
+            log.record(1000L, "uuid-a", "Alice", "chat", "blocked_word:badword", "blocked", "enforce", "");
+            log.record(2000L, "uuid-a", "Alice", "chat", "spam:rate", "blocked", "enforce", "");
+            log.record(3000L, "uuid-a", "Alice", "chat", "split_blocked_word:badword", "blocked", "enforce", "");
+            assertEquals(3L, log.countChatCaughtLocally());
+
+            log.record(4000L, "uuid-a", "Alice", "chat", "spam:caps", "censored", "enforce", "");
+            log.record(5000L, "uuid-a", "Alice", "chat", "platform:harassment", "blocked", "monitor", "");
+            log.record(6000L, "uuid-a", "Alice", "chat", "platform", "blocked", "monitor", "");
+            log.record(7000L, "uuid-a", "Alice", "sign", "blocked_word:badword", "blocked", "enforce", "");
+            long falseAlarm = log.record(8000L, "uuid-a", "Alice", "chat", "blocked_word:ass", "blocked", "enforce", "");
+            log.updateStatus(falseAlarm, "dismissed");
+            assertEquals(3L, log.countChatCaughtLocally(),
+                    "not capitals, cloud decisions, signs or what staff dismissed as a false alarm");
+        }
+    }
+
+    @Test
     void prunesOldAndExcessRowsWhileKeepingLifetimeCountAcrossReopen() throws Exception {
         Path db = tempDir.resolve("retention.db");
         long day = 86_400_000L;

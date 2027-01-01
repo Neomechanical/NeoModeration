@@ -49,8 +49,8 @@ final class YamlListsParser implements FilterParser {
             YamlConfiguration yaml = new YamlConfiguration();
             try {
                 yaml.loadFromString(FileReading.text(file));
-            } catch (InvalidConfigurationException | ImportFailure unusable) {
-                // A YAML file that is too big, unreadable or broken is left out and counted; it may be
+            } catch (InvalidConfigurationException | ImportFailure | StackOverflowError unusable) {
+                // A YAML file that is too big, unreadable, broken or nested in itself is left out and counted; it may be
                 // unrelated data (a player-data file), so it must not stop the lists found elsewhere.
                 lists.skip();
                 continue;
@@ -74,7 +74,8 @@ final class YamlListsParser implements FilterParser {
                 boolean banned = BANNED_KEYS.contains(normal) || bareNamesAreWords && BARE_BANNED_KEYS.contains(normal);
                 if (banned || ALLOWED_KEYS.contains(normal) || bareNamesAreWords && BARE_ALLOWED_KEYS.contains(normal)) {
                     for (Object item : section.getList(key)) {
-                        if (item == null) {
+                        if (!(item instanceof String || item instanceof Number || item instanceof Boolean)) {
+                            // Words are plain values. A list in a list, which an alias can also point at itself, is none.
                             continue;
                         }
                         if (banned) {

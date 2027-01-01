@@ -93,7 +93,8 @@ public final class ChatModerationProcessor {
 
         ModerationSettings settings = plugin.settings();
         // Staff who run the lock can still speak through it.
-        RaidControls.Verdict raidVerdict = player.hasPermission(Permissions.MODERATE) ? RaidControls.Verdict.ALLOWED
+        // With moderation switched off nothing is checked, so nothing here holds a message back either.
+        RaidControls.Verdict raidVerdict = !settings.enabled() || player.hasPermission(Permissions.MODERATE) ? RaidControls.Verdict.ALLOWED
                 : raid.check(player.getUniqueId(), message, settings.raid(), settings.offline().allowedUrls(),
                         player.getFirstPlayed(), System.currentTimeMillis());
         if (raidVerdict.blocked()) {

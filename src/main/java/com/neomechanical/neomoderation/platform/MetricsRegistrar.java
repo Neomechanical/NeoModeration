@@ -1,6 +1,7 @@
 package com.neomechanical.neomoderation.platform;
 
 import com.neomechanical.neomoderation.NeoModerationPlugin;
+import com.neomechanical.neomoderation.listener.AdminJoinListener;
 import com.neomechanical.neomoderation.moderation.CloudPlanNotices;
 import com.neomechanical.neomoderation.moderation.CloudPlanWatch;
 import com.neomechanical.neomoderation.moderation.FreePlan;
@@ -125,7 +126,8 @@ public final class MetricsRegistrar {
         }));
         metrics.addCustomChart(new SimplePie("plan_offer", () -> InstallTelemetry.planOffer(
                 new File(plugin.getDataFolder(), CloudPlanNotices.FREE_OFFER_MARKER).exists(),
-                new File(plugin.getDataFolder(), CloudPlanNotices.COME_BACK_MARKER).exists())));
+                new File(plugin.getDataFolder(), CloudPlanNotices.COME_BACK_MARKER).exists(),
+                new File(plugin.getDataFolder(), AdminJoinListener.CLOUD_OFFER_MARKER_FILE).exists())));
         metrics.addCustomChart(new SimplePie("start_refused", plugin::lastStartRefusal));
 
         // Did Folia support reach anyone?
