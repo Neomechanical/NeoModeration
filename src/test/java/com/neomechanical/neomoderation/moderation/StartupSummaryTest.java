@@ -66,7 +66,7 @@ class StartupSummaryTest {
                 ads for other servers and spam.
                 A blocked message is not sent. Nobody is muted, kicked or banned until you set that up with /nmod action.
                 See it work: join and type a swear word in chat.
-                Players cannot share your own address yet. Allow it here with: nmod allow url add play.yourserver.net
+                Your own address can be stopped as an ad for another server. Allow it here with: nmod allow url add play.yourserver.net
                 Not running: free AI checks (run /nmod ai to see what they do).
                 Run /nmod status any time to see what is on.""".formatted(words, links), text);
     }

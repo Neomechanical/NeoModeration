@@ -78,8 +78,13 @@ public class SurfaceCmd implements SubCommand {
             plugin.messages().send(sender, "surface.chat-usage", Map.of("label", label));
             return;
         }
-        plugin.setConfig(ConfigPaths.CHAT_CENSOR, "censor".equals(mode));
+        boolean stars = "censor".equals(mode);
+        plugin.setConfig(ConfigPaths.CHAT_CENSOR, stars);
         sayUpdated(sender, label, CHAT, mode);
+        if (stars) {
+            // The signed original travels with the changed line, and the game shows it to whoever points at the mark.
+            plugin.messages().send(sender, "surface.chat-stars-note", Map.of("label", label));
+        }
     }
 
     private void sayUpdated(CommandSender sender, String label, String target, String mode) {

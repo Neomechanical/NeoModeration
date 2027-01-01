@@ -113,7 +113,8 @@ setup:
 key:
   usage: "{prefix} {#muted}Use {#brand}/{label} key set <key>{#muted} or {#brand}/{label} key clear{#muted}."
   saved: "{prefix} {#safe}Key saved. {#muted}Run {#brand}/nmod doctor{#muted} to check it."
-  replaced-free: "{prefix} {#review}This key replaces the free checks this server had."
+  replaces-free: "{prefix} {#review}Not saved yet: this key would replace the free checks this server has. {#muted}To use it anyway, run {#brand}/{label} {command} <key> confirm{#muted}."
+  keep-free: "{prefix} {#muted}To check more and keep the free checks, run {#brand}/{label} ai status{#muted} in game and press {#brand}[Keep cloud moderation]{#muted}."
   cleared: "{prefix} {#muted}Key removed. Only local rules run now."
 
 trial:
@@ -442,8 +443,8 @@ alert:
   still-paused-all: "{prefix} {#muted}Alerts are still paused because there are too many. Missed in the last five minutes: {#text}{count}{#muted}, players: {#text}{players}"
 
 surface:
-  title: "{prefix} {#muted}What local rules do with a match. Click a setting to change it."
-  title-console: "{prefix} {#muted}What local rules do with a match."
+  title: "{prefix} {#muted}What happens to a blocked word. Click a setting to change it."
+  title-console: "{prefix} {#muted}What happens to a blocked word."
   chat-row-monitor: "  {#text}Chat{#muted}: alerting staff only. Run {#brand}/nmod mode enforce{#muted} to block."
   chat-row-off: "  {#text}Chat{#muted}: not checked (moderation.chat.scanAsyncChat)"
   row: "  {#text}{surface}{#muted}: "
@@ -455,6 +456,7 @@ surface:
   usage: "{prefix} {#muted}Use {#brand}/{label} surface <chat|sign|book|anvil|command|all> <off|monitor|censor|block>{#muted}."
   chat-usage: "{prefix} {#muted}Use {#brand}/{label} surface chat <censor|block>{#muted}. To only alert staff, run {#brand}/{label} mode monitor{#muted}."
   updated: "{prefix} {#safe}{surface}: {mode}."
+  chat-stars-note: "{prefix} {#muted}Players can still read the original by pointing at the mark beside the line. To hide it fully, run {#brand}/{label} surface chat block{#muted}."
   name:
     chat: "Chat"
     sign: "Signs"
@@ -749,7 +751,7 @@ discord:
 
 chat:
   cloud-unavailable: "{prefix} {#muted}Your message wasn't sent: the chat filter is not answering. Try again in a moment."
-  you-skip: "{prefix} {#muted}Other players could not send this. You skip the filter because you have {#text}neomoderation.bypass{#muted} (a {#text}*{#muted} permission includes it)."
+  you-skip: "{prefix} {#muted}The filter catches this for other players. You skip it because you have {#text}neomoderation.bypass{#muted} (a {#text}*{#muted} permission includes it)."
 
 welcome:
   title: "{prefix} {#muted}NeoModeration blocks swearing, slurs, scam links, server ads and spam. It does not mute or kick anyone unless you set that up."
@@ -780,7 +782,7 @@ startup:
   shipped: "NeoModeration {version} is on. It blocks swearing and slurs ({words} words), scam links ({urls}), ads for other servers and spam."
   shipped-after: "A blocked message is not sent. Nobody is muted, kicked or banned until you set that up with /nmod action."
   shipped-try: "See it work: join and type a swear word in chat."
-  own-address: "Players cannot share your own address yet. Allow it here with: nmod allow url add play.yourserver.net"
+  own-address: "Your own address can be stopped as an ad for another server. Allow it here with: nmod allow url add play.yourserver.net"
   enabled: "NeoModeration {version} is running."
   disabled: "Moderation is off in config.yml, so nothing is checked. Set moderation.enabled to true to turn it on."
   local-none: "Local rules: nothing to check."

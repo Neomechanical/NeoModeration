@@ -17,7 +17,7 @@ If your rank has the `*` permission, you skip the filter: test with `/nmod test 
 Good to know:
 
 - `/nmod mode monitor` tells staff without blocking anything. `/nmod mode enforce` blocks again.
-- `/nmod surface chat censor` shows `****` in place of a bad word and lets the rest of the message through. `/nmod surface chat block` holds the whole message back again.
+- `/nmod surface chat censor` shows `****` in place of a bad word and lets the rest of the message through. Players can still read the original by pointing at the mark beside the line; blocking hides it. `/nmod surface chat block` holds the whole message back again.
 - Discord invites pass until you run `/nmod url add discord.gg`. Then let your own through with `/nmod allow url add discord.gg/yours`. An invite written as `discord.com/invite` needs its own line: `/nmod url add discord.com/invite`.
 - `/nmod doctor` lists every setting that needs attention.
 
@@ -31,7 +31,7 @@ A word list cannot read meaning. Harassment and threats in plain words, encourag
 
 To check more than that, run `/nmod ai status` in game and press [Keep cloud moderation]. It puts the plan in a free account, keeps your free checks, and lets you pay for the ones past them.
 
-If you already have a Neomechanical account, connect its key with `/nmod setup YOUR_KEY`. That key replaces the free checks a server has. `/nmod doctor` checks the key, the connection and your credits, and links to the [billing page](https://neomechanical.com/billing?src=neomoderation_credits) if they run out. [How the AI checks Minecraft chat](https://neomechanical.com/docs/use-cases/minecraft?src=neomoderation_github).
+If you already have a Neomechanical account, connect its key with `/nmod setup YOUR_KEY`. That key takes the place of the free checks a server has, so a server with free checks is asked to confirm it first: `/nmod setup YOUR_KEY confirm`. `/nmod doctor` checks the key, the connection and your credits, and links to the [billing page](https://neomechanical.com/billing?src=neomoderation_credits) if they run out. [NeoModeration on our site](https://neomechanical.com/neomoderation?src=neomoderation_github).
 
 ## What runs without a key
 
@@ -79,7 +79,7 @@ Mute durations: `30s`, `5m`, `1h`, `1d` (or bare seconds), up to 30 days. Kick a
 |---------|----------------|
 | `/nmod help [2\|3]` | The clickable command menu |
 | `/nmod ai [start\|status\|free]` | Explain the free AI checks and start them, see how they are going, or move a running trial to the free plan (`/nmod trial` still works) |
-| `/nmod setup <key>` | Save a cloud API key; check it with `/nmod doctor` |
+| `/nmod setup <key> [confirm]` | Save a cloud API key (`confirm` when it replaces the free checks); check it with `/nmod doctor` |
 | `/nmod status` | What is protected right now |
 | `/nmod mode [monitor\|enforce]` | Show or switch local rules between alerting and blocking |
 | `/nmod cloudmode [monitor\|enforce]` | Show or switch cloud decisions between alerting and blocking |
@@ -119,7 +119,7 @@ Someone with the `neomoderation.admin` permission may see two more things on joi
 
 ## Compatibility
 
-Minecraft 1.18.2 to 26.4.1 on Paper (26.4.1 is still a Paper beta), and Spigot, Purpur and Folia, which are tested on 1.21.11.
+Tested on Paper 1.18.2 to 26.4.1 (26.4.1 is still a beta), and on Spigot, Purpur and Folia 1.21.11.
 
 NeoModeration compiles against the stable Bukkit API and reaches newer Paper and Folia APIs when they are there, so
 one jar covers every version.

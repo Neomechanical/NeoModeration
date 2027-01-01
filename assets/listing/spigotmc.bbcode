@@ -21,7 +21,7 @@ A rank with the [FONT=Courier New]*[/FONT] permission skips the filter: test wit
 [*]Spam: floods, repeats and [FONT=Courier New]aaaaaaaaaa[/FONT]. Messages in capitals go out in lower case.
 [/LIST]
 
-To show [FONT=Courier New]****[/FONT] in place of a bad word: [FONT=Courier New]/nmod surface chat censor[/FONT].
+To show [FONT=Courier New]****[/FONT] in place of a bad word: [FONT=Courier New]/nmod surface chat censor[/FONT]. Players can still read the original by pointing at the mark beside the line; blocking hides it.
 
 [SIZE=5][B]What your staff get[/B][/SIZE]
 
@@ -30,26 +30,25 @@ To show [FONT=Courier New]****[/FONT] in place of a bad word: [FONT=Courier New]
 [*]Everything it caught in [FONT=Courier New]/nmod cases[/FONT], with buttons to mute the player or allow the word.
 [*]Nobody is muted, kicked or banned until you set [FONT=Courier New]/nmod action[/FONT].
 [*]Checks for signs, books, item names and private messages, off until you turn them on in [FONT=Courier New]/nmod surface[/FONT].
-[*][FONT=Courier New]/nmod lock[/FONT] and [FONT=Courier New]/nmod slow[/FONT] for raids, off until you turn them on in [FONT=Courier New]config.yml[/FONT].
 [/LIST]
 
 Coming from another chat filter? [FONT=Courier New]/nmod import PLUGIN[/FONT] copies its words across once you confirm.
 
 [SIZE=5][B]Optional AI checks[/B][/SIZE]
 
-[FONT=Courier New]/nmod ai start[/FONT] also catches insults and threats with no swear word, free for up to 2,000 chat messages and 2,160 map pictures a day, with no account and no end date. It only alerts your staff until you run [FONT=Courier New]/nmod cloudmode enforce[/FONT]. Each message goes to Neomechanical with the player's name and UUID. Without this or Discord alerts, no chat leaves your server; bStats gets only counts and settings.
+[FONT=Courier New]/nmod ai start[/FONT] also catches insults and threats with no swear word, free for up to 2,000 chat messages and 2,160 map pictures a day, with no account and no end date. It only alerts your staff until you run [FONT=Courier New]/nmod cloudmode enforce[/FONT]. Each message and map picture goes to Neomechanical with the player's name and UUID: [URL='https://github.com/Neomechanical/NeoModeration/blob/main/PRIVACY.md']what is sent[/URL]. Without this or Discord alerts, no chat leaves your server; bStats gets only counts and settings.
 
 Need more? Run [FONT=Courier New]/nmod ai status[/FONT] in game and press "Keep cloud moderation".
 
 [SIZE=5][B]Versions[/B][/SIZE]
 
-Minecraft 1.18.2 to 26.4.1 on Paper (26.4.1 is still a beta), and Spigot, Purpur and Folia 1.21.11. Messages and word lists are in English, Spanish, French, German, Portuguese and Turkish.
+Tested on Paper 1.18.2 to 26.4.1 (26.4.1 is still a beta), and on Spigot, Purpur and Folia 1.21.11. Messages and word lists are in English, Spanish, French, German, Portuguese and Turkish.
 
 [SIZE=5][B]Links[/B][/SIZE]
 
 [LIST]
 [*][URL='https://github.com/Neomechanical/NeoModeration#setup']Setup guide[/URL]
-[*][URL='https://neomechanical.com/docs/use-cases/minecraft?src=neomoderation_spigot']How the AI checks work[/URL]
+[*][URL='https://neomechanical.com/neomoderation?src=neomoderation_spigot']NeoModeration on our site[/URL]
 [*][URL='https://discord.gg/cxvHAQRJPk']Ask a question on Discord[/URL]
 [*][URL='https://github.com/Neomechanical/NeoModeration/issues']Report a problem[/URL]
 [*][URL='https://github.com/Neomechanical/NeoModeration']Source code[/URL]

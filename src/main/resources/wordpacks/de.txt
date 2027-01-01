@@ -31,3 +31,16 @@ schwuchtel
 neger
 vollidiot
 vollidioten
+# "dick" means thick, and is an English swear word. Only phrases that say how thick something is, so that
+# "suck my dick" stays blocked on a German server.
++zu dick
++so dick
++sehr dick
++echt dick
++richtig dick
++wie dick
++ist dick
++nicht dick
++dick genug
++block dick
++blocke dick

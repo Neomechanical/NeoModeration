@@ -393,7 +393,9 @@ moderation:
     # holding it back (false).
     failOpen: true
     # Replace locally matched words and links with **** instead of blocking the
-    # whole message. In game: /nmod surface chat censor (or block). Censored messages still count strikes and alert staff,
-    # but skip the actions above. Cloud decisions are never censored: they
-    # block or alert, as cloudMode says.
+    # whole message. In game: /nmod surface chat censor (or block). Players can
+    # still read the original by pointing at the mark beside the line; blocking
+    # hides it. Censored messages still count strikes and alert staff, but skip
+    # the actions above. Cloud decisions are never censored: they block or
+    # alert, as cloudMode says.
     censorLocalDetections: false

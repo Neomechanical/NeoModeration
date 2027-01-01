@@ -421,7 +421,10 @@ my pen is broken
 just kill yourself to respawn
 we need a cocktail and a peacock
 he has a title and a cockpit
+there is a chink in your armor
 # language: de_de
 das eis ist zu dick
+ist das eis dick genug zum laufen?
+die mauer muss drei blöcke dick sein
 # language: ro_ro
 cum faci asta

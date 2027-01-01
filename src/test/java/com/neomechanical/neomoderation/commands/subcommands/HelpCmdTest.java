@@ -1,6 +1,9 @@
 package com.neomechanical.neomoderation.commands.subcommands;
 
+import com.neomechanical.neomoderation.NeoModerationPlugin;
 import com.neomechanical.neomoderation.commands.SubCommand;
+import com.neomechanical.neomoderation.messages.MessageService;
+import com.neomechanical.neomoderation.testing.ChatWidth;
 import com.neomechanical.neomoderation.testing.TestPlugin;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -27,11 +30,17 @@ class HelpCmdTest {
     }
 
     private static List<String> help(Map<String, SubCommand> commands, boolean permitted, String... args) {
+        return help("en_US", commands, permitted, args);
+    }
+
+    private static List<String> help(String locale, Map<String, SubCommand> commands, boolean permitted, String... args) {
         CommandSender sender = mock(CommandSender.class);
         when(sender.hasPermission(anyString())).thenReturn(permitted);
         YamlConfiguration config = new YamlConfiguration();
         config.set("moderation.enabled", true);
-        new HelpCmd(TestPlugin.with(config), commands).execute(sender, "nmod", args);
+        NeoModerationPlugin plugin = TestPlugin.with(config);
+        when(plugin.messages()).thenReturn(TestPlugin.messages(locale));
+        new HelpCmd(plugin, commands).execute(sender, "nmod", args);
         return TestPlugin.lines(sender);
     }
 
@@ -76,6 +85,21 @@ class HelpCmdTest {
         assertTrue(entries.contains("  /nmod on  turn moderation on"), String.join("\n", entries));
         assertEquals(help(everyCommand(), true, "3"), help(everyCommand(), true, "9"), "past the end is the last page");
         assertTrue(help(everyCommand(), true, "3").contains("Page 3 of 3. More: /nmod help 1"));
+    }
+
+    /** A line that wraps takes two of the ten, and the top of the page scrolls away. */
+    @Test
+    void noLineOfTheMenuWrapsInAnyLanguage() {
+        List<String> wrapped = new ArrayList<>();
+        for (String locale : MessageService.BUNDLED_LOCALES) {
+            for (String page : List.of("1", "2", "3")) {
+                help(locale, everyCommand(), true, "help", page).stream()
+                        .map(line -> line.replace(TestPlugin.VERSION, "1.10.10"))
+                        .filter(line -> ChatWidth.of(line) > ChatWidth.DEFAULT_CHAT)
+                        .forEach(line -> wrapped.add(locale + " " + ChatWidth.of(line) + ": " + line));
+            }
+        }
+        assertTrue(wrapped.isEmpty(), () -> "Wider than chat (" + ChatWidth.DEFAULT_CHAT + "):\n" + String.join("\n", wrapped));
     }
 
     @Test

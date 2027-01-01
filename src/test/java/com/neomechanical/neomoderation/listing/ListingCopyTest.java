@@ -291,6 +291,23 @@ class ListingCopyTest {
         }
     }
 
+    /**
+     * The game keeps the signed original of a line the server changed and shows it under "Message modified by the
+     * server", so a page that offers stars says so; and each page says which versions the release checks ran on.
+     */
+    @Test
+    void everyPageSaysWhoCanReadAStarredWordAndWhichVersionsWereTested() throws IOException {
+        List<Path> pages = new ArrayList<>(PAGES.keySet());
+        pages.add(Path.of("README.md"));
+        for (Path page : pages) {
+            String text = Files.readString(page);
+            assertTrue(text.contains("Players can still read the original by pointing at the mark beside the line; blocking hides it."),
+                    page + " offers stars in chat without saying who can still read the word");
+            assertTrue(text.contains("Tested on Paper 1.18.2 to 26.4.1 (26.4.1 is still a beta), and on Spigot, Purpur and Folia 1.21.11."),
+                    page + " must say which versions the release checks ran on");
+        }
+    }
+
     /** Few visitors read a longer page past its second bullet. */
     @Test
     void aStorePageIsShortEnoughToReadToTheEnd() throws IOException {

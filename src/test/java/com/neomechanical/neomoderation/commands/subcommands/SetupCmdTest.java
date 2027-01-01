@@ -56,25 +56,46 @@ class SetupCmdTest {
     }
 
     @Test
-    void aNewKeyOverTheFreePlanSaysItsChecksAreGone() {
-        for (SubCommand command : List.of(new SetupCmd(onTheFreePlan()), new KeyCmd(onTheFreePlan()))) {
+    void aNewKeyTakesTheFreePlansPlaceOnlyOnceConfirmed() {
+        for (String typed : List.of("setup", "key set", "key")) {
+            NeoModerationPlugin plugin = onTheFreePlan(false);
+            SubCommand command = typed.equals("setup") ? new SetupCmd(plugin) : new KeyCmd(plugin);
             CommandSender sender = mock(CommandSender.class);
 
-            command.execute(sender, "nmod", new String[]{command.getName(), "nm_live_another_key"});
+            command.execute(sender, "nmod", (typed + " nm_live_another_key").split(" "));
 
-            assertEquals("[NeoMod] This key replaces the free checks this server had.",
-                    TestPlugin.lines(sender).get(1), command.getName());
+            assertEquals("nm_free_key", plugin.getConfig().get("moderation.api.apiKey"), typed);
+            assertEquals(List.of("[NeoMod] Not saved yet: this key would replace the free checks this server has. To use "
+                            + "it anyway, run /nmod " + (typed.equals("setup") ? "setup" : "key set") + " <key> confirm.",
+                    "[NeoMod] To check more and keep the free checks, run /nmod ai status in game and press "
+                            + "[Keep cloud moderation]."), TestPlugin.lines(sender), typed);
+
+            command.execute(sender, "nmod", (typed + " nm_live_another_key confirm").split(" "));
+            assertEquals("nm_live_another_key", plugin.getConfig().get("moderation.api.apiKey"), typed);
         }
-        CommandSender sameKey = mock(CommandSender.class);
-        new SetupCmd(onTheFreePlan()).execute(sameKey, "nmod", new String[]{"setup", "nm_free_key"});
-        assertEquals(1, TestPlugin.lines(sameKey).size(), "the same key again takes nothing away");
     }
 
-    private static NeoModerationPlugin onTheFreePlan() {
+    @Test
+    void confirmIsAskedOnlyWhenFreeChecksWouldGo() {
+        CommandSender sameKey = mock(CommandSender.class);
+        new SetupCmd(onTheFreePlan(false)).execute(sameKey, "nmod", new String[]{"setup", "nm_free_key"});
+        assertEquals(1, TestPlugin.lines(sameKey).size(), "the same key again takes nothing away");
+
+        CommandSender claimed = mock(CommandSender.class);
+        new SetupCmd(onTheFreePlan(true)).execute(claimed, "nmod", new String[]{"setup", "nm_live_another_key"});
+        assertEquals(1, TestPlugin.lines(claimed).size(), "a plan already in an account has no button to keep it");
+
+        YamlConfiguration config = new YamlConfiguration();
+        new SetupCmd(TestPlugin.with(config)).execute(mock(CommandSender.class), "nmod",
+                new String[]{"setup", "nm_live_first_key", "confirm"});
+        assertEquals("nm_live_first_key", config.get("moderation.api.apiKey"), "confirm is never part of the key");
+    }
+
+    private static NeoModerationPlugin onTheFreePlan(boolean claimed) {
         YamlConfiguration config = new YamlConfiguration();
         config.set("moderation.api.apiKey", "nm_free_key");
         NeoModerationPlugin plugin = TestPlugin.with(config);
-        TestPlugin.plan(plugin, FreePlanWordsTest.free(3, false, false));
+        TestPlugin.plan(plugin, FreePlanWordsTest.free(3, claimed, false));
         return plugin;
     }
 

@@ -30,7 +30,7 @@ class SurfaceCmdTest {
 
         List<String> lines = TestPlugin.lines(console);
         assertEquals(List.of(
-                "[NeoMod] What local rules do with a match.",
+                "[NeoMod] What happens to a blocked word.",
                 "  Chat: block",
                 "  Signs: block",
                 "  Books: off",
@@ -122,7 +122,10 @@ class SurfaceCmdTest {
         assertEquals(false, config.get("moderation.chat.censorLocalDetections"));
         cmd.execute(sender, "nmod", new String[]{"surface", "chat", "off"});
 
-        assertEquals(List.of("[NeoMod] Chat: star out.", "[NeoMod] Chat: block.",
+        assertEquals(List.of("[NeoMod] Chat: star out.",
+                "[NeoMod] Players can still read the original by pointing at the mark beside the line. To hide it fully, "
+                        + "run /nmod surface chat block.",
+                "[NeoMod] Chat: block.",
                 "[NeoMod] Use /nmod surface chat <censor|block>. To only alert staff, run /nmod mode monitor."),
                 TestPlugin.lines(sender));
     }

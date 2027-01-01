@@ -1,11 +1,17 @@
 package com.neomechanical.neomoderation.platform;
 
 import com.neomechanical.neomoderation.config.BukkitConfigView;
+import com.neomechanical.neomoderation.config.ConfigMigrations;
 import com.neomechanical.neomoderation.config.ModerationSettings;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The bStats chart values. These are the only way the next release can tell an
@@ -224,7 +230,7 @@ class InstallTelemetryTest {
         assertEquals("yes", InstallTelemetry.hasEverDetected(1));
     }
 
-    private static ModerationSettings withWords(java.util.List<String> words) {
+    private static ModerationSettings withWords(List<String> words) {
         YamlConfiguration config = new YamlConfiguration();
         config.set("moderation.enabled", true);
         config.set("moderation.offline.bannedWords", words);
@@ -233,16 +239,30 @@ class InstallTelemetryTest {
 
     @Test
     void tellsTheBundledWordListApartFromAnEditedOne() {
-        assertEquals("bundled_default",
-                InstallTelemetry.wordListState(withWords(java.util.List.of("a", "b")), 2));
-        assertEquals("extended",
-                InstallTelemetry.wordListState(withWords(java.util.List.of("a", "b", "c")), 2));
-        assertEquals("trimmed",
-                InstallTelemetry.wordListState(withWords(java.util.List.of("a")), 2));
-        assertEquals("empty",
-                InstallTelemetry.wordListState(withWords(java.util.List.of()), 2));
+        YamlConfiguration bundled = YamlConfiguration.loadConfiguration(new java.io.File("src/main/resources/config.yml"));
+        List<Set<String>> shipped = ConfigMigrations.shippedWordLists(bundled);
+        List<String> now = bundled.getStringList("moderation.offline.bannedWords");
+        List<String> before = List.copyOf(shipped.get(1));
+        assertTrue(now.size() > before.size(), "1.9.1 starts with more words than the list older servers keep");
+
+        for (List<String> list : List.of(now, before)) {
+            String length = list.size() + " words";
+            assertEquals("bundled_default", InstallTelemetry.wordListState(withWords(list), shipped), length);
+            assertEquals("extended", InstallTelemetry.wordListState(withWords(plus(list, "own")), shipped), length);
+            assertEquals("trimmed",
+                    InstallTelemetry.wordListState(withWords(list.subList(1, list.size())), shipped), length);
+        }
+        assertEquals("extended", InstallTelemetry.wordListState(withWords(plus(before, "dick")), shipped),
+                "a word 1.9.1 also ships, added by hand to the older list");
+        assertEquals("empty", InstallTelemetry.wordListState(withWords(List.of()), shipped));
         assertEquals("offline_disabled", InstallTelemetry.wordListState(
-                settings("moderation.offline.enabled", "false"), 38));
+                settings("moderation.offline.enabled", "false"), shipped));
+    }
+
+    private static List<String> plus(List<String> words, String word) {
+        List<String> longer = new ArrayList<>(words);
+        longer.add(word);
+        return longer;
     }
 
     @Test

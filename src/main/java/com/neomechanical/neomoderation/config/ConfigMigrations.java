@@ -155,7 +155,16 @@ public final class ConfigMigrations {
         return configured.size() == shipped.size() && lowerSet(configured).equals(lowerSet(shipped));
     }
 
-    private static Set<String> lowerSet(List<String> words) {
+    /**
+     * The starter lists a server's own may have come from: the one in {@code bundled}, this release's config.yml, and
+     * the one every earlier server keeps.
+     */
+    public static List<Set<String>> shippedWordLists(Configuration bundled) {
+        return List.of(lowerSet(bundled.getStringList(WORDS_PATH)), lowerSet(STARTER_WORDS_1_7));
+    }
+
+    /** {@code words} trimmed and in lower case, as two lists are compared. */
+    public static Set<String> lowerSet(List<String> words) {
         return words.stream().map(word -> word.trim().toLowerCase(Locale.ROOT)).collect(Collectors.toSet());
     }
 }

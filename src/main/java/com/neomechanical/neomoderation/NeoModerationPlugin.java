@@ -41,7 +41,6 @@ import com.neomechanical.neomoderation.platform.PlatformScheduler;
 import com.neomechanical.neomoderation.platform.SecretCommandLogFilter;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.PluginCommand;
-import org.bukkit.configuration.Configuration;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -149,7 +148,7 @@ public final class NeoModerationPlugin extends JavaPlugin {
             command.setTabCompleter(executor);
         }
         ClientIdentity.configure(getDescription().getVersion(), scheduler.platformName());
-        MetricsRegistrar.register(this, BSTATS_PLUGIN_ID, bundledWordCount());
+        MetricsRegistrar.register(this, BSTATS_PLUGIN_ID, ConfigMigrations.shippedWordLists(getConfig().getDefaults()));
         checkForUpdates();
         // A fresh install blocks bundled local-rule matches without punishing
         // players, while cloud judgements start in monitor mode. The startup
@@ -323,12 +322,6 @@ public final class NeoModerationPlugin extends JavaPlugin {
     /** A newer release found at startup, or {@code null}. */
     public String newerVersion() {
         return newerVersion.get();
-    }
-
-    /** Size of the word list in the bundled config.yml, which tells a default list from a customised one. */
-    private int bundledWordCount() {
-        Configuration bundled = getConfig().getDefaults();
-        return bundled == null ? 0 : bundled.getStringList("moderation.offline.bannedWords").size();
     }
 
     public void runAsync(Runnable task) {

@@ -14,7 +14,7 @@ import static org.mockito.Mockito.when;
 
 /** An owner whose rank holds every permission skips the filter, and hears it once instead of thinking it broken. */
 class BypassNoticeTest {
-    private static final String TOLD = "[NeoMod] Other players could not send this. You skip the filter because you "
+    private static final String TOLD = "[NeoMod] The filter catches this for other players. You skip it because you "
             + "have neomoderation.bypass (a * permission includes it).";
 
     private final YamlConfiguration config = new YamlConfiguration();
