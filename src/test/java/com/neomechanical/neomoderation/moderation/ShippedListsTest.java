@@ -1,6 +1,7 @@
 package com.neomechanical.neomoderation.moderation;
 
 import com.neomechanical.neomoderation.config.BukkitConfigView;
+import com.neomechanical.neomoderation.config.ConfigMigrations;
 import com.neomechanical.neomoderation.config.OfflineModerationSettings;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
@@ -80,6 +81,27 @@ class ShippedListsTest {
             }
         }
         assertTrue(blocked.isEmpty(), () -> "Ordinary chat was blocked:\n" + String.join("\n", blocked));
+    }
+
+    /** "dick" is German for thick: saying how thick something is passes, and the swear word does not. */
+    @Test
+    void aGermanServerBlocksTheEnglishSwearWordAndNotTheGermanOne() throws Exception {
+        YamlConfiguration installed = new YamlConfiguration();
+        installed.loadFromString(Files.readString(Path.of("src/main/resources/config.yml")));
+        YamlConfiguration updated = new YamlConfiguration();
+        updated.loadFromString(Files.readString(Path.of("src/main/resources/config.yml")));
+        List<String> ownersList = new ArrayList<>(ConfigMigrations.shippedWordLists(installed).get(1));
+        ownersList.add("dick");
+        updated.set("moderation.offline.bannedWords", ownersList);
+
+        for (YamlConfiguration config : List.of(installed, updated)) {
+            config.set("locale", "de_DE");
+            OfflineModerationSettings settings = OfflineModerationSettings.from(new BukkitConfigView(config));
+            for (String abuse : List.of("you are a dick", "suck my dick", "you dick", "dick")) {
+                assertTrue(OfflineModerationEngine.evaluate(abuse, settings, "de_de").flagged(), abuse);
+            }
+            assertFalse(OfflineModerationEngine.evaluate("das eis ist zu dick", settings, "de_de").flagged());
+        }
     }
 
     @Test
@@ -173,6 +195,8 @@ class ShippedListsTest {
             "en: bad word = badword",
             "en: go ok = gook",
             "en: gg go ok = gook",
+            "en: pen is = penis",
+            "en: pen i is = penis",
             "en: put a = puta",
             "en: put as = putas",
             "en: put to = puto",

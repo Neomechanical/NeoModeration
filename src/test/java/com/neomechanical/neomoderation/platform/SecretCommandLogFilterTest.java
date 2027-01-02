@@ -23,6 +23,8 @@ class SecretCommandLogFilterTest {
                 "Steve issued server command: /nmod setup nm_live_abc123",
                 "Steve issued server command: /NMOD key set nm_live_abc123",
                 "Steve issued server command: /neomod discord https://discord.com/api/webhooks/1/abc",
+                "Steve issued server command: /nmod key nm_live_abc123",
+                "Steve issued server command: /nmod cloud nm_live_abc123",
                 "Steve issued server command: /neomoderation:nmod setup nm_live_abc123")) {
             assertTrue(SecretCommandLogFilter.hides(line), line);
         }
@@ -33,6 +35,8 @@ class SecretCommandLogFilterTest {
         for (String line : List.of(
                 "Steve issued server command: /nmod setup",
                 "Steve issued server command: /nmod key clear",
+                "Steve issued server command: /nmod key set",
+                "Steve issued server command: /nmod cloudmode enforce",
                 "Steve issued server command: /nmod discord test",
                 "Steve issued server command: /nmod discord off",
                 "Steve issued server command: /nmod status",

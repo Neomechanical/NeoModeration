@@ -52,8 +52,8 @@ public final class CloudPlanNotices {
      * What a 401 or 402 means for this server, or null for any other result. An ended trial is not a bad key, and a
      * running trial that ran out of credits is kept in a free account before credits can be added to it: buying
      * them elsewhere funds another workspace. That takes the trial's signed claim link, which whoever opens it first
-     * can use, so it is only ever a button an admin clicks in game ({@link #join}, {@code /nmod trial status}): a
-     * {@code trial-credits} reason carries no link, and its texts send the reader to {@code /nmod trial status}.
+     * can use, so it is only ever a button an admin clicks in game ({@link #join}, {@code /nmod ai status}): a
+     * {@code trial-credits} reason carries no link, and its texts send the reader to {@code /nmod ai status}.
      */
     public static Reason refusal(CloudPlanWatch.Snapshot snapshot, ModerationApiResult.Kind kind) {
         if (kind != ModerationApiResult.Kind.CLIENT_AUTH && kind != ModerationApiResult.Kind.INSUFFICIENT_CREDITS) {
@@ -176,7 +176,7 @@ public final class CloudPlanNotices {
     /**
      * The lines an admin may get on joining, most pressing first; each is shown once per install, so the first whose
      * marker is still free is the one shown. A running trial the free plan is open to is offered the move once, and an
-     * ended one the way back once ({@code /nmod trial free}, {@code /nmod trial start}), before the trial's own notice.
+     * ended one the way back once ({@code /nmod ai free}, {@code /nmod ai start}), before the trial's own notice.
      */
     public static List<Notice> joinNotices(CloudPlanWatch.Snapshot snapshot, long nowMillis) {
         Notice own = join(snapshot, nowMillis);
@@ -184,9 +184,9 @@ public final class CloudPlanNotices {
         Notice offer = null;
         if (status != null && status.freePlanOpen() && snapshot.refusal() != ModerationApiResult.Kind.INSUFFICIENT_CREDITS) {
             if (snapshot.state() == CloudPlanWatch.State.TRIAL_ACTIVE) {
-                offer = new Notice(FREE_OFFER, "/nmod trial free", "");
+                offer = new Notice(FREE_OFFER, "/nmod ai free", "");
             } else if (snapshot.state() == CloudPlanWatch.State.TRIAL_ENDED && status.hasEnded() && !status.isRevoked()) {
-                offer = new Notice(COME_BACK, "/nmod trial start", status.expiresAt());
+                offer = new Notice(COME_BACK, "/nmod ai start", status.expiresAt());
             }
         }
         List<Notice> notices = new ArrayList<>(2);

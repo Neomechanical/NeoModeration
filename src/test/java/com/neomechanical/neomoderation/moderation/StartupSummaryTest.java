@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -58,12 +59,42 @@ class StartupSummaryTest {
     void aFreshInstallSaysWhatItBlocksAndThatTheCloudIsOff() throws IOException {
         String text = summary(bundledDefaults(), "en_US");
 
-        assertTrue(text.contains("NeoModeration test-version is running."), text);
-        assertTrue(text.contains("Local rules block matching messages"), text);
-        assertTrue(text.contains("blocking ads for other servers"), text);
-        assertTrue(text.contains("cloud checks (no key; run /nmod trial"), text);
-        assertTrue(text.contains("/nmod test badword"), text);
-        assertTrue(text.contains("/nmod status"), text);
+        int words = bundledDefaults().offline().effectiveWords().size();
+        int links = bundledDefaults().offline().bannedUrls().size();
+        assertEquals("""
+                NeoModeration test-version is on. It blocks swearing and slurs (%d words), scam links (%d), \
+                ads for other servers and spam.
+                A blocked message is not sent. Nobody is muted, kicked or banned until you set that up with /nmod action.
+                See it work: join and type a swear word in chat.
+                Your own address can be stopped as an ad for another server. Allow it here with: nmod allow url add play.yourserver.net
+                Not running: free AI checks (run /nmod ai to see what they do).
+                Run /nmod status any time to see what is on.""".formatted(words, links), text);
+    }
+
+    @Test
+    void theOwnAddressLineGoesOnceAnAddressIsAllowed() throws Exception {
+        YamlConfiguration config = new YamlConfiguration();
+        config.loadFromString(Files.readString(Path.of("src/main/resources/config.yml")));
+        config.set("moderation.offline.allowedUrls", List.of("play.example.net"));
+
+        String text = summary(ModerationSettings.from(new BukkitConfigView(config)), "en_US");
+
+        assertFalse(text.contains("your own address"), text);
+        assertTrue(text.contains("is on. It blocks swearing"), text);
+    }
+
+    @Test
+    void aServerThatMutesIsNotToldNobodyIsMuted() throws Exception {
+        for (String setting : List.of("moderation.strikes.enabled", "moderation.chat.censorLocalDetections")) {
+            YamlConfiguration config = new YamlConfiguration();
+            config.loadFromString(Files.readString(Path.of("src/main/resources/config.yml")));
+            config.set(setting, true);
+
+            String text = summary(ModerationSettings.from(new BukkitConfigView(config)), "en_US");
+
+            assertFalse(text.contains("Nobody is muted"), setting + ": " + text);
+            assertTrue(text.contains("NeoModeration test-version is running."), setting + ": " + text);
+        }
     }
 
     @Test

@@ -82,9 +82,9 @@ class TrialCmdTest {
         String transcript = String.join("\n", lines());
         assertTrue(transcript.contains("Each chat message and map picture goes to Neomechanical"), transcript);
         assertTrue(transcript.contains("Starting accepts the terms at https://neomechanical.com/terms"), transcript);
-        assertTrue(transcript.contains("Cloud decisions only alert staff until you run /nmod cloudmode enforce"),
+        assertTrue(transcript.contains("They only alert staff until you run /nmod cloudmode enforce"),
                 transcript);
-        assertTrue(lines().contains("  Run /nmod trial start to begin."), transcript);
+        assertTrue(lines().contains("  Run /nmod ai start to begin."), transcript);
     }
 
     @Test
@@ -101,8 +101,8 @@ class TrialCmdTest {
         assertEquals("nmt_trial_key_999", config.get("moderation.api.apiKey"));
         assertEquals("monitor", config.get("moderation.cloudMode"));
         assertEquals(List.of(
-                "[NeoMod] Starting free cloud checks...",
-                "[NeoMod] Your 14-day cloud trial is on until 15 October 2026.",
+                "[NeoMod] Starting free AI checks...",
+                "[NeoMod] Your cloud trial is on until 15 October 2026.",
                 "[NeoMod] Cloud decisions alert staff first. Run /nmod cloudmode enforce when you trust them.",
                 "[NeoMod] Moderation is off, so nothing is checked yet. Run /nmod on when you are ready.",
                 KEEP_IN_GAME), lines());
@@ -237,7 +237,7 @@ class TrialCmdTest {
 
         new TrialCmd(plugin, trialClient).execute(sender, "nmod", new String[]{"trial", "status"});
 
-        assertEquals(List.of("[NeoMod] No cloud key yet. Run /nmod trial for free cloud checks."), lines());
+        assertEquals(List.of("[NeoMod] No cloud key yet. Run /nmod ai for free AI checks."), lines());
         verifyNoInteractions(trialClient);
     }
 
@@ -351,6 +351,6 @@ class TrialCmdTest {
     }
 
     private static final String CLAIM = "https://neomechanical.com/signup?trial=t&src=neomoderation_trial";
-    private static final String KEEP_IN_GAME = "  To keep it in an account, run /nmod trial status in game and click [Keep cloud moderation]. Whoever opens its "
+    private static final String KEEP_IN_GAME = "  To keep it in an account, run /nmod ai status in game and click [Keep cloud moderation]. Whoever opens its "
                         + "link first owns it, so the server log never shows it.";
 }

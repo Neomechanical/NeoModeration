@@ -38,7 +38,7 @@ class StatusCoverageTest {
         local.set("moderation.offline.bannedWords", List.of("badword"));
         List<String> protectedLines = status(local);
         assertTrue(protectedLines.contains("Local rules: blocking"), String.join("\n", protectedLines));
-        assertTrue(protectedLines.contains("Cloud: no key. Run /nmod trial for free cloud checks."),
+        assertTrue(protectedLines.contains("Cloud: no key. Run /nmod ai for free AI checks."),
                 String.join("\n", protectedLines));
 
         YamlConfiguration inert = new YamlConfiguration();
@@ -79,7 +79,7 @@ class StatusCoverageTest {
 
         List<String> lines = TestPlugin.lines(moderator);
         assertTrue(lines.contains("Cloud: no key."), String.join("\n", lines));
-        assertFalse(String.join("\n", lines).contains("/nmod trial"), String.join("\n", lines));
+        assertFalse(String.join("\n", lines).contains("/nmod ai"), String.join("\n", lines));
     }
 
     private static List<String> status(YamlConfiguration config) {

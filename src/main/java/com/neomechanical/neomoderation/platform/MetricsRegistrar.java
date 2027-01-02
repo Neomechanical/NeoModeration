@@ -12,7 +12,9 @@ import org.bstats.charts.SimplePie;
 import java.io.File;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Registers custom bStats telemetry charts for NeoModeration.
@@ -48,9 +50,9 @@ public final class MetricsRegistrar {
      *
      * @param plugin           the plugin instance
      * @param bstatsPluginId   the registered bStats plugin id
-     * @param bundledWordCount the default shipped word count to distinguish custom lists
+     * @param shippedWordLists the starter word lists releases shipped, to distinguish custom lists
      */
-    public static void register(NeoModerationPlugin plugin, int bstatsPluginId, int bundledWordCount) {
+    public static void register(NeoModerationPlugin plugin, int bstatsPluginId, List<Set<String>> shippedWordLists) {
         if (plugin == null) {
             return;
         }
@@ -102,7 +104,7 @@ public final class MetricsRegistrar {
 
         // What did the operator actually configure?
         metrics.addCustomChart(new SimplePie("word_list_state",
-                () -> InstallTelemetry.wordListState(plugin.settings(), bundledWordCount)));
+                () -> InstallTelemetry.wordListState(plugin.settings(), shippedWordLists)));
         metrics.addCustomChart(new SimplePie("surfaces_armed",
                 () -> InstallTelemetry.surfacesArmed(plugin.settings())));
         metrics.addCustomChart(new SimplePie("spam_state",

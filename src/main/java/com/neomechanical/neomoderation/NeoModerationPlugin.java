@@ -2,6 +2,7 @@ package com.neomechanical.neomoderation;
 
 import com.neomechanical.neomoderation.commands.NeoModerationCommand;
 import com.neomechanical.neomoderation.config.BukkitConfigView;
+import com.neomechanical.neomoderation.config.ConfigFile;
 import com.neomechanical.neomoderation.config.ConfigMigrations;
 import com.neomechanical.neomoderation.config.ModerationApiSettings;
 import com.neomechanical.neomoderation.config.ModerationMode;
@@ -41,12 +42,13 @@ import com.neomechanical.neomoderation.platform.PlatformScheduler;
 import com.neomechanical.neomoderation.platform.SecretCommandLogFilter;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.PluginCommand;
-import org.bukkit.configuration.Configuration;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -81,6 +83,9 @@ public final class NeoModerationPlugin extends JavaPlugin {
     private final AtomicReference<String> newerVersion = new AtomicReference<>();
     private TrialClient trialClient;
     private volatile String lastStartRefusal = "none";
+    private volatile String configFault;
+    /** The settings the plugin ships with, in use from a start with an unreadable config.yml until it can be read. */
+    private volatile FileConfiguration builtIn;
     private CloudWiring cloud;
     /** Cancels the ten-minute refresh of what the trial service said. */
     private Runnable stopCloudPlanRefresh = () -> { };
@@ -88,7 +93,7 @@ public final class NeoModerationPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         // A folder with no config.yml yet is a new install: its first start dates the install_age chart.
-        boolean freshInstall = !new File(getDataFolder(), "config.yml").exists();
+        boolean freshInstall = !configFile().exists();
         saveDefaultConfig();
         InstallAge.recordFirstStart(getDataFolder(), freshInstall, InstallAge.todayUtc());
         // Before any command can run: keys and webhook URLs typed into /nmod stay out of the log.
@@ -149,7 +154,7 @@ public final class NeoModerationPlugin extends JavaPlugin {
             command.setTabCompleter(executor);
         }
         ClientIdentity.configure(getDescription().getVersion(), scheduler.platformName());
-        MetricsRegistrar.register(this, BSTATS_PLUGIN_ID, bundledWordCount());
+        MetricsRegistrar.register(this, BSTATS_PLUGIN_ID, ConfigMigrations.shippedWordLists(getConfig().getDefaults()));
         checkForUpdates();
         // A fresh install blocks bundled local-rule matches without punishing
         // players, while cloud judgements start in monitor mode. The startup
@@ -207,13 +212,28 @@ public final class NeoModerationPlugin extends JavaPlugin {
 
     private void reloadModerationConfig(boolean resetCloud) {
         synchronized (configLock) {
+            saveDefaultConfig();  // a config.yml that was deleted comes back as shipped
+            configFault = ConfigFile.fault(configFile());
+            if (configFault != null) {
+                getLogger().warning("Could not read config.yml (" + configFault + "), so it was left as it is. "
+                        + (settings == null || builtIn != null ? "The built-in settings run"
+                                : "The settings from before stay on")
+                        + " until you fix it and run /nmod reload.");
+                if (settings != null) {
+                    return;
+                }
+            }
             ModerationApiSettings cloudBefore = settings == null ? null : settings.api();
-            reloadConfig();
+            builtIn = configFault == null ? null : shippedConfig();
+            if (builtIn == null) {
+                reloadConfig();
+            }
             String serverLocale = MessageService.resolveLocaleCode(getConfig().getString("locale", "en_US"));
             // A locale file of the server's own ("my_texts") holds texts it wrote, as an edited bundled one does.
             boolean ownTexts = editedLocales.contains(serverLocale)
                     || !MessageService.BUNDLED_LOCALES.contains(serverLocale);
-            List<ConfigMigrations.Change> migrated = ConfigMigrations.apply(getConfig(), ownTexts);
+            List<ConfigMigrations.Change> migrated = builtIn != null ? List.of()
+                    : ConfigMigrations.apply(getConfig(), ownTexts);
             if (!migrated.isEmpty()) {
                 saveConfig();
             }
@@ -241,8 +261,9 @@ public final class NeoModerationPlugin extends JavaPlugin {
         if (caseLog == null || !caseLog.isAvailable() || settings == null) {
             return;
         }
-        int days = settings.cases().retentionDays();
-        int cap = settings.cases().maxRows();
+        // The built-in limits are not the server's own: no old case goes because of a typo in config.yml.
+        int days = builtIn != null ? 0 : settings.cases().retentionDays();
+        int cap = builtIn != null ? 0 : settings.cases().maxRows();
         caseLog.configureRetention(days, cap);
         if (pruneNow && (days > 0 || cap > 0)) {
             runAsync(() -> caseLog.prune(System.currentTimeMillis()));
@@ -303,6 +324,44 @@ public final class NeoModerationPlugin extends JavaPlugin {
         }
     }
 
+    @Override
+    public FileConfiguration getConfig() {
+        FileConfiguration shipped = builtIn;
+        return shipped != null ? shipped : super.getConfig();
+    }
+
+    /** Saves config.yml. A file with a typo in it is kept beside the new one, so what the server wrote is never lost. */
+    @Override
+    public void saveConfig() {
+        try {
+            File kept = ConfigFile.keepUnreadable(configFile());
+            if (kept != null) {
+                getLogger().warning("config.yml could not be read, so your file was kept as " + kept.getName()
+                        + " and a new config.yml was saved.");
+            }
+        } catch (IOException e) {
+            getLogger().severe("config.yml cannot be read and could not be copied, so nothing was saved: "
+                    + e.getMessage());
+            return;
+        }
+        super.saveConfig();
+    }
+
+    /** Where config.yml could not be read when it was last loaded, such as "line 4, column 5"; null when it could be. */
+    public String configFault() {
+        return configFault;
+    }
+
+    private FileConfiguration shippedConfig() {
+        YamlConfiguration shipped = YamlConfiguration.loadConfiguration(getTextResource("config.yml"));
+        shipped.setDefaults(YamlConfiguration.loadConfiguration(getTextResource("config.yml")));
+        return shipped;
+    }
+
+    private File configFile() {
+        return new File(getDataFolder(), "config.yml");
+    }
+
     /** Sets one value in config.yml, then saves and applies it. */
     public void setConfig(String path, Object value) {
         editConfig(config -> {
@@ -323,12 +382,6 @@ public final class NeoModerationPlugin extends JavaPlugin {
     /** A newer release found at startup, or {@code null}. */
     public String newerVersion() {
         return newerVersion.get();
-    }
-
-    /** Size of the word list in the bundled config.yml, which tells a default list from a customised one. */
-    private int bundledWordCount() {
-        Configuration bundled = getConfig().getDefaults();
-        return bundled == null ? 0 : bundled.getStringList("moderation.offline.bannedWords").size();
     }
 
     public void runAsync(Runnable task) {

@@ -29,7 +29,7 @@ class FreePlanNoticesTest {
         CloudPlanWatch.Snapshot ending = snapshot(trial("active", "2026-11-03T12:00:00Z", true));
         List<CloudPlanNotices.Notice> notices = CloudPlanNotices.joinNotices(ending, NOW);
         assertEquals(List.of("cloud-plan.join-free-offer", "cloud-plan.join-trial-ending"), keys(notices));
-        assertEquals("/nmod trial free", notices.get(0).url());
+        assertEquals("/nmod ai free", notices.get(0).url());
         assertTrue(CloudPlanNotices.runsCommand(notices.get(0)));
         assertEquals("trial.free-offer-button", CloudPlanNotices.joinButton(notices.get(0)));
         assertFalse(CloudPlanNotices.runsCommand(notices.get(1)), "the keep button opens the claim link");
@@ -40,7 +40,7 @@ class FreePlanNoticesTest {
         CloudPlanWatch.Snapshot ended = snapshot(trial("expired", "2026-11-01T00:00:00Z", true));
         List<CloudPlanNotices.Notice> notices = CloudPlanNotices.joinNotices(ended, NOW);
         assertEquals(List.of("cloud-plan.join-come-back", "cloud-plan.join-trial-ended"), keys(notices));
-        assertEquals("/nmod trial start", notices.get(0).url());
+        assertEquals("/nmod ai start", notices.get(0).url());
 
         CloudPlanWatch.Snapshot revoked = snapshot(trial("revoked", "2026-11-09T00:00:00Z", true));
         assertEquals(List.of("cloud-plan.join-trial-revoked"), keys(CloudPlanNotices.joinNotices(revoked, NOW)));

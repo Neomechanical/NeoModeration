@@ -22,6 +22,7 @@ public final class ChatModerationProcessor {
     private final DetectionHandler handler;
     private final SplitMessageWindow splitMessageWindow;
     private final RaidControls raid;
+    private final BypassNotice bypassNotice;
 
     public ChatModerationProcessor(
             NeoModerationPlugin plugin,
@@ -71,6 +72,7 @@ public final class ChatModerationProcessor {
         this.spamDetector = spamDetector;
         this.handler = handler;
         this.splitMessageWindow = splitMessageWindow;
+        this.bypassNotice = new BypassNotice(plugin);
     }
 
     /**
@@ -80,6 +82,7 @@ public final class ChatModerationProcessor {
      */
     public ChatDecision handleChat(Player player, String message, boolean mayWait) {
         if (player.hasPermission(Permissions.BYPASS)) {
+            bypassNotice.skipped(player, message);
             return ChatDecision.allow();
         }
 

@@ -1,5 +1,6 @@
 package com.neomechanical.neomoderation.messages;
 
+import com.neomechanical.neomoderation.config.ConfigFile;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -19,8 +20,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiPredicate;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Keeps the locale files in {@code plugins/NeoModeration/locale} current.
@@ -34,7 +33,6 @@ import java.util.regex.Pattern;
  * longer uses is removed only while it still holds a shipped text.</p>
  */
 final class LocaleStore {
-    private static final Pattern PARSER_POSITION = Pattern.compile("line \\d+, column \\d+");
     private static final String SHIPPED_FILE = ".shipped.yml";
 
     private LocaleStore() {
@@ -99,18 +97,11 @@ final class LocaleStore {
             if (!report) {
                 return null;
             }
-            String reason = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage().strip();
-            int lineBreak = reason.indexOf('\n');
-            // The parser names where it gave up last: "line 4, column 5".
-            Matcher where = PARSER_POSITION.matcher(reason);
-            String position = null;
-            while (where.find()) {
-                position = where.group();
-            }
+            String position = ConfigFile.position(e);
             plugin.getLogger().warning("Could not read locale/" + file.getName()
                     + (position == null ? "" : " (" + position + ")")
                     + ", so it was left as it is and the built-in texts are used until it is fixed: "
-                    + (lineBreak > 0 ? reason.substring(0, lineBreak) : reason));
+                    + ConfigFile.firstLine(e));
             return null;
         }
     }

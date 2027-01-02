@@ -1,13 +1,16 @@
 package com.neomechanical.neomoderation.platform;
 
 import com.neomechanical.neomoderation.moderation.TrialClient;
+import com.neomechanical.neomoderation.config.ConfigMigrations;
 import com.neomechanical.neomoderation.config.ModerationMode;
 import com.neomechanical.neomoderation.config.ModerationSettings;
 import com.neomechanical.neomoderation.config.SurfaceSettings.SurfaceMode;
 import com.neomechanical.neomoderation.moderation.ModerationCoverage;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -208,22 +211,30 @@ public final class InstallTelemetry {
         return count == 0 ? "none" : String.valueOf(count);
     }
 
-    /** Whether the operator kept, extended, or emptied the bundled word list. */
-    public static String wordListState(ModerationSettings settings, int bundledSize) {
+    /**
+     * Whether the operator kept, extended, trimmed or emptied the starter word list, measured against whichever of the
+     * {@code shippedLists} theirs is nearest to: an updated server keeps the list its first release gave it.
+     */
+    public static String wordListState(ModerationSettings settings, List<Set<String>> shippedLists) {
         if (!settings.offline().enabled()) {
             return "offline_disabled";
         }
-        int size = settings.offline().bannedWords().size();
-        if (size == 0) {
+        Set<String> words = ConfigMigrations.lowerSet(settings.offline().bannedWords());
+        if (words.isEmpty()) {
             return "empty";
         }
-        if (size < bundledSize) {
+        Set<String> nearest = shippedLists.stream()
+                .min(Comparator.comparingLong(shipped -> missing(shipped, words) + missing(words, shipped)))
+                .orElse(Set.of());
+        if (missing(nearest, words) > 0) {
             return "trimmed";
         }
-        if (size == bundledSize) {
-            return "bundled_default";
-        }
-        return "extended";
+        return missing(words, nearest) > 0 ? "extended" : "bundled_default";
+    }
+
+    /** How many of {@code words} are not in {@code list}. */
+    private static long missing(Set<String> words, Set<String> list) {
+        return words.stream().filter(word -> !list.contains(word)).count();
     }
 
     /**

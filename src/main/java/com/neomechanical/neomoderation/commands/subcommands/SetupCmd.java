@@ -37,13 +37,13 @@ public class SetupCmd implements SubCommand {
             ));
             return;
         }
-        if (args.length == 2 && "trial".equalsIgnoreCase(args[1])) {
+        if (args.length == 2 && ("trial".equalsIgnoreCase(args[1]) || "ai".equalsIgnoreCase(args[1]))) {
             new TrialCmd(plugin).execute(sender, label, args);
             return;
         }
         String apiKey = ApiKeyArgument.read(plugin.messages(), sender, args, 1, () -> plugin.messages().send(sender,
                 "setup.usage", Map.of("label", label, "url", CloudRecovery.SIGNUP_URL)));
-        if (apiKey == null) {
+        if (apiKey == null || !ApiKeyArgument.maySave(plugin, sender, label, getName(), args, apiKey)) {
             return;
         }
         plugin.editConfig(config -> {

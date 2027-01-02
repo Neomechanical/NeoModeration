@@ -46,7 +46,7 @@ class ListingCopyTest {
     private static final String PARTNER_LINK = "https://realisticnode.com/neomoderation";
     private static final String PARTNER_HEADING = "Hosting partner";
     private static final String PARTNER_DISCLOSURE = "We earn a share if you buy through this link.";
-    private static final String SPIGOT_PARTNER_SECTION = "\n\n[B]" + PARTNER_HEADING + "[/B]\nNeed a server host? [URL='" + PARTNER_LINK
+    private static final String SPIGOT_PARTNER_SECTION = "\n\n[SIZE=5][B]" + PARTNER_HEADING + "[/B][/SIZE]\n\nNeed a server host? [URL='" + PARTNER_LINK
             + "']RealisticNode[/URL] hosts Minecraft servers; the code NEOMODERATION takes 10% off. "
             + PARTNER_DISCLOSURE + "\n";
 
@@ -262,29 +262,59 @@ class ListingCopyTest {
 
     @Test
     void theNumbersInTheCopyComeFromTheCode() throws Exception {
-        // theThreeSitesSayTheSameThing holds the other two pages to this one.
-        String text = markdownText(Files.readString(DIR.resolve("modrinth.md")));
+        String readme = markdownText(Files.readString(Path.of("README.md")));
 
         Field maxWait = ChatModerationCoordinator.class.getDeclaredField("MAX_WAIT_MS");
         maxWait.setAccessible(true);
         String seconds = BigDecimal.valueOf(maxWait.getLong(null), 3).stripTrailingZeros().toPlainString();
-        assertTrue(text.contains("Chat waits at most " + seconds + " seconds for a cloud answer."),
-                "the copy must give ChatModerationCoordinator.MAX_WAIT_MS as " + seconds + " seconds");
+        assertTrue(readme.contains("In enforce mode it waits for the answer, at most " + seconds + " seconds."),
+                "the README must give ChatModerationCoordinator.MAX_WAIT_MS as " + seconds + " seconds");
 
         YamlConfiguration config = new YamlConfiguration();
         config.loadFromString(Files.readString(Path.of("src/main/resources/config.yml")));
         int categories = config.getConfigurationSection("moderation.categories").getKeys(false).size();
-        Matcher named = Pattern.compile("in (\\w+) categories: ([^.]+)\\.").matcher(text);
-        assertTrue(named.find(), "the copy no longer lists the cloud categories");
+        Matcher named = Pattern.compile("in (\\w+) categories: ([^.]+)\\.").matcher(readme);
+        assertTrue(named.find(), "the README no longer lists the cloud categories");
         assertEquals(categories < NUMBER_WORDS.length ? NUMBER_WORDS[categories] : String.valueOf(categories),
                 named.group(1), "config.yml has " + categories + " cloud categories");
         assertEquals(categories, named.group(2).split(", | and ").length,
-                "the copy must name each of config.yml's cloud categories: " + named.group(2));
+                "the README must name each of config.yml's cloud categories: " + named.group(2));
 
         // The free plan's daily allowance is the server's; it is only ever raised, so the copy says "up to".
-        assertTrue(text.contains("up to 2,000 chat messages and 2,160 map pictures a day, with no account and no end date."),
-                "the copy must give the free cloud checks' daily allowance");
-        assertFalse(text.contains("-day trial"), "the free cloud checks have no end date; the copy must not offer a trial");
+        List<Path> pages = new ArrayList<>(PAGES.keySet());
+        pages.add(Path.of("README.md"));
+        for (Path page : pages) {
+            String text = Files.readString(page);
+            assertTrue(text.contains("up to 2,000 chat messages and 2,160 map pictures a day, with no account and no end date."),
+                    page + " must give the free AI checks' daily allowance");
+            assertFalse(text.contains("-day trial"), page + ": the free AI checks have no end date, so no page offers a trial");
+        }
+    }
+
+    /**
+     * The game keeps the signed original of a line the server changed and shows it under "Message modified by the
+     * server", so a page that offers stars says so; and each page says which versions the release checks ran on.
+     */
+    @Test
+    void everyPageSaysWhoCanReadAStarredWordAndWhichVersionsWereTested() throws IOException {
+        List<Path> pages = new ArrayList<>(PAGES.keySet());
+        pages.add(Path.of("README.md"));
+        for (Path page : pages) {
+            String text = Files.readString(page);
+            assertTrue(text.contains("Players can still read the original by pointing at the mark beside the line; blocking hides it."),
+                    page + " offers stars in chat without saying who can still read the word");
+            assertTrue(text.contains("Tested on Paper 1.18.2 to 26.4.1 (26.4.1 is still a beta), and on Spigot, Purpur and Folia 1.21.11."),
+                    page + " must say which versions the release checks ran on");
+        }
+    }
+
+    /** Few visitors read a longer page past its second bullet. */
+    @Test
+    void aStorePageIsShortEnoughToReadToTheEnd() throws IOException {
+        for (String page : List.of("modrinth.md", "hangar.md")) {
+            int words = markdownText(Files.readString(DIR.resolve(page))).split(" ").length;
+            assertTrue(words <= 400, page + " has " + words + " words");
+        }
     }
 
     /** The words of a Markdown page, without its markup or its pictures (a store with no gallery shows one in the page). */
@@ -300,7 +330,7 @@ class ListingCopyTest {
     private static String bbcodeText(String bbcode) {
         return words(bbcode
                 .replaceAll("\\[URL='[^']*'\\]([^\\[]*)\\[/URL\\]", "$1")
-                .replaceAll("\\[/?(B|LIST(=1)?|FONT(=[^\\]]*)?)\\]", "")
+                .replaceAll("\\[/?(B|LIST(=1)?|SIZE(=\\d)?|FONT(=[^\\]]*)?)\\]", "")
                 .replace("[*]", ""));
     }
 

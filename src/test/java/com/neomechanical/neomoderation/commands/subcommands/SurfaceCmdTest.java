@@ -30,14 +30,14 @@ class SurfaceCmdTest {
 
         List<String> lines = TestPlugin.lines(console);
         assertEquals(List.of(
-                "[NeoMod] Where local rules apply.",
-                "  Chat: always checked",
+                "[NeoMod] What happens to a blocked word.",
+                "  Chat: block",
                 "  Signs: block",
                 "  Books: off",
                 "  Item names: star out",
                 "  Commands: alert only",
                 "  Commands checked: msg, tell",
-                "[NeoMod] Use /nmod surface <sign|book|anvil|command|all> <off|monitor|censor|block>."), lines);
+                "[NeoMod] Use /nmod surface <chat|sign|book|anvil|command|all> <off|monitor|censor|block>."), lines);
     }
 
     @Test
@@ -96,11 +96,55 @@ class SurfaceCmdTest {
         NeoModerationPlugin plugin = TestPlugin.with(new YamlConfiguration());
         CommandSender sender = mock(CommandSender.class);
 
-        new SurfaceCmd(plugin).execute(sender, "nmod", new String[]{"surface", "chat", "block"});
+        new SurfaceCmd(plugin).execute(sender, "nmod", new String[]{"surface", "chest", "block"});
 
-        assertEquals(List.of("[NeoMod] Use /nmod surface <sign|book|anvil|command|all> <off|monitor|censor|block>."),
+        assertEquals(List.of("[NeoMod] Use /nmod surface <chat|sign|book|anvil|command|all> <off|monitor|censor|block>."),
                 TestPlugin.lines(sender));
         verify(plugin, never()).editConfig(any());
+    }
+
+    @Test
+    void starsInChatAreOnePressAndNothingElseChanges() {
+        YamlConfiguration config = configuredSurfaces();
+        Map<String, Object> before = new java.util.HashMap<>(config.getValues(true));
+        NeoModerationPlugin plugin = TestPlugin.with(config);
+        CommandSender sender = mock(CommandSender.class);
+        SurfaceCmd cmd = new SurfaceCmd(plugin);
+
+        cmd.execute(sender, "nmod", new String[]{"surface", "chat", "censor"});
+        assertEquals(true, config.get("moderation.chat.censorLocalDetections"));
+        for (Map.Entry<String, Object> setting : before.entrySet()) {
+            if (!config.isConfigurationSection(setting.getKey())) {
+                assertEquals(setting.getValue(), config.get(setting.getKey()), setting.getKey());
+            }
+        }
+        cmd.execute(sender, "nmod", new String[]{"surface", "chat", "block"});
+        assertEquals(false, config.get("moderation.chat.censorLocalDetections"));
+        cmd.execute(sender, "nmod", new String[]{"surface", "chat", "off"});
+
+        assertEquals(List.of("[NeoMod] Chat: star out.",
+                "[NeoMod] Players can still read the original by pointing at the mark beside the line. To hide it fully, "
+                        + "run /nmod surface chat block.",
+                "[NeoMod] Chat: block.",
+                "[NeoMod] Use /nmod surface chat <censor|block>. To only alert staff, run /nmod mode monitor."),
+                TestPlugin.lines(sender));
+    }
+
+    @Test
+    void theChatRowSaysWhenItsSettingDoesNotApply() {
+        YamlConfiguration config = configuredSurfaces();
+        config.set("moderation.chat.censorLocalDetections", true);
+        assertEquals("  Chat: star out", chatRow(config));
+        config.set("moderation.mode", "monitor");
+        assertEquals("  Chat: alerting staff only. Run /nmod mode enforce to block.", chatRow(config));
+        config.set("moderation.chat.scanAsyncChat", false);
+        assertEquals("  Chat: not checked (moderation.chat.scanAsyncChat)", chatRow(config));
+    }
+
+    private static String chatRow(YamlConfiguration config) {
+        CommandSender console = mock(CommandSender.class);
+        new SurfaceCmd(TestPlugin.with(config)).execute(console, "nmod", new String[]{"surface"});
+        return TestPlugin.lines(console).get(1);
     }
 
     @Test
@@ -108,5 +152,7 @@ class SurfaceCmdTest {
         SurfaceCmd cmd = new SurfaceCmd(mock(NeoModerationPlugin.class));
         assertEquals(List.of("sign"), cmd.onTabComplete(mock(CommandSender.class), new String[]{"surface", "si"}));
         assertEquals(List.of("monitor"), cmd.onTabComplete(mock(CommandSender.class), new String[]{"surface", "sign", "mo"}));
+        assertEquals(List.of("censor", "block"),
+                cmd.onTabComplete(mock(CommandSender.class), new String[]{"surface", "chat", ""}));
     }
 }

@@ -32,7 +32,7 @@ public final class TrialClient {
     private static final Duration TIMEOUT = Duration.ofSeconds(10);
     static final String INSTALL_ID_HEADER = "X-NeoModeration-Install-Id";
     /**
-     * The terms an admin accepts on the start screen ({@code /nmod trial}): the date of Neomechanical's published
+     * The terms an admin accepts on the start screen ({@code /nmod ai}): the date of Neomechanical's published
      * terms, which the platform stores with the activation. A date it never published is not stored.
      */
     public static final String TERMS_VERSION = "2026-10-12";
@@ -71,7 +71,7 @@ public final class TrialClient {
     /**
      * Starts this server's cloud plan, having shown the admin the terms ({@link #TERMS_VERSION}). From 1.8.0 a new
      * install gets the free plan once it is open, else a trial. {@code comeBack}: a trial that ran out asks to come
-     * back on the free plan, once ({@code /nmod trial start} after it ended).
+     * back on the free plan, once ({@code /nmod ai start} after it ended).
      */
     public TrialResult activate(
             ModerationApiSettings apiSettings,

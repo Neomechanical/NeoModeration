@@ -17,7 +17,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Renders {@code /nmod trial} explanations, status summaries, action buttons and failure guidance.
+ * Renders {@code /nmod ai} explanations, status summaries, action buttons and failure guidance.
  * Separated from {@link TrialCmd} command orchestration (matching {@link CasesCmd} + {@link CaseView}).
  */
 final class TrialStatusView {
@@ -36,7 +36,7 @@ final class TrialStatusView {
         // Starting accepts the terms; the version shown here is the one activation sends (TrialClient.TERMS_VERSION).
         messages.send(sender, "trial.explain-terms", Map.of("terms", CloudRecovery.TERMS_URL,
                 "privacy", CloudRecovery.PRIVACY_URL));
-        sendCommandButton(sender, "trial.start-button", "/" + label + " trial start");
+        sendCommandButton(sender, "trial.start-button", "/" + label + " ai start");
     }
 
     /** A free plan's day as message values: its checks and pictures, and when they start again. */
@@ -116,14 +116,14 @@ final class TrialStatusView {
             if (status.freePlanOpen() && !status.isRevoked()) {
                 // A trial that ran out can come back on the free plan, once.
                 messages.send(sender, "trial.come-back");
-                sendCommandButton(sender, "trial.come-back-button", "/nmod trial start");
+                sendCommandButton(sender, "trial.come-back-button", "/nmod ai start");
             }
             // An ended trial cannot be kept: its way on is a new account.
             sendButton(sender, "trial.create-account-button", CloudRecovery.SIGNUP_URL);
         } else {
             if (status.freePlanOpen()) {
                 messages.send(sender, "trial.free-offer");
-                sendCommandButton(sender, "trial.free-offer-button", "/nmod trial free");
+                sendCommandButton(sender, "trial.free-offer-button", "/nmod ai free");
             }
             sendKeepButton(sender, status.upgradeUrl());
         }

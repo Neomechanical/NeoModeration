@@ -21,7 +21,7 @@ import java.util.function.Supplier;
  * <p>Asked when a key is set or changes; on a refusal, at most once in ten minutes; on the first success after an
  * ended trial or a rejected key, as the key may work again; and once an answer is old, every hour while a trial runs
  * or a free plan is unclaimed (either can be kept in an account at any time), once when a running trial's end date
- * passes, and every six hours otherwise ({@link #refreshIfStale}). Fed by {@code /nmod trial status}. A question that
+ * passes, and every six hours otherwise ({@link #refreshIfStale}). Fed by {@code /nmod ai status}. A question that
  * gets no answer (the service unreachable, or an answer this version cannot read) keeps the last one, and the next
  * refresh asks an hour later. Until the service confirms it, a running trial whose end date has passed reads as ended.
  * It never holds the key, only a fingerprint to notice a new one.
@@ -236,12 +236,12 @@ public final class CloudPlanWatch {
         submit(ask);
     }
 
-    /** A status {@code /nmod trial status} fetched for {@code apiKey}, so the watch does not ask again for it. */
+    /** A status {@code /nmod ai status} fetched for {@code apiKey}, so the watch does not ask again for it. */
     public void accept(String apiKey, TrialClient.TrialStatusResult status) {
         record(apiKey, new Snapshot(classify(status), status, null));
     }
 
-    /** {@code /nmod trial status} was refused for {@code apiKey} with a 401: the trial service does not know it. */
+    /** {@code /nmod ai status} was refused for {@code apiKey} with a 401: the trial service does not know it. */
     public void rejected(String apiKey) {
         record(apiKey, new Snapshot(State.KEY_REJECTED, null, null));
     }
@@ -309,7 +309,7 @@ public final class CloudPlanWatch {
 
     /**
      * The answer to {@code ask}, or null when there was none. No answer keeps the last one. So does an answer to a
-     * question asked before {@code /nmod trial status} recorded a newer one, as that one is the admin's.
+     * question asked before {@code /nmod ai status} recorded a newer one, as that one is the admin's.
      */
     private void land(Ask ask, Snapshot fetched) {
         Snapshot answer;

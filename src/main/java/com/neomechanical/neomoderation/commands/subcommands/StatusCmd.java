@@ -157,7 +157,7 @@ public class StatusCmd implements SubCommand {
      * The cloud plan as the trial service said it last, with what to do when it needs anything: a running trial's
      * end and days left (counted now), an ended or stopped one with the way to a key, a trial out of credits (the
      * last check was refused for them) with the way to keep it. The last-check line beside it then only says the
-     * check was refused. The trial's claim link never goes in text; {@code /nmod trial status} gives it in game.
+     * check was refused. The trial's claim link never goes in text; {@code /nmod ai status} gives it in game.
      */
     private static void sendPlanLine(MessageService messages, CommandSender sender, CloudPlanWatch.Snapshot plan,
                                      ModerationApiResult.Kind last, long nowMillis) {

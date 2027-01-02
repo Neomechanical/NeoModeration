@@ -298,7 +298,7 @@ class CloudPlanWatchTest {
 
     @Test
     void anAnswerToAQuestionAskedBeforeAStatusTheAdminFetchedIsDropped() throws Exception {
-        // An admin keeps the trial in an account and runs /nmod trial status; an older question still in flight
+        // An admin keeps the trial in an account and runs /nmod ai status; an older question still in flight
         // would put "free trial" back for up to an hour.
         when(client.fetchTrialStatus(any())).thenReturn(ACTIVE);
         key("nm_trial");

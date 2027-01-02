@@ -119,13 +119,13 @@ class CloudPlanWordsTest {
         when(plugin.coordinator().lastCloudResultKind()).thenReturn(ModerationApiResult.Kind.INSUFFICIENT_CREDITS);
 
         List<String> status = run(new StatusCmd(plugin), plugin);
-        assertTrue(status.contains("Cloud plan: free trial until 22 October 2026, credits used up. Run /nmod trial "
+        assertTrue(status.contains("Cloud plan: free trial until 22 October 2026, credits used up. Run /nmod ai "
                 + "status to keep it in a free account, then add credits there."), String.join("\n", status));
         assertTrue(status.contains("Last cloud check: refused."), String.join("\n", status));
         assertClean(status);
 
         List<String> doctor = run(new DoctorCmd(plugin), plugin);
-        assertTrue(doctor.contains("  Fix Cloud plan: the free trial's credits are used up. Run /nmod trial status to "
+        assertTrue(doctor.contains("  Fix Cloud plan: the free trial's credits are used up. Run /nmod ai status to "
                 + "keep it in a free account, then add credits there"), String.join("\n", doctor));
         assertTrue(doctor.contains("  Fix Last cloud check: refused"), String.join("\n", doctor));
         assertClean(doctor);
@@ -138,7 +138,7 @@ class CloudPlanWordsTest {
             NeoModerationPlugin plugin = plugin("http://127.0.0.1:" + server.getAddress().getPort() + "/v1/events");
             TestPlugin.plan(plugin, RUNNING);
             List<String> lines = run(new UsageCmd(plugin), plugin);
-            assertTrue(lines.contains("  Credits left: 0. Run /nmod trial status to keep the trial in a free account, "
+            assertTrue(lines.contains("  Credits left: 0. Run /nmod ai status to keep the trial in a free account, "
                     + "then add credits there."), String.join("\n", lines));
             assertClean(lines);
         } finally {
@@ -154,7 +154,7 @@ class CloudPlanWordsTest {
             TestPlugin.plan(plugin, RUNNING);
             List<String> lines = run(new DoctorCmd(plugin), plugin);
             assertTrue(lines.stream().anyMatch(line -> line.startsWith("  Fix Credits: none left (")
-                            && line.endsWith(" ms). Run /nmod trial status to keep the trial in a free account, then add "
+                            && line.endsWith(" ms). Run /nmod ai status to keep the trial in a free account, then add "
                             + "credits there")), String.join("\n", lines));
             assertClean(lines);
         } finally {
@@ -171,7 +171,7 @@ class CloudPlanWordsTest {
             List<String> lines = run(new DoctorCmd(plugin), plugin);
             assertTrue(lines.stream().anyMatch(line -> line.startsWith("  Fix Credits: none left (") && line.endsWith(" ms)")),
                     String.join("\n", lines));
-            assertTrue(lines.contains("  Fix Cloud plan: the free trial's credits are used up. Run /nmod trial status to "
+            assertTrue(lines.contains("  Fix Cloud plan: the free trial's credits are used up. Run /nmod ai status to "
                     + "keep it in a free account, then add credits there"), String.join("\n", lines));
             assertClean(lines);
         } finally {

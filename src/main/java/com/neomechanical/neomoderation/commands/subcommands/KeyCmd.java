@@ -36,7 +36,7 @@ public class KeyCmd implements SubCommand {
 
         String apiKey = ApiKeyArgument.read(plugin.messages(), sender, args, "set".equalsIgnoreCase(args[1]) ? 2 : 1,
                 () -> plugin.messages().send(sender, "key.usage", Map.of("label", label)));
-        if (apiKey == null) {
+        if (apiKey == null || !ApiKeyArgument.maySave(plugin, sender, label, "key set", args, apiKey)) {
             return;
         }
         plugin.setConfig(ConfigPaths.API_KEY, apiKey);

@@ -415,3 +415,16 @@ is er nog hout? pak 1 stapel
 cannon fodder lol
 # language: da_dk
 jeg er hes i dag, det er slut
+# language: en_us
+the pen is full of cows
+my pen is broken
+just kill yourself to respawn
+we need a cocktail and a peacock
+he has a title and a cockpit
+there is a chink in your armor
+# language: de_de
+das eis ist zu dick
+ist das eis dick genug zum laufen?
+die mauer muss drei blöcke dick sein
+# language: ro_ro
+cum faci asta

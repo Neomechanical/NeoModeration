@@ -115,7 +115,7 @@ class CloudWiringTest {
         refusals.getValue().accept(ModerationApiResult.Kind.INSUFFICIENT_CREDITS);
         runPending();
         assertEquals(List.of("The free cloud trial's credits are used up. Local rules still run. To add credits, first "
-                + "keep the trial in a free account. Run /nmod trial status in game and click [Keep cloud moderation]."),
+                + "keep the trial in a free account. Run /nmod ai status in game and click [Keep cloud moderation]."),
                 logged);
         assertFalse(logged.get(0).contains("trial="), "the console's lines are the server log");
 

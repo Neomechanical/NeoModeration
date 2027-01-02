@@ -31,8 +31,9 @@ class AdminJoinListenerTest {
                     + "It does not mute or kick anyone unless you set that up.",
             "  [Try a message]",
             "  [Let players share your server's address]",
+            "  [Block Discord invites too]",
             "  [Check signs, books and commands too]",
-            "  [Free cloud checks]");
+            "  [Free AI checks]");
 
     @TempDir
     Path tempDir;
@@ -73,6 +74,21 @@ class AdminJoinListenerTest {
 
         assertTrue(marker().exists(), "The marker file must be created on first admin join");
         assertEquals(WELCOME, TestPlugin.lines(admin));
+    }
+
+    @Test
+    void aBlockedInviteListNeedsNoButtonForIt() {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("moderation.enabled", true);
+        config.set("moderation.offline.bannedUrls", List.of(AdminJoinListener.DISCORD_INVITES));
+        NeoModerationPlugin plugin = TestPlugin.with(config);
+        when(plugin.getDataFolder()).thenReturn(tempDir.toFile());
+        Player admin = player(true);
+
+        join(new AdminJoinListener(plugin), admin);
+
+        assertFalse(TestPlugin.lines(admin).contains("  [Block Discord invites too]"));
+        assertTrue(TestPlugin.lines(admin).contains("  [Try a message]"));
     }
 
     @Test
@@ -387,11 +403,11 @@ class AdminJoinListenerTest {
     }
 
     private static final List<String> CLOUD_ON_PROOF = List.of(
-            "[NeoMod] NeoModeration has caught 12 chat messages here. Free cloud checks also read what a message "
+            "[NeoMod] NeoModeration has caught 12 chat messages here. Free AI checks also read what a message "
                     + "means, for insults and threats a word list misses.",
             "  They send chat messages and map pictures over HTTPS to Neomechanical, with the player's name and UUID. "
                     + "Nothing is on until you start them. You see this once.",
-            "  [Free cloud checks]");
+            "  [Free AI checks]");
 
     private File cloudOfferMarker() {
         return new File(tempDir.toFile(), AdminJoinListener.CLOUD_OFFER_MARKER_FILE);
