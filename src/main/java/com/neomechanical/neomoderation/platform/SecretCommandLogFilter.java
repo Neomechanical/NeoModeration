@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
  * <p>Paper and Spigot log every command a player runs ("Steve issued server
  * command: /nmod setup KEY"), and server logs get pasted into support threads.
  * This adds a Log4j filter that drops those lines for the commands that carry a
- * secret: {@code setup <key>}, {@code key set <key>} and
+ * secret: {@code setup <key>} or {@code cloud <key>}, {@code key set <key>} or {@code key <key>}, and
  * {@code discord <webhook URL>}. The filter is built by reflection, so the plugin
  * still compiles against the old Bukkit API; where Log4j is missing nothing
  * changes.</p>
@@ -20,7 +20,7 @@ public final class SecretCommandLogFilter {
     private static final String COMMAND_LINE = " issued server command: ";
     private static final Pattern SECRET_COMMAND = Pattern.compile(
             "(?i)/(?:[a-z0-9_.-]+:)?(?:nmod|neomod|neomoderation)\\s+"
-                    + "(?:setup\\s+\\S|key\\s+set\\s+\\S|discord\\s+https?://)");
+                    + "(?:(?:setup|cloud)\\s+\\S|key\\s+(?!(?:clear|set)\\b)\\S|key\\s+set\\s+\\S|discord\\s+https?://)");
     /** The filter this plugin added, so a reload removes it before adding a new one. */
     private static volatile Object installed;
 

@@ -37,7 +37,7 @@ public class SetupCmd implements SubCommand {
             ));
             return;
         }
-        if (args.length == 2 && "trial".equalsIgnoreCase(args[1])) {
+        if (args.length == 2 && ("trial".equalsIgnoreCase(args[1]) || "ai".equalsIgnoreCase(args[1]))) {
             new TrialCmd(plugin).execute(sender, label, args);
             return;
         }

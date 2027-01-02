@@ -269,6 +269,7 @@ status:
 
 reload:
   done: "{prefix} {#safe}O config.yml e os textos foram recarregados."
+  config-fault: "{prefix} {#risk}O config.yml tem um erro ({where}), então nada foi carregado. {#muted}Suas configurações de antes continuam valendo. Corrija o arquivo e use {#brand}/{label} reload{#muted}."
 
 rules:
   kind:

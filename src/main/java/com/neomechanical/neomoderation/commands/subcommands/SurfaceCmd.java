@@ -81,7 +81,11 @@ public class SurfaceCmd implements SubCommand {
         boolean stars = "censor".equals(mode);
         plugin.setConfig(ConfigPaths.CHAT_CENSOR, stars);
         sayUpdated(sender, label, CHAT, mode);
-        if (stars) {
+        if (stars && plugin.settings().mode() == ModerationMode.MONITOR) {
+            if (!(sender instanceof Player)) {  // a player reads it in the list that was just shown
+                plugin.messages().send(sender, "surface.chat-row-monitor");
+            }
+        } else if (stars) {
             // The signed original travels with the changed line, and the game shows it to whoever points at the mark.
             plugin.messages().send(sender, "surface.chat-stars-note", Map.of("label", label));
         }

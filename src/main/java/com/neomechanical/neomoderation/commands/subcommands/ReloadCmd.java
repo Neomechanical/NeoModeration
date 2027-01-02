@@ -4,6 +4,8 @@ import com.neomechanical.neomoderation.NeoModerationPlugin;
 import com.neomechanical.neomoderation.commands.SubCommand;
 import org.bukkit.command.CommandSender;
 
+import java.util.Map;
+
 public class ReloadCmd implements SubCommand {
     private final NeoModerationPlugin plugin;
 
@@ -19,6 +21,11 @@ public class ReloadCmd implements SubCommand {
     @Override
     public void execute(CommandSender sender, String label, String[] args) {
         plugin.reloadEverything();
-        plugin.messages().send(sender, "reload.done");
+        String fault = plugin.configFault();
+        if (fault == null) {
+            plugin.messages().send(sender, "reload.done");
+        } else {
+            plugin.messages().send(sender, "reload.config-fault", Map.of("label", label, "where", fault));
+        }
     }
 }

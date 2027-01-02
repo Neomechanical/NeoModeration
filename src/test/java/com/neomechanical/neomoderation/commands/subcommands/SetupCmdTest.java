@@ -56,6 +56,22 @@ class SetupCmdTest {
     }
 
     @Test
+    void confirmWithoutAKeyIsNotTheKey() {
+        for (String typed : List.of("setup confirm", "key set confirm", "key confirm", "setup <key> confirm")) {
+            YamlConfiguration config = new YamlConfiguration();
+            config.set("moderation.api.apiKey", "nm_free_key");
+            NeoModerationPlugin plugin = TestPlugin.with(config);
+            CommandSender sender = mock(CommandSender.class);
+
+            SubCommand cmd = typed.startsWith("key") ? new KeyCmd(plugin) : new SetupCmd(plugin);
+            cmd.execute(sender, "nmod", typed.split(" "));
+
+            assertEquals("nm_free_key", config.get("moderation.api.apiKey"), typed);
+            assertTrue(TestPlugin.lines(sender).get(0).contains("<key>"), typed + ": " + TestPlugin.lines(sender));
+        }
+    }
+
+    @Test
     void aNewKeyTakesTheFreePlansPlaceOnlyOnceConfirmed() {
         for (String typed : List.of("setup", "key set", "key")) {
             NeoModerationPlugin plugin = onTheFreePlan(false);

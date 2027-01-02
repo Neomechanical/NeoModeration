@@ -2,6 +2,7 @@ package com.neomechanical.neomoderation;
 
 import com.neomechanical.neomoderation.commands.NeoModerationCommand;
 import com.neomechanical.neomoderation.config.BukkitConfigView;
+import com.neomechanical.neomoderation.config.ConfigFile;
 import com.neomechanical.neomoderation.config.ConfigMigrations;
 import com.neomechanical.neomoderation.config.ModerationApiSettings;
 import com.neomechanical.neomoderation.config.ModerationMode;
@@ -46,6 +47,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -80,6 +82,7 @@ public final class NeoModerationPlugin extends JavaPlugin {
     private final AtomicReference<String> newerVersion = new AtomicReference<>();
     private TrialClient trialClient;
     private volatile String lastStartRefusal = "none";
+    private volatile String configFault;
     private CloudWiring cloud;
     /** Cancels the ten-minute refresh of what the trial service said. */
     private Runnable stopCloudPlanRefresh = () -> { };
@@ -87,7 +90,7 @@ public final class NeoModerationPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         // A folder with no config.yml yet is a new install: its first start dates the install_age chart.
-        boolean freshInstall = !new File(getDataFolder(), "config.yml").exists();
+        boolean freshInstall = !configFile().exists();
         saveDefaultConfig();
         InstallAge.recordFirstStart(getDataFolder(), freshInstall, InstallAge.todayUtc());
         // Before any command can run: keys and webhook URLs typed into /nmod stay out of the log.
@@ -206,13 +209,26 @@ public final class NeoModerationPlugin extends JavaPlugin {
 
     private void reloadModerationConfig(boolean resetCloud) {
         synchronized (configLock) {
+            configFault = ConfigFile.fault(configFile());
+            if (configFault != null) {
+                getLogger().warning("Could not read config.yml (" + configFault + "), so it was left as it is. "
+                        + (settings == null ? "The built-in settings run" : "The settings from before stay on")
+                        + " until you fix it and run /nmod reload.");
+                if (settings != null) {
+                    return;
+                }
+            }
             ModerationApiSettings cloudBefore = settings == null ? null : settings.api();
             reloadConfig();
             String serverLocale = MessageService.resolveLocaleCode(getConfig().getString("locale", "en_US"));
             // A locale file of the server's own ("my_texts") holds texts it wrote, as an edited bundled one does.
             boolean ownTexts = editedLocales.contains(serverLocale)
                     || !MessageService.BUNDLED_LOCALES.contains(serverLocale);
-            List<ConfigMigrations.Change> migrated = ConfigMigrations.apply(getConfig(), ownTexts);
+            if (configFault != null) {
+                ConfigFile.fillFromDefaults(getConfig());  // the filter stays on, and a command that saves writes a whole file
+            }
+            List<ConfigMigrations.Change> migrated = configFault != null ? List.of()
+                    : ConfigMigrations.apply(getConfig(), ownTexts);
             if (!migrated.isEmpty()) {
                 saveConfig();
             }
@@ -300,6 +316,32 @@ public final class NeoModerationPlugin extends JavaPlugin {
             reloadModerationConfig();
             return true;
         }
+    }
+
+    /** Saves config.yml. A file with a typo in it is kept beside the new one, so what the server wrote is never lost. */
+    @Override
+    public void saveConfig() {
+        try {
+            File kept = ConfigFile.keepUnreadable(configFile());
+            if (kept != null) {
+                getLogger().warning("config.yml could not be read, so your file was kept as " + kept.getName()
+                        + " and a new config.yml was saved.");
+            }
+        } catch (IOException e) {
+            getLogger().severe("config.yml cannot be read and could not be copied, so nothing was saved: "
+                    + e.getMessage());
+            return;
+        }
+        super.saveConfig();
+    }
+
+    /** Where config.yml could not be read when it was last loaded, such as "line 4, column 5"; null when it could be. */
+    public String configFault() {
+        return configFault;
+    }
+
+    private File configFile() {
+        return new File(getDataFolder(), "config.yml");
     }
 
     /** Sets one value in config.yml, then saves and applies it. */

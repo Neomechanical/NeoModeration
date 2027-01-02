@@ -24,7 +24,8 @@ public final class ApiKeyArgument {
     public static String read(MessageService messages, CommandSender sender, String[] args, int from, Runnable usage) {
         int to = args.length > from + 1 && confirmed(args) ? args.length - 1 : args.length;
         String apiKey = String.join(" ", Arrays.copyOfRange(args, Math.min(from, to), to)).trim();
-        if (apiKey.isEmpty()) {
+        // "confirm" alone, or the "<key>" of the message itself, is a command typed without its key.
+        if (apiKey.isEmpty() || CONFIRM.equalsIgnoreCase(apiKey) || apiKey.startsWith("<")) {
             usage.run();
             return null;
         }

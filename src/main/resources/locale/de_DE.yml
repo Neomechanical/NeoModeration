@@ -269,6 +269,7 @@ status:
 
 reload:
   done: "{prefix} {#safe}config.yml und die Texte sind neu geladen."
+  config-fault: "{prefix} {#risk}config.yml hat einen Fehler ({where}), darum wurde nichts geladen. {#muted}Deine bisherigen Einstellungen gelten weiter. Korrigiere die Datei und führe dann {#brand}/{label} reload{#muted} aus."
 
 rules:
   kind:
