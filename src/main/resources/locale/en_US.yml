@@ -268,7 +268,7 @@ status:
 
 reload:
   done: "{prefix} {#safe}Reloaded config.yml and the messages."
-  config-fault: "{prefix} {#risk}config.yml has a mistake ({where}), so nothing was loaded. {#muted}Your settings from before stay on. Fix the file, then run {#brand}/{label} reload{#muted}."
+  config-fault: "{prefix} {#risk}config.yml has a mistake ({where}), so nothing was loaded. {#muted}Fix the file, then run {#brand}/{label} reload{#muted}."
 
 rules:
   kind:

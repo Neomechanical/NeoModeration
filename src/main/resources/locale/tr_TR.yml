@@ -269,7 +269,7 @@ status:
 
 reload:
   done: "{prefix} {#safe}config.yml ve metinler yeniden yüklendi."
-  config-fault: "{prefix} {#risk}config.yml dosyasında bir hata var ({where}), bu yüzden hiçbir şey yüklenmedi. {#muted}Önceki ayarların geçerli. Dosyayı düzelt, sonra {#brand}/{label} reload{#muted} yaz."
+  config-fault: "{prefix} {#risk}config.yml dosyasında bir hata var ({where}), bu yüzden hiçbir şey yüklenmedi. {#muted}Dosyayı düzeltin, sonra {#brand}/{label} reload{#muted} yazın."
 
 rules:
   kind:

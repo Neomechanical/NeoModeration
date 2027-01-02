@@ -1,6 +1,5 @@
 package com.neomechanical.neomoderation.config;
 
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -44,14 +43,15 @@ class ConfigFileTest {
     }
 
     @Test
-    void anEmptyConfigFilledFromTheShippedOneFiltersLikeANewInstall() throws Exception {
-        YamlConfiguration shipped = YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml"));
-        YamlConfiguration empty = new YamlConfiguration();
-        empty.setDefaults(shipped);
-        ConfigFile.fillFromDefaults(empty);
+    void anEmptyFileAndAStrayMarkAreFaultsToo() throws Exception {
+        assertEquals("empty file", ConfigFile.fault(config("")));
+        assertEquals("empty file", ConfigFile.fault(config("# only a comment\n")));
+        assertTrue(ConfigFile.fault(config("words:\n  - !word\n")) != null);
+        assertTrue(ConfigFile.fault(config("a: !foo bar\n")) != null);
+    }
 
-        ModerationSettings settings = ModerationSettings.from(new BukkitConfigView(empty));
-        assertTrue(settings.enabled());
-        assertEquals(shipped.getStringList(ConfigMigrations.WORDS_PATH), empty.getStringList(ConfigMigrations.WORDS_PATH));
+    @Test
+    void theShippedFileHasNoFault() {
+        assertNull(ConfigFile.fault(new File("src/main/resources/config.yml")));
     }
 }

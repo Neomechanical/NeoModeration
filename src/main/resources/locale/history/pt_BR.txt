@@ -451,7 +451,7 @@ reason.spam-rate	a9d02311fbed367f
 reason.word	82f2df130e70771f
 reason.word-spaced	a6c44a235cc8608a
 reason.word-split	071e99712f6c5022
-reload.config-fault	53b8454322d7a0df
+reload.config-fault	53b8454322d7a0df,f53af1d8ef8236dd
 reload.done	0014a032cd78f022,b0b88d5e4c147350
 rules.added	92fbe10cf0d759cf
 rules.already-there	a2d011c00a34d2a1

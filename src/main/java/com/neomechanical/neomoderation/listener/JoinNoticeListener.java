@@ -79,7 +79,8 @@ public final class JoinNoticeListener implements Listener {
      * is kept: the file an earlier setting wrote is deleted, off the main thread.
      */
     public void settingsLoaded() {
-        if (keepsPlayers(plugin.settings().joinNotice())) {
+        // With an unreadable config.yml the server's own choice is not known, so its list stays.
+        if (plugin.configFault() != null || keepsPlayers(plugin.settings().joinNotice())) {
             return;
         }
         synchronized (this) {

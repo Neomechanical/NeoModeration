@@ -1,6 +1,5 @@
 package com.neomechanical.neomoderation.config;
 
-import org.bukkit.configuration.Configuration;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -23,15 +22,19 @@ public final class ConfigFile {
     private ConfigFile() {
     }
 
-    /** Why {@code file} cannot be read, such as "line 4, column 5", or null when it can be or is not there. */
+    /**
+     * Why {@code file} cannot be read, such as "line 4, column 5", or null when it can be or is not there. A file with
+     * no setting in it, as a full disk leaves one, counts as unreadable too.
+     */
     public static String fault(File file) {
         if (!file.exists()) {
             return null;
         }
         try {
-            new YamlConfiguration().load(file);
-            return null;
-        } catch (IOException | InvalidConfigurationException e) {
+            YamlConfiguration config = new YamlConfiguration();
+            config.load(file);
+            return config.getKeys(false).isEmpty() ? "empty file" : null;
+        } catch (IOException | InvalidConfigurationException | RuntimeException e) {  // a stray "!" throws the last
             String position = position(e);
             return position == null ? firstLine(e) : position;
         }
@@ -48,19 +51,6 @@ public final class ConfigFile {
             Files.copy(file.toPath(), kept.toPath());
         }
         return kept;
-    }
-
-    /** Writes every shipped setting into an empty {@code config}: a setting that is missing counts as off. */
-    public static void fillFromDefaults(Configuration config) {
-        Configuration shipped = config.getDefaults();
-        if (shipped == null) {
-            return;
-        }
-        for (String path : shipped.getKeys(true)) {
-            if (!shipped.isConfigurationSection(path)) {
-                config.set(path, shipped.get(path));
-            }
-        }
     }
 
     /** Where the parser gave up last ("line 4, column 5"), or null when it does not say. */
